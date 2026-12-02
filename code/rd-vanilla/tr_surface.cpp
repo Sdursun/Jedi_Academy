@@ -974,6 +974,84 @@ inline static uint32_t ComputeFinalVertexColor( const byte *colors ) {
 	return result.ui;
 }
 
+#ifdef __amigaos__
+/*
+AmigaOS port: RB_SurfaceTriangles' copy into tess, the same values. What
+does not change from vertex to vertex (the shader's lightmap count, whether
+it is lit by vertex, tess' counts) is read once: with -fno-strict-aliasing
+gcc read them again after every store. Floats are copied as longwords (no
+FPU), and the colour is copied as it is unless ComputeFinalVertexColor
+would change it (LIGHTMAP_BY_VERTEX).
+*/
+static void RB_AmigaSurfaceTriangles( srfTriangles_t *srf )
+{
+	const int		dlightBits = srf->dlightBits;
+	const int		baseVertex = tess.numVertexes;
+	const int		numVerts = srf->numVerts, numIndexes = srf->numIndexes;
+	const shader_t	*shader = tess.shader;
+	const bool		byVertex = shader->lightmapIndex[0] == LIGHTMAP_BY_VERTEX;
+	int				numLightmaps, i;
+
+	// tess.dlightBits: the caller, before RB_CHECKOVERFLOW as the original
+	{
+		glIndex_t		*out = &tess.indexes[tess.numIndexes];
+		const int		*in = srf->indexes;
+		for ( i = 0 ; i < numIndexes ; i += 3 ) {
+			out[i + 0] = baseVertex + in[i + 0];
+			out[i + 1] = baseVertex + in[i + 1];
+			out[i + 2] = baseVertex + in[i + 2];
+		}
+		tess.numIndexes += numIndexes;
+	}
+
+	for ( numLightmaps = 0 ; numLightmaps < MAXLIGHTMAPS && shader->lightmapIndex[numLightmaps] >= 0 ; numLightmaps++ ) {
+	}
+
+	const drawVert_t	*dv = srf->verts;
+	uint32_t			*xyz = (uint32_t *)tess.xyz[baseVertex];
+	uint32_t			*normal = (uint32_t *)tess.normal[baseVertex];
+	uint32_t			*texCoords = (uint32_t *)tess.texCoords[baseVertex][0];
+	uint32_t			*color = (uint32_t *)tess.vertexColors[baseVertex];
+
+	for ( i = 0 ; i < numVerts ; i++, dv++ ) {
+		const uint32_t *p = (const uint32_t *)dv->xyz;
+		xyz[0] = p[0];
+		xyz[1] = p[1];
+		xyz[2] = p[2];
+		xyz += 4;
+
+		p = (const uint32_t *)dv->normal;
+		normal[0] = p[0];
+		normal[1] = p[1];
+		normal[2] = p[2];
+		normal += 4;
+
+		p = (const uint32_t *)dv->st;
+		texCoords[0] = p[0];
+		texCoords[1] = p[1];
+		for ( int k = 0 ; k < numLightmaps ; k++ ) {
+			p = (const uint32_t *)dv->lightmap[k];
+			texCoords[2 + k * 2] = p[0];
+			texCoords[2 + k * 2 + 1] = p[1];
+		}
+		texCoords += NUM_TEX_COORDS * 2;
+
+		if ( byVertex ) {
+			*color = ComputeFinalVertexColor( (const byte *)dv->color );
+		} else {
+			memcpy( color, dv->color[0], 4 );
+		}
+		color++;
+	}
+
+	for ( i = 0 ; i < numVerts ; i++ ) {
+		tess.vertexDlightBits[baseVertex + i] = dlightBits;
+	}
+
+	tess.numVertexes += numVerts;
+}
+#endif
+
 /*
 =============
 RB_SurfaceTriangles
@@ -990,6 +1068,11 @@ void RB_SurfaceTriangles( srfTriangles_t *srf ) {
 	tess.dlightBits |= dlightBits;
 
 	RB_CHECKOVERFLOW( srf->numVerts, srf->numIndexes );
+
+#ifdef __amigaos__
+	RB_AmigaSurfaceTriangles( srf );
+	return;
+#endif
 
 	for ( i = 0 ; i < srf->numIndexes ; i += 3 ) {
 		tess.indexes[ tess.numIndexes + i + 0 ] = tess.numVertexes + srf->indexes[ i + 0 ];
