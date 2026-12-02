@@ -461,16 +461,38 @@ private:
 		int			mHeight;
 		int			mDepth;
 
+#ifdef Q3_BIG_ENDIAN
+		// The .weather file is little endian (as written by the PC version):
+		// the point cache is an array of 32 bit words used as bit sets.
+		void SwapPointCache( void )
+		{
+			const int iWords = miPointCacheByteSize / (int)sizeof(uint32_t);
+			for (int i = 0; i < iWords; i++)
+			{
+				mPointCache[i] = LittleLong( mPointCache[i] );
+			}
+		}
+#endif
+
 		void WriteToDisk( fileHandle_t f )
 		{
 			ri.FS_Write(&mMarkedOutside,sizeof(mMarkedOutside),f);
+#ifdef Q3_BIG_ENDIAN
+			SwapPointCache();
 			ri.FS_Write( mPointCache, miPointCacheByteSize, f );
+			SwapPointCache();	// back to native, it stays in use
+#else
+			ri.FS_Write( mPointCache, miPointCacheByteSize, f );
+#endif
 		}
 
 		void ReadFromDisk( fileHandle_t f )
 		{
 			ri.FS_Read(&mMarkedOutside,sizeof(mMarkedOutside),f);
 			ri.FS_Read( mPointCache, miPointCacheByteSize, f);
+#ifdef Q3_BIG_ENDIAN
+			SwapPointCache();
+#endif
 		}
 
 		////////////////////////////////////////////////////////////////////////////////////
@@ -643,6 +665,11 @@ public:
 		{
 			WeatherFileHeader_t WeatherFileHeader;
 
+#ifdef Q3_BIG_ENDIAN
+			// the file is little endian
+			WeatherFileHeader.m_iVersion	= LittleLong( WeatherFileHeader.m_iVersion );
+			WeatherFileHeader.m_iChecksum	= LittleLong( WeatherFileHeader.m_iChecksum );
+#endif
             ri.FS_Write(&WeatherFileHeader, sizeof(WeatherFileHeader), f);
 			return f;
 		}
@@ -668,6 +695,11 @@ public:
 			WeatherFileHeader_t WeatherFileHeaderFromDisk;
 
 			ri.FS_Read(&WeatherFileHeaderFromDisk, sizeof(WeatherFileHeaderFromDisk), f);
+#ifdef Q3_BIG_ENDIAN
+			// the file is little endian
+			WeatherFileHeaderFromDisk.m_iVersion	= LittleLong( WeatherFileHeaderFromDisk.m_iVersion );
+			WeatherFileHeaderFromDisk.m_iChecksum	= LittleLong( WeatherFileHeaderFromDisk.m_iChecksum );
+#endif
 
 			if (!memcmp(&WeatherFileHeaderForCompare, &WeatherFileHeaderFromDisk, sizeof(WeatherFileHeaderFromDisk)))
 			{

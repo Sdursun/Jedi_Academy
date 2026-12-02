@@ -45,6 +45,17 @@ along with this program; if not, see <http://www.gnu.org/licenses/>.
 #	if defined(__FX__)
 #		include <GL/fxmesa.h>
 #	endif
+#elif defined( __amigaos__ ) && defined( AMIGA_VULKAN )
+// AmigaOS port, Vulkan build (jasp_vk): desktop GL 1.x emulated on
+// vulkan.library; glFoo becomes vk_glFoo (amigaos/vk/amiga_vkgl.c).
+#	include "amigaos/vk/vk_gl.h"
+#elif defined( __amigaos__ )
+// AmigaOS port: minigl.library. Its headers mention Intuition's struct
+// Window (only as a pointer type), which in C++ would clash with the ui's
+// Window typedef.
+#	define Window MGL_IntuitionWindow
+#	include <proto/minigl.h>
+#	undef Window
 #else
 #	include <gl.h>
 #endif
@@ -434,3 +445,9 @@ extern PFNGLISPROGRAMARBPROC qglIsProgramARB;
 
 extern PFNGLLOCKARRAYSEXTPROC qglLockArraysEXT;
 extern PFNGLUNLOCKARRAYSEXTPROC qglUnlockArraysEXT;
+
+#if defined( __amigaos__ ) && !defined( AMIGA_VULKAN )
+// AmigaOS port: what minigl.library lacks (stencil, clip planes, old
+// internal formats...), see the file.
+#include "amigaos/amiga_qgl.h"
+#endif

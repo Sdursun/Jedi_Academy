@@ -142,9 +142,15 @@ int CBlockMember::ReadMember( char **stream, long *streamPos, CIcarus* icarus )
 		m_data = game->Malloc( m_size );
 		memcpy( m_data, (*stream + *streamPos), m_size );
 #ifdef Q3_BIG_ENDIAN
-		// only TK_INT, TK_VECTOR and TK_FLOAT has to be swapped, but just in case
-		if (m_size == 4 && m_id != CIcarus::TK_STRING && m_id != CIcarus::TK_IDENTIFIER && m_id != CIcarus::TK_CHAR)
-			*(int *)m_data = LittleLong(*(int *)m_data);
+		// Apart from text, every member is made of 4-byte floats or ints
+		// (a vector written as one member is three floats, 12 bytes; see the
+		// CBlock::Write overloads), so swap every word, not only size 4.
+		if ((m_size & 3) == 0 && m_id != CIcarus::TK_STRING && m_id != CIcarus::TK_IDENTIFIER && m_id != CIcarus::TK_CHAR)
+		{
+			int *words = (int *)m_data;
+			for (int iWord = 0; iWord < m_size / 4; iWord++)
+				words[iWord] = LittleLong(words[iWord]);
+		}
 #endif
 	}
 	*streamPos += m_size;

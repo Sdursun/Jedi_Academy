@@ -979,6 +979,9 @@ void CM_SetupShaderProperties(void);
 */
 void RE_BeginRegistration( glconfig_t *glconfigOut ) {
 	ri.Hunk_ClearToMark();
+#ifdef __amigaos__
+	R_AmigaStaticReset();		// its memory went with the hunk
+#endif
 
 	R_Init();
 

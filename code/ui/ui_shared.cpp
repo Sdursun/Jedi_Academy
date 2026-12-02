@@ -4391,6 +4391,10 @@ qboolean ItemParse_cvarTest( itemDef_t *item)
 ItemParse_cvar
 ===============
 */
+#ifdef __amigaos__
+static void Item_AddAmigaVideoModes( itemDef_t *item, multiDef_t *multiPtr );
+#endif
+
 qboolean ItemParse_cvar( itemDef_t *item)
 {
 	editFieldDef_t *editPtr;
@@ -4417,6 +4421,12 @@ qboolean ItemParse_cvar( itemDef_t *item)
 				editPtr->maxVal = -1;
 				editPtr->defVal = -1;
 				break;
+#ifdef __amigaos__
+			case ITEM_TYPE_MULTI:
+				// a menu may name the cvar after the list
+				Item_AddAmigaVideoModes( item, (multiDef_t*)item->typeData );
+				break;
+#endif
 		}
 	}
 	return qtrue;
@@ -4622,6 +4632,49 @@ qboolean ItemParse_cvarStrList( itemDef_t *item)
 ItemParse_cvarFloatList
 ===============
 */
+#ifdef __amigaos__
+/*
+AmigaOS port: the display code has r_mode 13 (1280x720) and 14 (1920x1080), see
+amigaos/amiga_glimp.cpp, but the menus' Video Mode lists stop at mode 10. Add the two
+modes to the list as the menu is read, so the game's data stays untouched. The menus
+show the setting through ui_r_mode (ui_main.cpp copies it to r_mode). In Jedi Outcast's
+menus the item's cvar line came after its list, so this runs from both
+ItemParse_cvarFloatList and ItemParse_cvar; whichever comes second has both.
+*/
+static void Item_AddAmigaVideoModes( itemDef_t *item, multiDef_t *multiPtr )
+{
+	int i;
+
+	if ( !multiPtr || multiPtr->strDef || multiPtr->count == 0 )
+	{
+		return;
+	}
+
+	if ( !item->cvar || ( Q_stricmp( item->cvar, "ui_r_mode" ) && Q_stricmp( item->cvar, "r_mode" ) ) )
+	{
+		return;
+	}
+
+	for ( i = 0; i < multiPtr->count; i++ )
+	{
+		if ( multiPtr->cvarValue[i] == 13 || multiPtr->cvarValue[i] == 14 )
+		{
+			return;		// a menu that offers them already
+		}
+	}
+
+	if ( multiPtr->count + 2 >= MAX_MULTI_CVARS )
+	{
+		return;
+	}
+
+	multiPtr->cvarList[multiPtr->count] = "1280 X 720 (720p)";
+	multiPtr->cvarValue[multiPtr->count++] = 13;
+	multiPtr->cvarList[multiPtr->count] = "1920 X 1080 (1080p)";
+	multiPtr->cvarValue[multiPtr->count++] = 14;
+}
+#endif
+
 qboolean ItemParse_cvarFloatList( itemDef_t *item)
 {
 	const char		*token;
@@ -4655,6 +4708,9 @@ qboolean ItemParse_cvarFloatList( itemDef_t *item)
 		}
 		if (*token == '}')
 		{
+#ifdef __amigaos__
+			Item_AddAmigaVideoModes( item, multiPtr );
+#endif
 			return qtrue;
 		}
 

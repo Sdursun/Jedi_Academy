@@ -234,7 +234,7 @@ void ResampleSfx (sfx_t *sfx, int iInRate, int iInWidth, byte *pData)
 		iSrcSample = uiSampleFrac >> 8;
 		uiSampleFrac += uiFracStep;
 		if (iInWidth == 2) {
-			iSample = LittleShort ( ((short *)pData)[iSrcSample] );
+			iSample = (short)LittleShort ( ((short *)pData)[iSrcSample] );	// (short): LittleShort() is unsigned on big endian, and fVolRange below needs the sign
 		} else {
 			iSample = (unsigned int)( (unsigned char)(pData[iSrcSample]) - 128) << 8;
 		}
@@ -991,7 +991,11 @@ void S_PreProcessLipSync(sfx_t *sfx)
 	j = 0;
 	for (i = 0; i < sfx->iSoundLengthInSamples; i += 100)
 	{
+#ifdef Q3_BIG_ENDIAN
+		sample = sfx->pSoundData[i];	// native: ResampleSfx converted it
+#else
 		sample = LittleShort(sfx->pSoundData[i]);
+#endif
 
 		sample = sample >> 8;
 		sampleTotal += sample * sample;

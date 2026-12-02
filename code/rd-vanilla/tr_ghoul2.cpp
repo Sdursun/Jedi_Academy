@@ -2763,6 +2763,215 @@ void G2_ConstructGhoulSkeleton( CGhoul2Info_v &ghoul2,const int frameNum,bool ch
 	}
 }
 
+#ifdef AMIGA_NC
+/*
+=============================================================================
+
+AmigaOS port, nativecall build (Makefile NC=1, amigaos/nc/): the skinning of
+RB_SurfaceGhoul on the PiStorm's ARM cores (the PC's x64 cores under WinUAE,
+68k code anywhere else), for every Ghoul2 surface of a draw list in one
+call: a call costs 5-15 us, a surface is some 100-500 vertexes. Here, on the
+68k, only the bones each surface refers to are evaluated (as RB_SurfaceGhoul
+did vertex by vertex) and their matrices copied after each other; the
+kernel (amigaos/nc/ja_kernels.c, the same arithmetic) writes positions and
+normals as tess has them, and RB_SurfaceGhoul copies them in.
+
+r_ncskin: 0 off, 1 on, 2 both and compare (r_ncstats prints the largest
+difference), 3 the kernel as 68k code (what the native call saves); tests:
+4 library and module only, 5 an empty kernel per draw list (no skinning).
+r_ncmp: 1 on all the ARM cores (nc_run_mp), 0 on the 68k's core only; 0 by
+default in the Vulkan build, which reset the A1200 with 1 (see
+amigaos/nc/amiga_nc.c, AmigaNC_Skin).
+
+=============================================================================
+*/
+
+#include "../amigaos/nc/amiga_nc.h"
+
+#define NCSKIN_JOBS		1024
+#define NCSKIN_BONES	( NCSKIN_JOBS * 12 )	// matrices, 48 bytes each
+#define NCSKIN_VERTS	65536					// 32 bytes of output each
+
+static amigaSkinJob_t	*ncJobs;
+static float			*ncBones;
+static float			*ncOut;
+static unsigned int		ncBatch;		// numbers the draw lists
+static int				ncBatchOk;		// the kernel ran for this one
+static int				ncFailed;		// no memory, or the native call failed once: off
+
+static unsigned int		ncLists, ncJobsTotal, ncVertsTotal, ncPrepUs, ncCallUs;
+static float			ncMaxDiff;
+static unsigned int		ncCompared;
+
+static void RB_AmigaSkinStats( void ) {
+	unsigned int calls = 0, total = 0, longest = 0;
+	const int haveStats = AmigaNC_SkinStats( &calls, &total, &longest );
+
+	ri.Printf( PRINT_ALL, "ncskin %s, %u cores: %u lists, %u surfaces, %u verts; 68k prep %u us/list, call %u us/list",
+		AmigaNC_Where(), AmigaNC_Cores(), ncLists, ncJobsTotal / ncLists, ncVertsTotal / ncLists,
+		ncPrepUs / ncLists, ncCallUs / ncLists );
+	if ( haveStats && calls ) {
+		ri.Printf( PRINT_ALL, "; native %u us/call, longest %u", total / calls, longest );
+	}
+	if ( ncCompared ) {
+		ri.Printf( PRINT_ALL, "; compared %u verts, largest difference %g", ncCompared, ncMaxDiff );
+	}
+	ri.Printf( PRINT_ALL, "\n" );
+	ncLists = ncJobsTotal = ncVertsTotal = ncPrepUs = ncCallUs = ncCompared = 0;
+	ncMaxDiff = 0.0f;
+}
+
+void RB_AmigaSkinBatch( drawSurf_t *drawSurfs, int numDrawSurfs ) {
+	int				i, r, jobs = 0, bones = 0, verts = 0;
+	unsigned int	t0, t1;
+
+	ncBatch++;
+	ncBatchOk = 0;
+	if ( !r_ncskin || !r_ncskin->integer || ncFailed ) {
+		return;
+	}
+	if ( r_ncskin->integer == 4 || r_ncskin->integer == 5 ) {
+		// tests (A1200 + VulkanV3D froze): 4 the library and module opened,
+		// no call; 5 an empty kernel called once per draw list
+		static int said;
+
+		if ( !said ) {
+			said = 1;
+			ri.Printf( PRINT_ALL, "Ghoul2 skinning test %d: kernels %s, %u cores\n", r_ncskin->integer,
+				AmigaNC_Available() ? AmigaNC_Where() : "not available", AmigaNC_Cores() );
+		}
+		if ( r_ncskin->integer == 5 && !AmigaNC_Nop() ) {
+			ri.Printf( PRINT_WARNING, "nop kernel failed\n" );
+		}
+		return;
+	}
+	if ( !ncJobs ) {
+		if ( AmigaNC_Available() ) {
+			ncJobs = (amigaSkinJob_t *)AmigaNC_Alloc( NCSKIN_JOBS * sizeof( amigaSkinJob_t ) );
+			ncBones = (float *)AmigaNC_Alloc( NCSKIN_BONES * 48 );
+			ncOut = (float *)AmigaNC_Alloc( NCSKIN_VERTS * 32 );
+		}
+		ri.Printf( PRINT_ALL, "Ghoul2 skinning: kernels %s, %u cores\n", AmigaNC_Where(), AmigaNC_Cores() );
+		if ( !ncJobs || !ncBones || !ncOut ) {
+			ri.Printf( PRINT_WARNING, "Ghoul2 skinning: no memory for the kernel, done as before\n" );
+			ncFailed = 1;
+			return;
+		}
+	}
+
+	t0 = AmigaNC_NowUs();
+	for ( i = 0; i < numDrawSurfs; i++ ) {
+		CRenderableSurface	*s;
+		mdxmSurface_t		*surface;
+		mdxmVertex_t		*v;
+		const int			*refs;
+		amigaSkinJob_t		*job;
+		float				*b;
+		int					n, numRefs;
+
+		if ( *drawSurfs[i].surface != SF_MDX ) {
+			continue;
+		}
+		s = (CRenderableSurface *)drawSurfs[i].surface;
+		if ( s->amigaBatch == ncBatch ) {
+			continue;		// twice in the list (a shadow)
+		}
+#ifdef _G2_GORE
+		if ( s->alternateTex ) {
+			continue;
+		}
+#endif
+		surface = s->surfaceData;
+		if ( !surface || !s->boneCache ) {
+			continue;
+		}
+		n = surface->numVerts;
+		numRefs = surface->numBoneReferences;
+		if ( n <= 0 || numRefs <= 0 || numRefs > iMAX_G2_BONEREFS_PER_SURFACE || jobs >= NCSKIN_JOBS
+			|| bones + numRefs > NCSKIN_BONES || verts + n > NCSKIN_VERTS ) {
+			continue;
+		}
+		v = (mdxmVertex_t *)( (byte *)surface + surface->ofsVerts );
+		if ( !AmigaNC_AddrOk( v, n * sizeof( mdxmVertex_t ) ) ) {
+			continue;
+		}
+		refs = (const int *)( (byte *)surface + surface->ofsBoneReferences );
+		b = ncBones + bones * 12;
+		for ( r = 0; r < numRefs; r++ ) {
+			memcpy( b + r * 12, &s->boneCache->EvalRender( refs[r] ), 48 );
+		}
+		job = &ncJobs[jobs];
+		job->verts = (unsigned int)v;
+		job->numVerts = n;
+		job->bones = (unsigned int)b;
+		job->out = (unsigned int)( ncOut + verts * 8 );
+		s->amigaBatch = ncBatch;
+		s->amigaOut = ncOut + verts * 8;
+		jobs++;
+		bones += numRefs;
+		verts += n;
+	}
+	t1 = AmigaNC_NowUs();
+	if ( jobs ) {
+		ncBatchOk = AmigaNC_Skin( ncJobs, jobs,
+			r_ncskin->integer == 3 ? AMIGANC_68K : r_ncmp->integer ? AMIGANC_ALLCORES : AMIGANC_ONECORE,
+			ncOut, verts * 32 );
+		if ( !ncBatchOk ) {
+			ri.Printf( PRINT_WARNING, "Ghoul2 skinning: the native call failed, done as before from now on\n" );
+			ncFailed = 1;
+		}
+	}
+	if ( r_ncstats && r_ncstats->integer ) {
+		ncPrepUs += t1 - t0;
+		ncCallUs += AmigaNC_NowUs() - t1;
+		ncJobsTotal += jobs;
+		ncVertsTotal += verts;
+		if ( ++ncLists >= 100 ) {
+			RB_AmigaSkinStats();
+		}
+	}
+}
+
+// RB_SurfaceGhoul: the kernel's result into tess, 0 when there is none (or
+// with r_ncskin 2, which computes it the old way too and compares).
+static int RB_AmigaSkinned( const CRenderableSurface *surf, int numVerts, const mdxmVertexTexCoord_t *pTexCoords ) {
+	const int	base = tess.numVertexes;
+	int			j;
+
+	if ( !ncBatchOk || surf->amigaBatch != ncBatch || r_ncskin->integer == 2 ) {
+		return 0;
+	}
+	memcpy( tess.xyz[base], surf->amigaOut, numVerts * 16 );
+	memcpy( tess.normal[base], surf->amigaOut + numVerts * 4, numVerts * 16 );
+	for ( j = 0; j < numVerts; j++ ) {
+		tess.texCoords[base + j][0][0] = pTexCoords[j].texCoords[0];
+		tess.texCoords[base + j][0][1] = pTexCoords[j].texCoords[1];
+	}
+	return 1;
+}
+
+static void RB_AmigaSkinCompare( const CRenderableSurface *surf, int numVerts ) {
+	const int	base = tess.numVertexes;
+	const float	*o;
+	int			j, c;
+
+	if ( !ncBatchOk || surf->amigaBatch != ncBatch ) {
+		return;
+	}
+	o = surf->amigaOut;
+	for ( j = 0; j < numVerts; j++ ) {
+		for ( c = 0; c < 3; c++ ) {
+			float d = fabs( tess.xyz[base + j][c] - o[j * 4 + c] );
+			float dn = fabs( tess.normal[base + j][c] - o[( numVerts + j ) * 4 + c] );
+
+			if ( d > ncMaxDiff ) ncMaxDiff = d;
+			if ( dn > ncMaxDiff ) ncMaxDiff = dn;
+		}
+	}
+	ncCompared += numVerts;
+}
+#endif
+
 /*
 ==============
 RB_SurfaceGhoul
@@ -2983,6 +3192,12 @@ void RB_SurfaceGhoul( CRenderableSurface *surf )
 	else
 	{
 #endif
+#ifdef AMIGA_NC
+	if ( RB_AmigaSkinned( surf, numVerts, pTexCoords ) ) {
+		// skinned by RB_AmigaSkinBatch
+	} else
+#endif
+	{
 		float fTotalWeight;
 		float fBoneWeight;
 		float t1;
@@ -3075,6 +3290,12 @@ void RB_SurfaceGhoul( CRenderableSurface *surf )
 			tess.texCoords[baseVertex][0][0] = pTexCoords[j].texCoords[0];
 			tess.texCoords[baseVertex][0][1] = pTexCoords[j].texCoords[1];
 		}
+#ifdef AMIGA_NC
+		if ( r_ncskin && r_ncskin->integer == 2 ) {
+			RB_AmigaSkinCompare( surf, numVerts );
+		}
+#endif
+	}
 #if 0
 	}
 #endif
@@ -3715,6 +3936,10 @@ qboolean R_LoadMDXM( model_t *mod, void *buffer, const char *mod_name, qboolean 
 #endif
  	for ( i = 0 ; i < mdxm->numSurfaces ; i++)
 	{
+#ifdef Q3_BIG_ENDIAN
+		// swap the surface offset (first thing, so no path through the loop can skip it)
+		LL(surfIndexes->offsets[i]);
+#endif
 		LL(surfInfo->flags);
 		LL(surfInfo->numChildren);
 		LL(surfInfo->parentIndex);
@@ -3768,8 +3993,7 @@ qboolean R_LoadMDXM( model_t *mod, void *buffer, const char *mod_name, qboolean 
 		}
 
 #ifdef Q3_BIG_ENDIAN
-		// swap the surface offset
-		LL(surfIndexes->offsets[i]);
+		// (the surface offset was swapped at the top of the loop)
 		assert(surfInfo == (mdxmSurfHierarchy_t *)((byte *)surfIndexes + surfIndexes->offsets[i]));
 #endif
 
@@ -3815,8 +4039,9 @@ qboolean R_LoadMDXM( model_t *mod, void *buffer, const char *mod_name, qboolean 
 			// register the shaders
 #ifdef Q3_BIG_ENDIAN
 			// swap the LOD offset
+			// (entry i, not surf->thisSurfaceIndex: every entry exactly once, whatever the file says)
 			indexes = (mdxmLODSurfOffset_t *)((byte *)lod + sizeof(mdxmLOD_t));
-			LL(indexes->offsets[surf->thisSurfaceIndex]);
+			LL(indexes->offsets[i]);
 
 			// do all the bone reference data
 			boneRef = (int *) ( (byte *)surf + surf->ofsBoneReferences );

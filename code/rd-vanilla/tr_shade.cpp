@@ -440,6 +440,9 @@ void RB_BeginSurface( shader_t *shader, int fogNum ) {
 	tess.currentStageIteratorFunc = shader->sky ? RB_StageIteratorSky : RB_StageIteratorGeneric;
 
 	tess.fading = false;
+#ifdef __amigaos__
+	tess.amigaBaked = 0;
+#endif
 
 	tess.registration++;
 }
@@ -1436,6 +1439,12 @@ static void ComputeColors( shaderStage_t *pStage, alphaGen_t forceAlphaGen, colo
 			memset( tess.svars.colors, tr.identityLightByte, tess.numVertexes * 4 );
 			break;
 		case CGEN_LIGHTING_DIFFUSE:
+#ifdef __amigaos__
+			if ( tess.amigaBaked ) {
+				memcpy( tess.svars.colors, tess.vertexColors, tess.numVertexes * sizeof( tess.vertexColors[0] ) );
+				break;
+			}
+#endif
 			RB_CalcDiffuseColor( ( unsigned char * ) tess.svars.colors );
 			break;
 		case CGEN_LIGHTING_DIFFUSE_ENTITY:
@@ -1926,6 +1935,17 @@ static void RB_IterateStagesGeneric( shaderCommands_t *input )
 			continue;
 		}
 
+#if defined( __amigaos__ ) && defined( AMIGA_VULKAN )
+		// AmigaOS port, Vulkan build: the "refractive" shader marks its
+		// surface in the stencil buffer for RB_DistortionFill, which fills it
+		// with a copy of the screen the GL emulation cannot make. Not drawn
+		// (the game uses its plain cloak with cg_renderToTextureFX 0).
+		if ( tess.shader == tr.distortionShader )
+		{
+			continue;
+		}
+#endif
+
 #ifndef JK2_MODE
 		if (UseGLFog)
 		{
@@ -2194,6 +2214,214 @@ void RB_StageIteratorGeneric( void )
 }
 
 
+#if defined( __amigaos__ ) && defined( AMIGA_VULKAN )
+/*
+AmigaOS port, Vulkan build: surfaces whose vertexes stay in a buffer of the
+GPU (the world, models that never move). A shader can be drawn that way when
+every stage takes its coordinates and colours as they are in the vertex:
+position, colour, texture and lightmap coordinates. The colour is then the
+vertex colour or a constant, set for the draw.
+*/
+qboolean R_AmigaGpuShader( const shader_t *shader, qboolean model ) {
+	int		i;
+
+	if ( shader->sky || shader->numDeforms || !shader->stages || shader->numUnfoggedPasses <= 0
+		|| shader->sort == SS_PORTAL || shader == tr.shadowShader || shader == tr.projectionShadowShader
+		|| shader == tr.distortionShader ) {
+		return qfalse;
+	}
+	if ( !model && shader->lightmapIndex[0] == LIGHTMAP_BY_VERTEX
+		&& ( shader->styles[0] != LS_NORMAL || shader->styles[1] < LS_UNUSED ) ) {
+		return qfalse;		// the vertex colours change with the light styles
+	}
+	for ( i = 0; i < shader->numUnfoggedPasses && i < MAX_SHADER_STAGES; i++ ) {
+		const shaderStage_t *stage = &shader->stages[i];
+
+		if ( !stage->active ) {
+			break;
+		}
+		if ( stage->ss && stage->ss->surfaceSpriteType ) {
+			return qfalse;		// made from the vertexes
+		}
+		if ( stage->bundle[0].isVideoMap || !stage->bundle[0].image ) {
+			return qfalse;
+		}
+		for ( int m = 0; m < stage->bundle[0].numTexMods; m++ ) {
+			// (the vertex shader scales and moves the coordinates of unit 0)
+			if ( stage->bundle[0].texMods[m].type != TMOD_SCALE && stage->bundle[0].texMods[m].type != TMOD_SCROLL ) {
+				return qfalse;
+			}
+		}
+		if ( stage->bundle[1].image ) {
+			if ( stage->bundle[0].tcGen != TCGEN_TEXTURE || stage->bundle[1].tcGen != TCGEN_LIGHTMAP
+				|| stage->bundle[1].numTexMods || stage->bundle[1].isVideoMap || model ) {
+				return qfalse;
+			}
+		} else if ( stage->bundle[0].tcGen != TCGEN_TEXTURE && ( model || stage->bundle[0].tcGen != TCGEN_LIGHTMAP ) ) {
+			return qfalse;
+		}
+		switch ( stage->rgbGen ) {
+		case CGEN_IDENTITY:
+		case CGEN_IDENTITY_LIGHTING:
+		case CGEN_CONST:
+		case CGEN_LIGHTMAPSTYLE:
+			break;
+		case CGEN_VERTEX:
+		case CGEN_EXACT_VERTEX:
+			if ( model ) {
+				return qfalse;
+			}
+			break;
+		case CGEN_LIGHTING_DIFFUSE:
+			if ( !model ) {
+				return qfalse;
+			}
+			break;
+		default:
+			return qfalse;
+		}
+		switch ( stage->alphaGen ) {
+		case AGEN_IDENTITY:
+		case AGEN_SKIP:
+		case AGEN_CONST:
+			break;
+		case AGEN_VERTEX:
+			if ( model ) {
+				return qfalse;
+			}
+			break;
+		default:
+			return qfalse;
+		}
+	}
+	return qtrue;
+}
+
+void RB_StageIteratorAmigaGpu( void ) {
+	shaderCommands_t	*input = &tess;
+	int					stage;
+
+	GL_Cull( input->shader->cullType );
+	if ( input->shader->polygonOffset ) {
+		qglEnable( GL_POLYGON_OFFSET_FILL );
+		qglPolygonOffset( r_offsetFactor->value, r_offsetUnits->value );
+	}
+
+	for ( stage = 0; stage < input->shader->numUnfoggedPasses; stage++ ) {
+		shaderStage_t	*pStage = &tess.xstages[stage];
+		byte			color[4];
+		int				flags = 0;
+		qboolean		vertexAlpha = qfalse;
+
+		if ( !pStage->active ) {
+			break;
+		}
+		if ( g_bRenderGlowingObjects && !pStage->glow ) {
+			continue;
+		}
+
+		// the colours ComputeColors would give
+		switch ( pStage->rgbGen ) {
+		default:
+		case CGEN_IDENTITY:
+			color[0] = color[1] = color[2] = color[3] = 255;
+			flags |= VKGL_STATIC_NORGB;
+			break;
+		case CGEN_IDENTITY_LIGHTING:
+			color[0] = color[1] = color[2] = color[3] = tr.identityLightByte;
+			flags |= VKGL_STATIC_NORGB;
+			break;
+		case CGEN_CONST:
+			memcpy( color, pStage->constantColor, 4 );
+			flags |= VKGL_STATIC_NORGB;
+			break;
+		case CGEN_LIGHTMAPSTYLE:
+			memcpy( color, styleColors[pStage->lightmapStyle], 4 );
+			flags |= VKGL_STATIC_NORGB;
+			break;
+		case CGEN_VERTEX:
+			color[0] = color[1] = color[2] = tr.identityLightByte;
+			color[3] = 255;
+			vertexAlpha = qtrue;
+			break;
+		case CGEN_EXACT_VERTEX:
+		case CGEN_LIGHTING_DIFFUSE:
+			color[0] = color[1] = color[2] = color[3] = 255;
+			vertexAlpha = qtrue;
+			break;
+		}
+		switch ( pStage->alphaGen ) {
+		case AGEN_IDENTITY:
+			if ( pStage->rgbGen != CGEN_IDENTITY && pStage->rgbGen != CGEN_LIGHTING_DIFFUSE
+				&& !( pStage->rgbGen == CGEN_VERTEX && tr.identityLight == 1 ) ) {
+				color[3] = 255;
+				vertexAlpha = qfalse;
+			}
+			break;
+		case AGEN_CONST:
+			color[3] = pStage->constantColor[3];
+			vertexAlpha = qfalse;
+			break;
+		case AGEN_VERTEX:
+			color[3] = 255;
+			vertexAlpha = qtrue;
+			break;
+		default:
+			break;
+		}
+		if ( !vertexAlpha ) {
+			flags |= VKGL_STATIC_NOALPHA;
+		}
+		if ( pStage->bundle[0].tcGen == TCGEN_LIGHTMAP ) {
+			flags |= VKGL_STATIC_TC1;
+		}
+
+		// tcMod scale and scroll, as RB_CalcScaleTexCoords and RB_CalcScrollTexCoords
+		float		tcmod[4] = { 1.0f, 1.0f, 0.0f, 0.0f };
+
+		for ( int m = 0; m < pStage->bundle[0].numTexMods; m++ ) {
+			const texModInfo_t *tmi = &pStage->bundle[0].texMods[m];
+
+			if ( tmi->type == TMOD_SCALE ) {
+				tcmod[0] *= tmi->translate[0];
+				tcmod[1] *= tmi->translate[1];
+				tcmod[2] *= tmi->translate[0];
+				tcmod[3] *= tmi->translate[1];
+			} else if ( tmi->type == TMOD_SCROLL ) {
+				const float s = tmi->translate[0] * backEnd.refdef.floatTime;
+				const float t = tmi->translate[1] * backEnd.refdef.floatTime;
+
+				tcmod[2] += s - floor( s );
+				tcmod[3] += t - floor( t );
+			}
+		}
+
+		GL_State( pStage->stateBits );
+		GL_SelectTexture( 0 );
+		R_BindAnimatedImage( &pStage->bundle[0] );
+		if ( pStage->bundle[1].image != 0 ) {
+			GL_SelectTexture( 1 );
+			qglEnable( GL_TEXTURE_2D );
+			if ( r_lightmap->integer ) {
+				GL_TexEnv( GL_REPLACE );
+			} else {
+				GL_TexEnv( tess.shader->multitextureEnv );
+			}
+			R_BindAnimatedImage( &pStage->bundle[1] );
+			vk_glStaticDraw( flags, color, tcmod, input->numIndexes, input->indexes );
+			qglDisable( GL_TEXTURE_2D );
+			GL_SelectTexture( 0 );
+		} else {
+			vk_glStaticDraw( flags, color, tcmod, input->numIndexes, input->indexes );
+		}
+	}
+
+	if ( input->shader->polygonOffset ) {
+		qglDisable( GL_POLYGON_OFFSET_FILL );
+	}
+}
+#endif
+
 /*
 ** RB_EndSurface
 */
@@ -2265,10 +2493,26 @@ void RB_EndSurface( void ) {
 		}
 	}
 
+#ifdef __amigaos__
+	// AmigaOS port: r_speeds 7 lists the batches (what is not merged, and why)
+	if ( r_speeds->integer == 7 && !backEnd.projection2D ) {
+		ri.Printf( PRINT_ALL, "batch %s: %d verts %d idx %d passes ent %d%s\n", tess.shader->name, tess.numVertexes, tess.numIndexes,
+			tess.numPasses, (int)( backEnd.currentEntity - backEnd.refdef.entities ), tess.amigaBaked ? " static" : "" );
+	}
+#endif
 	//
 	// call off to shader specific tess end function
 	//
 	tess.currentStageIteratorFunc();
+
+#ifdef __amigaos__
+	if ( tess.amigaBaked == 2 ) {
+		// the vertexes are not here
+		tess.numIndexes = 0;
+		GLimp_LogComment( "----------\n" );
+		return;
+	}
+#endif
 
 	//
 	// draw debugging stuff

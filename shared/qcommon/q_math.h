@@ -107,8 +107,12 @@ static inline long Q_ftol( float f )
 
 signed char ClampChar( int i );
 signed short ClampShort( int i );
+#ifndef Q_MATH_INLINE
 int Com_Clampi( int min, int max, int value );
+#endif
+#ifndef Q_MATH_INLINE
 float Com_Clamp( float min, float max, float value );
+#endif
 int Com_AbsClampi( int min, int max, int value );
 float Com_AbsClamp( float min, float max, float value );
 
@@ -243,24 +247,46 @@ extern vec3_t vec3_origin;
 #define VectorClearM(dst) \
 	memset((dst), 0, sizeof((dst)[0]) * 3)
 
+#ifndef Q_MATH_INLINE
 void VectorAdd( const vec3_t vec1, const vec3_t vec2, vec3_t vecOut );
+#endif
+#ifndef Q_MATH_INLINE
 void VectorSubtract( const vec3_t vec1, const vec3_t vec2, vec3_t vecOut );
+#endif
+#ifndef Q_MATH_INLINE
 void VectorScale( const vec3_t vecIn, float scale, vec3_t vecOut );
+#endif
+#ifndef Q_MATH_INLINE
 void VectorMA( const vec3_t vec1, float scale, const vec3_t vec2, vec3_t vecOut );
+#endif
+#ifndef Q_MATH_INLINE
 void VectorSet( vec3_t vec, float x, float y, float z );
+#endif
+#ifndef Q_MATH_INLINE
 void VectorClear( vec3_t vec );
+#endif
+#ifndef Q_MATH_INLINE
 void VectorCopy( const vec3_t vecIn, vec3_t vecOut );
+#endif
 float VectorLength( const vec3_t vec );
+#ifndef Q_MATH_INLINE
 float VectorLengthSquared( const vec3_t vec );
+#endif
 void VectorNormalizeFast( vec3_t vec );
 float VectorNormalize( vec3_t vec );
 float VectorNormalize2( const vec3_t vec, vec3_t vecOut );
 void VectorAdvance( const vec3_t veca, const float scale, const vec3_t vecb, vec3_t vecc);
 void VectorInc( vec3_t vec );
 void VectorDec( vec3_t vec );
+#ifndef Q_MATH_INLINE
 void VectorInverse( vec3_t vec );
+#endif
+#ifndef Q_MATH_INLINE
 void CrossProduct( const vec3_t vec1, const vec3_t vec2, vec3_t vecOut );
+#endif
+#ifndef Q_MATH_INLINE
 float DotProduct( const vec3_t vec1, const vec3_t vec2 );
+#endif
 qboolean VectorCompare( const vec3_t vec1, const vec3_t vec2 );
 qboolean VectorCompare2( const vec3_t v1, const vec3_t v2 );
 
@@ -288,7 +314,9 @@ float DotProductNormalize( const vec3_t inVec1, const vec3_t inVec2 );
 //
 ///////////////////////////////////////////////////////////////////////////
 void VectorScale4( const vec4_t vecIn, float scale, vec4_t vecOut );
+#ifndef Q_MATH_INLINE
 void VectorCopy4( const vec4_t vecIn, vec4_t vecOut );
+#endif
 void VectorSet4( vec4_t vec, float x, float y, float z, float w );
 void VectorClear4( vec4_t vec );
 
@@ -299,6 +327,109 @@ void VectorClear4( vec4_t vec );
 ///////////////////////////////////////////////////////////////////////////
 void VectorSet5( vec5_t vec, float x, float y, float z, float w, float u );
 
+
+
+// AmigaOS port: the small vector functions as inline functions. OpenJK made
+// them real functions (they were macros in the original source), and on the
+// 68k every call costs more than the three multiplications inside: on the
+// A1200 DotProduct alone was 6.7% of the frame time (pcsample, yavin1b).
+// Q_MATH_INLINE takes the definitions out of q_math.c.
+#ifdef Q_MATH_INLINE
+static __inline__ void VectorAdd( const vec3_t vec1, const vec3_t vec2, vec3_t vecOut )
+{
+	vecOut[0] = vec1[0]+vec2[0];
+	vecOut[1] = vec1[1]+vec2[1];
+	vecOut[2] = vec1[2]+vec2[2];
+}
+
+static __inline__ void VectorSubtract( const vec3_t vec1, const vec3_t vec2, vec3_t vecOut )
+{
+	vecOut[0] = vec1[0]-vec2[0];
+	vecOut[1] = vec1[1]-vec2[1];
+	vecOut[2] = vec1[2]-vec2[2];
+}
+
+static __inline__ void VectorScale( const vec3_t vecIn, float scale, vec3_t vecOut )
+{
+	vecOut[0] = vecIn[0]*scale;
+	vecOut[1] = vecIn[1]*scale;
+	vecOut[2] = vecIn[2]*scale;
+}
+
+static __inline__ void VectorMA( const vec3_t vec1, float scale, const vec3_t vec2, vec3_t vecOut )
+{
+	vecOut[0] = vec1[0] + scale*vec2[0];
+	vecOut[1] = vec1[1] + scale*vec2[1];
+	vecOut[2] = vec1[2] + scale*vec2[2];
+}
+
+static __inline__ void VectorSet( vec3_t vec, float x, float y, float z )
+{
+	vec[0]=x; vec[1]=y; vec[2]=z;
+}
+
+static __inline__ void VectorClear( vec3_t vec )
+{
+	vec[0] = vec[1] = vec[2] = 0.0f;
+}
+
+static __inline__ void VectorCopy( const vec3_t vecIn, vec3_t vecOut )
+{
+	vecOut[0] = vecIn[0];
+	vecOut[1] = vecIn[1];
+	vecOut[2] = vecIn[2];
+}
+
+static __inline__ float VectorLengthSquared( const vec3_t vec )
+{
+	return (vec[0]*vec[0] + vec[1]*vec[1] + vec[2]*vec[2]);
+}
+
+static __inline__ void CrossProduct( const vec3_t vec1, const vec3_t vec2, vec3_t vecOut ) {
+	vecOut[0] = vec1[1]*vec2[2] - vec1[2]*vec2[1];
+	vecOut[1] = vec1[2]*vec2[0] - vec1[0]*vec2[2];
+	vecOut[2] = vec1[0]*vec2[1] - vec1[1]*vec2[0];
+}
+
+static __inline__ float DotProduct( const vec3_t vec1, const vec3_t vec2 ) {
+	return vec1[0]*vec2[0] + vec1[1]*vec2[1] + vec1[2]*vec2[2];
+}
+
+static __inline__ float Com_Clamp( float min, float max, float value ) {
+	if ( value < min ) {
+		return min;
+	}
+	if ( value > max ) {
+		return max;
+	}
+	return value;
+}
+
+static __inline__ int Com_Clampi( int min, int max, int value )
+{
+	if ( value < min )
+	{
+		return min;
+	}
+	if ( value > max )
+	{
+		return max;
+	}
+	return value;
+}
+
+static __inline__ void VectorCopy4( const vec4_t vecIn, vec4_t vecOut )
+{
+	vecOut[0] = vecIn[0];
+	vecOut[1] = vecIn[1];
+	vecOut[2] = vecIn[2];
+	vecOut[3] = vecIn[3];
+}
+
+static __inline__ void VectorInverse( vec3_t vec ) {
+	vec[0] = -vec[0]; vec[1] = -vec[1]; vec[2] = -vec[2];
+}
+#endif // Q_MATH_INLINE
 
 #if defined(__cplusplus)
 } // extern "C"

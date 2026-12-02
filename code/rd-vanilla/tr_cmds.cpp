@@ -380,6 +380,12 @@ void RE_BeginFrame( stereoFrame_t stereoFrame ) {
 	tr.frameCount++;
 	tr.frameSceneNum = 0;
 
+#if defined( __amigaos__ ) && defined( AMIGA_VULKAN )
+	// AmigaOS port, Vulkan build: r_drawfog 2, r_measureOverdraw and the like
+	// need what the GL emulation does not have; they are put back here.
+	Amiga_VkFrame();
+#endif
+
 	//
 	// do overdraw measurement
 	//

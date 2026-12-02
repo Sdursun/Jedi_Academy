@@ -2029,6 +2029,9 @@ void CG_DrawMiscEnts(void)
 	refEnt.reType = RT_MODEL;
 	refEnt.frame = 0;
 	refEnt.renderfx = RF_LIGHTING_ORIGIN;
+#ifdef __amigaos__
+	refEnt.renderfx |= RF_AMIGASTATIC;
+#endif
 	for(i=0;i<NumMiscEnts;i++)
 	{
 		VectorCopy(MiscEnt->origin, cullOrigin);

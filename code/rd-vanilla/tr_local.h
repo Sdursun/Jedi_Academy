@@ -578,6 +578,9 @@ Ghoul2 Insert End
 	SF_ENTITY,				// beams, rails, lightning, etc that can be determined by entity
 	SF_DISPLAY_LIST,
 
+#ifdef __amigaos__
+	SF_AMIGASTATIC,			// a surface of a misc_model_static, lit, in world space
+#endif
 	SF_NUM_SURFACE_TYPES,
 	SF_MAX = 0xffffffff			// ensures that sizeof( surfaceType_t ) == sizeof( int )
 } surfaceType_t;
@@ -613,6 +616,38 @@ typedef struct srfFlare_s {
 	vec3_t			normal;
 	vec3_t			color;
 } srfFlare_t;
+
+#ifdef __amigaos__
+// AmigaOS port: a surface of a model that never moves, with its lighting, in
+// world space: drawn as part of the world, so that the surfaces of all models
+// with a shader make one batch (see R_AmigaStaticSurface, tr_mesh.cpp).
+typedef struct srfAmigaStatic_s {
+	surfaceType_t	surfaceType;	// SF_BAD: not made yet, SF_SKIP: cannot be made
+	int				numVerts;
+	int				numIndexes;
+	int				gpuFirst;		// Vulkan build: first vertex in the static buffer, -1: none
+	glIndex_t		*indexes;
+	glIndex_t		*gpuIndexes;	// Vulkan build: the indexes as the GPU reads them
+	float			*xyz;			// 3 a vertex
+	float			*normal;		// 3 a vertex
+	float			*st;			// 2 a vertex
+	byte			*colors;		// 4 a vertex
+} srfAmigaStatic_t;
+
+void R_AmigaStaticReset( void );
+
+// Vulkan build: the vertexes of the world and of the models that never move
+// stay in a buffer of the GPU (vk_glStatic*, amigaos/vk/amiga_vkgl.c); a
+// batch of such surfaces (tess.amigaBaked 2) is its indexes alone.
+// r_amigastatic bit 3 (8).
+#ifdef AMIGA_VULKAN
+qboolean R_AmigaGpuShader( const shader_t *shader, qboolean model );
+void RB_StageIteratorAmigaGpu( void );
+srfAmigaStatic_t *R_AmigaWorldSurface( struct msurface_s *surf );
+void R_AmigaWorldReset( void );
+#endif
+extern cvar_t	*r_amigastatic;
+#endif
 
 typedef struct srfGridMesh_s {
 	surfaceType_t	surfaceType;
@@ -1144,6 +1179,21 @@ extern cvar_t	*r_fullscreen;
 extern cvar_t	*r_noborder;			// disable border in windowed mode
 extern cvar_t	*r_centerWindow;		// override vid_x/ypos and center the window
 extern cvar_t	*r_gamma;
+#ifdef __amigaos__
+extern cvar_t	*r_amigabright;	// lightmap/vertex/lightgrid shift when there is no hardware overbright
+#endif
+
+// AmigaOS port, Vulkan build: the picture qglReadPixels returns has been
+// through the gamma ramp already (the last pass does that, not a hardware
+// table), so screenshots must not be brightened a second time.
+#if defined( __amigaos__ ) && defined( AMIGA_VULKAN )
+#define SHOTS_NEED_GAMMA 0
+// amigaos/vk/amiga_vkrdext.cpp: puts back the settings whose paths the GL
+// emulation does not have (RE_BeginFrame calls it).
+void Amiga_VkFrame( void );
+#else
+#define SHOTS_NEED_GAMMA 1
+#endif
 extern cvar_t	*r_displayRefresh;		// optional display refresh option
 extern cvar_t	*r_ignorehwgamma;		// overrides hardware gamma capabilities
 
@@ -1436,6 +1486,12 @@ struct shaderCommands_s
 
 	//rww - doing a fade, don't compute shader color/alpha overrides
 	bool		fading;
+
+#ifdef __amigaos__
+	// AmigaOS port: the batch is of SF_AMIGASTATIC surfaces: vertexColors is
+	// the lighting ("rgbGen lightingDiffuse" takes it as it is)
+	int			amigaBaked;
+#endif
 };
 
 #ifdef _MSC_VER
@@ -1595,6 +1651,12 @@ public:
 	float			fade;
 	float			impactTime; // this is a number between 0 and 1 that dictates the progression of the bullet impact
 #endif
+#ifdef AMIGA_NC
+	// AmigaOS port, nativecall build: skinned by RB_AmigaSkinBatch into
+	// amigaOut, for the draw list numbered amigaBatch (tr_ghoul2.cpp)
+	unsigned int	amigaBatch;
+	float			*amigaOut;
+#endif
 
 #ifdef _G2_GORE
 	CRenderableSurface& operator= ( const CRenderableSurface& src )
@@ -1619,12 +1681,21 @@ CRenderableSurface():
 #else
 	surfaceData(0)
 #endif
-	{}
+	{
+#ifdef AMIGA_NC
+		amigaBatch = 0;
+		amigaOut = 0;
+#endif
+	}
 
 	void Init()
 	{
 		boneCache=0;
 		surfaceData=0;
+#ifdef AMIGA_NC
+		amigaBatch = 0;
+		amigaOut = 0;
+#endif
 #ifdef _G2_GORE
 		ident = SF_MDX;
 		alternateTex=0;
@@ -1634,6 +1705,12 @@ CRenderableSurface():
 };
 
 void R_AddGhoulSurfaces( trRefEntity_t *ent );
+#ifdef AMIGA_NC
+void RB_AmigaSkinBatch( drawSurf_t *drawSurfs, int numDrawSurfs );
+extern cvar_t	*r_ncskin;
+extern cvar_t	*r_ncstats;
+extern cvar_t	*r_ncmp;
+#endif
 void RB_SurfaceGhoul( CRenderableSurface *surface );
 /*
 Ghoul2 Insert End

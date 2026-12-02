@@ -108,6 +108,13 @@ void R_ColorShiftLightingBytes( byte in[4], byte out[4] ) {
 
 	// shift the color data based on overbright range
 	shift = Q_max( 0, r_mapOverBrightBits->integer - tr.overbrightBits );
+#ifdef __amigaos__
+	// No hardware gamma, so there is no overbright (tr.overbrightBits stays
+	// 0): brighten the lighting data instead (r_amigabright, 0-2).
+	if ( !tr.overbrightBits ) {
+		shift = Q_max( shift, r_amigabright->integer < 0 ? 0 : r_amigabright->integer > 2 ? 2 : r_amigabright->integer );
+	}
+#endif
 
 	// shift the data based on overbright range
 	r = in[0] << shift;
@@ -142,6 +149,13 @@ void R_ColorShiftLightingBytes( byte in[3] ) {
 
 	// shift the color data based on overbright range
 	shift = Q_max( 0, r_mapOverBrightBits->integer - tr.overbrightBits );
+#ifdef __amigaos__
+	// No hardware gamma, so there is no overbright (tr.overbrightBits stays
+	// 0): brighten the lighting data instead (r_amigabright, 0-2).
+	if ( !tr.overbrightBits ) {
+		shift = Q_max( shift, r_amigabright->integer < 0 ? 0 : r_amigabright->integer > 2 ? 2 : r_amigabright->integer );
+	}
+#endif
 
 	// shift the data based on overbright range
 	r = in[0] << shift;
@@ -831,12 +845,14 @@ static	void R_LoadNodesAndLeafs (lump_t *nodeLump, lump_t *leafLump, world_t &wo
 	worldData.numDecisionNodes = numNodes;
 
 	// load nodes
+	// (int): LittleLong() yields an unsigned value on big endian machines, and
+	// mins/maxs are floats: a negative coordinate must not become 4 billion
 	for ( i=0 ; i<numNodes; i++, in++, out++)
 	{
 		for (j=0 ; j<3 ; j++)
 		{
-			out->mins[j] = LittleLong (in->mins[j]);
-			out->maxs[j] = LittleLong (in->maxs[j]);
+			out->mins[j] = (int)LittleLong (in->mins[j]);
+			out->maxs[j] = (int)LittleLong (in->maxs[j]);
 		}
 
 		p = LittleLong(in->planeNum);
@@ -860,8 +876,8 @@ static	void R_LoadNodesAndLeafs (lump_t *nodeLump, lump_t *leafLump, world_t &wo
 	{
 		for (j=0 ; j<3 ; j++)
 		{
-			out->mins[j] = LittleLong (inLeaf->mins[j]);
-			out->maxs[j] = LittleLong (inLeaf->maxs[j]);
+			out->mins[j] = (int)LittleLong (inLeaf->mins[j]);
+			out->maxs[j] = (int)LittleLong (inLeaf->maxs[j]);
 		}
 
 		out->cluster = LittleLong(inLeaf->cluster);
@@ -1401,6 +1417,26 @@ void RE_LoadWorldMap_Actual( const char *name, world_t &worldData, int index ) {
 
 	c_gridVerts = 0;
 
+#ifdef Q3_BIG_ENDIAN
+	// Swap a copy of the header: the buffer may be the server's cached disk
+	// image (CM_LoadMap_Actual), kept for the next load of the same map
+	// (respawn, loadgame); swapping it in place a second time breaks it.
+	// (The original code also swapped 'version' twice.)
+	dheader_t	headerCopy;
+	memcpy( &headerCopy, buffer, sizeof( headerCopy ) );
+	header = &headerCopy;
+	fileBase = buffer;
+
+	// swap all the lumps
+	for (size_t i=0 ; i<sizeof(dheader_t)/4 ; i++) {
+		((int *)header)[i] = LittleLong ( ((int *)header)[i]);
+	}
+
+	if ( header->version != BSP_VERSION )
+	{
+		Com_Error (ERR_DROP, "RE_LoadWorldMap: %s has wrong version number (%i should be %i)", name, header->version, BSP_VERSION);
+	}
+#else
 	header = (dheader_t *)buffer;
 	fileBase = (byte *)header;
 
@@ -1415,6 +1451,7 @@ void RE_LoadWorldMap_Actual( const char *name, world_t &worldData, int index ) {
 	for (size_t i=0 ; i<sizeof(dheader_t)/4 ; i++) {
 		((int *)header)[i] = LittleLong ( ((int *)header)[i]);
 	}
+#endif
 
 	// load into heap
 	R_LoadShaders( &header->lumps[LUMP_SHADERS], worldData );

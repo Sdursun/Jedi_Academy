@@ -3059,13 +3059,35 @@ void S_Update_(void) {
 
 		// never mix more than the complete buffer
 		samps = dma.samples >> (dma.channels-1);
+#ifdef __amigaos__
+		// AmigaOS port: AHI reports the play position only once per mixing
+		// pass, so keep a quarter of the buffer clear of the painter
+		// (crackling in the RTCW port otherwise)
+		samps -= samps / 4;
+#endif
 		if (endtime - s_soundtime > (unsigned)samps)
 			endtime = s_soundtime + samps;
 
 
 		SNDDMA_BeginPainting ();
 
+#ifdef __amigaos__
+		// AmigaOS port: time spent mixing, printed per frame by r_amigaspeeds
+		{
+			extern int amiga_speeds;
+			extern unsigned int amiga_soundMicros;
+			unsigned int Amiga_Micros( void );
+			unsigned int start = amiga_speeds ? Amiga_Micros() : 0;
+
+			S_PaintChannels (endtime);
+
+			if ( amiga_speeds ) {
+				amiga_soundMicros += Amiga_Micros() - start;
+			}
+		}
+#else
 		S_PaintChannels (endtime);
+#endif
 
 		SNDDMA_Submit ();
 
@@ -3558,7 +3580,11 @@ int S_MP3PreProcessLipSync(channel_t *ch, short *data)
 
 	for (i = 0; i < 576; i += 100)
 	{
+#ifdef Q3_BIG_ENDIAN
+		sample = data[i];	// native decoder output
+#else
 		sample = LittleShort(data[i]);
+#endif
 		sample = sample >> 8;
 		sampleTotal += sample * sample;
 	}
@@ -4058,10 +4084,17 @@ static void S_StopBackgroundTrack_Actual( MusicInfo_t *pMusicInfo )
 	}
 }
 
+#ifdef AMIGA_NC
+void MP3Stream_StopNC( void );
+#endif
+
 static void FreeMusic( MusicInfo_t *pMusicInfo )
 {
 	if (pMusicInfo->pLoadedData)
 	{
+#ifdef AMIGA_NC
+		MP3Stream_StopNC();		// no job of the ARM cores may still read it
+#endif
 		Z_Free(pMusicInfo->pLoadedData);
 		pMusicInfo->pLoadedData		= NULL;		// these two MUST be kept as valid/invalid together
 		pMusicInfo->sLoadedDataName[0]= '\0';	//
@@ -4078,6 +4111,11 @@ void S_UnCacheDynamicMusic( void )
 		FreeMusic( &tMusic_Info[i]);
 	}
 }
+
+#ifdef AMIGA_NC
+void MP3Stream_StopNC( void );
+qboolean MP3Stream_WantInMemory( void );
+#endif
 
 static qboolean S_StartBackgroundTrack_Actual( MusicInfo_t *pMusicInfo, qboolean qbDynamic, const char *intro, const char *loop )
 {
@@ -4134,7 +4172,13 @@ static qboolean S_StartBackgroundTrack_Actual( MusicInfo_t *pMusicInfo, qboolean
 											// scan up to halfway of it to find floating headers, so don't make it
 											// too small. 8k works fine.
 		qboolean bMusicSucceeded = qfalse;
-		if (qbDynamic)
+#ifdef AMIGA_NC
+		// nativecall build: every track whole in memory (cl_mp3.cpp)
+		const qboolean qbInMemory = (qboolean)( qbDynamic || MP3Stream_WantInMemory() );
+#else
+		const qboolean qbInMemory = qbDynamic;
+#endif
+		if (qbInMemory)
 		{
 			if (!pMusicInfo->pLoadedData)
 			{
@@ -4193,7 +4237,7 @@ static qboolean S_StartBackgroundTrack_Actual( MusicInfo_t *pMusicInfo, qboolean
 						pMusicInfo->chMP3_Bgrnd.thesfx = &pMusicInfo->sfxMP3_Bgrnd;
 				memcpy(&pMusicInfo->chMP3_Bgrnd.MP3StreamHeader, pMusicInfo->sfxMP3_Bgrnd.pMP3StreamHeader, sizeof(*pMusicInfo->sfxMP3_Bgrnd.pMP3StreamHeader));
 
-				if (qbDynamic)
+				if (qbInMemory)
 				{
 					if (pMusicInfo->s_backgroundFile != -1)
 					{

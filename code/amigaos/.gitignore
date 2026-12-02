@@ -1,0 +1,6 @@
+# Build output of the AmigaOS port (build.sh)
+objects/
+objects_vk/
+objects_nc/
+objects_vk_nc/
+symbols/

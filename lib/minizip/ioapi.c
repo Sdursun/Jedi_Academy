@@ -28,6 +28,16 @@
 
 #include "ioapi.h"
 
+#ifdef __amigaos__
+/* AmigaOS port: the standard file functions below read through a cache
+   instead of libnix's stdio, see code/amigaos/amiga_unzcache.c. */
+#include "amigaos/amiga_unzcache.h"
+#define fread	amiga_unz_fread
+#define fseek	amiga_unz_fseek
+#define ftell	amiga_unz_ftell
+#define fclose	amiga_unz_fclose
+#endif
+
 voidpf call_zopen64 (const zlib_filefunc64_32_def* pfilefunc,const void*filename,int mode)
 {
     if (pfilefunc->zfile_func64.zopen64_file != NULL)
@@ -107,6 +117,10 @@ static voidpf ZCALLBACK fopen_file_func (voidpf opaque, const char* filename, in
 
     if ((filename!=NULL) && (mode_fopen != NULL))
         file = fopen(filename, mode_fopen);
+#ifdef __amigaos__
+    if (file != NULL)
+        amiga_unz_opened(file, filename);
+#endif
     return file;
 }
 
@@ -125,6 +139,10 @@ static voidpf ZCALLBACK fopen64_file_func (voidpf opaque, const void* filename, 
 
     if ((filename!=NULL) && (mode_fopen != NULL))
         file = FOPEN_FUNC((const char*)filename, mode_fopen);
+#ifdef __amigaos__
+    if (file != NULL)
+        amiga_unz_opened(file, (const char*)filename);
+#endif
     return file;
 }
 

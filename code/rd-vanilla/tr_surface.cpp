@@ -2098,6 +2098,71 @@ void RB_SurfaceDisplayList( srfDisplayList_t *surf ) {
 void RB_SurfaceSkip( void *surf ) {
 }
 
+#ifdef __amigaos__
+/*
+AmigaOS port: a surface of a model that never moves (srfAmigaStatic_t).
+*/
+static void RB_SurfaceAmigaStatic( srfAmigaStatic_t *srf ) {
+	int			i, base, numVerts = srf->numVerts, numIndexes = srf->numIndexes;
+	const float	*in;
+	float		*out;
+	glIndex_t	*tessIndexes;
+
+#ifdef AMIGA_VULKAN
+	if ( srf->gpuFirst >= 0 && ( r_amigastatic->integer & 8 ) ) {
+		const glIndex_t first = srf->gpuFirst;
+
+		RB_CHECKOVERFLOW( 0, numIndexes );
+		tess.amigaBaked = 2;
+		tess.currentStageIteratorFunc = RB_StageIteratorAmigaGpu;
+		tessIndexes = tess.indexes + tess.numIndexes;
+		for ( i = 0; i < numIndexes; i++ ) {
+			tessIndexes[i] = first + srf->indexes[i];
+		}
+		tess.numIndexes += numIndexes;
+		return;
+	}
+#endif
+	if ( !srf->xyz ) {
+		return;		// a surface of the world that is in the GPU's buffer only
+	}
+
+	RB_CHECKOVERFLOW( numVerts, numIndexes );
+
+	tess.amigaBaked = 1;
+	base = tess.numVertexes;
+	tessIndexes = tess.indexes + tess.numIndexes;
+	for ( i = 0; i < numIndexes; i++ ) {
+		tessIndexes[i] = base + srf->indexes[i];
+	}
+	tess.numIndexes += numIndexes;
+
+	in = srf->xyz;
+	out = tess.xyz[base];
+	for ( i = 0; i < numVerts; i++, in += 3, out += 4 ) {
+		out[0] = in[0];
+		out[1] = in[1];
+		out[2] = in[2];
+	}
+	in = srf->normal;
+	out = tess.normal[base];
+	for ( i = 0; i < numVerts; i++, in += 3, out += 4 ) {
+		out[0] = in[0];
+		out[1] = in[1];
+		out[2] = in[2];
+	}
+	in = srf->st;
+	for ( i = 0; i < numVerts; i++, in += 2 ) {
+		tess.texCoords[base + i][0][0] = in[0];
+		tess.texCoords[base + i][0][1] = in[1];
+	}
+	memcpy( tess.vertexColors[base], srf->colors, numVerts * 4 );
+	memset( &tess.vertexDlightBits[base], 0, numVerts * sizeof( tess.vertexDlightBits[0] ) );
+
+	tess.numVertexes += numVerts;
+}
+#endif
+
 void (*rb_surfaceTable[SF_NUM_SURFACE_TYPES])( void *) = {
 	(void(*)(void*))RB_SurfaceBad,			// SF_BAD,
 	(void(*)(void*))RB_SurfaceSkip,			// SF_SKIP,
@@ -2118,4 +2183,7 @@ Ghoul2 Insert End
 	(void(*)(void*))RB_SurfaceFlare,		// SF_FLARE,
 	(void(*)(void*))RB_SurfaceEntity,		// SF_ENTITY
 	(void(*)(void*))RB_SurfaceDisplayList	// SF_DISPLAY_LIST
+#ifdef __amigaos__
+	, (void(*)(void*))RB_SurfaceAmigaStatic	// SF_AMIGASTATIC
+#endif
 };

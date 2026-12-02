@@ -180,7 +180,7 @@ struct ThaiCodes_t
 
 					for (int i=0; i < iTableEntries; i++)
 					{
-						m_mapValidCodes[ piData[i] ] = i;	// convert MBCS code to sequential index...
+						m_mapValidCodes[ (int)LittleLong( piData[i] ) ] = i;	// convert MBCS code to sequential index... (file is little endian)
 					}
 					ri.FS_FreeFile( piData );	// dispose of original
 
@@ -191,7 +191,7 @@ struct ThaiCodes_t
 					{
 						for (int i=0; i<iTableEntries; i++)
 						{
-							m_viGlyphWidths.push_back( piData[i] );
+							m_viGlyphWidths.push_back( (int)LittleLong( piData[i] ) );
 						}
 						ri.FS_FreeFile( piData );	// dispose of original
 					}
@@ -1043,10 +1043,12 @@ CFontInfo::CFontInfo(const char *_fontName)
 			mGlyphs[i] = fontdat->mGlyphs[i];
 #endif
 		}
-		mPointSize = LittleShort(fontdat->mPointSize);
-		mHeight = LittleShort(fontdat->mHeight);
-		mAscender = LittleShort(fontdat->mAscender);
-		mDescender = LittleShort(fontdat->mDescender);
+		// (short): LittleShort() yields an unsigned 16 bit value on big endian
+		// machines, which would turn a negative descender into 65000+
+		mPointSize = (short)LittleShort(fontdat->mPointSize);
+		mHeight = (short)LittleShort(fontdat->mHeight);
+		mAscender = (short)LittleShort(fontdat->mAscender);
+		mDescender = (short)LittleShort(fontdat->mDescender);
 //		mAsianHack = LittleShort(fontdat->mKoreanHack);	// ignore this crap, it's some junk in the fontdat file that no-one uses
 		mbRoundCalcs = false /*!!strstr(fontName,"ergo")*/;
 

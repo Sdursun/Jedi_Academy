@@ -548,7 +548,14 @@ void CL_MouseMove( usercmd_t *cmd ) {
 	cl.mouseDx[cl.mouseIndex] = 0;
 	cl.mouseDy[cl.mouseIndex] = 0;
 
+#ifdef __amigaos__
+	// Two commands in the same millisecond gave 0/0 = NaN here, which made
+	// cl.viewangles NaN for good (mouse dead until a loadgame cleared it;
+	// Jedi Outcast port).
+	rate = speed > 0 ? SQRTFAST( mx * mx + my * my ) / speed : 0;
+#else
 	rate = SQRTFAST( mx * mx + my * my ) / speed;
+#endif
 	accelSensitivity = cl_sensitivity->value + rate * cl_mouseAccel->value;
 
 	// scale by FOV
@@ -695,6 +702,15 @@ usercmd_t CL_CreateCmd( void ) {
 
 	// get basic movement from joystick
 	CL_JoystickMove( &cmd );
+
+#ifdef __amigaos__
+	// Never let a NaN stick in the view angles (see CL_MouseMove).
+	for ( int a = 0; a < 3; a++ ) {
+		if ( cl.viewangles[a] != cl.viewangles[a] ) {
+			cl.viewangles[a] = oldAngles[a] == oldAngles[a] ? oldAngles[a] : 0;
+		}
+	}
+#endif
 
 	// check to make sure the angles haven't wrapped
 	if ( cl.viewangles[PITCH] - oldAngles[PITCH] > 90 ) {

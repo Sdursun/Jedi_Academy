@@ -126,6 +126,15 @@ cvar_t	*r_textureMode;
 cvar_t	*r_offsetFactor;
 cvar_t	*r_offsetUnits;
 cvar_t	*r_gamma;
+#ifdef __amigaos__
+cvar_t	*r_amigabright;
+cvar_t	*r_amigastatic;
+#ifdef AMIGA_NC
+cvar_t	*r_ncskin;
+cvar_t	*r_ncstats;
+cvar_t	*r_ncmp;
+#endif
+#endif
 cvar_t	*r_intensity;
 cvar_t	*r_lockpvs;
 cvar_t	*r_noportals;
@@ -395,6 +404,15 @@ GLimp_InitExtensions
 extern bool g_bDynamicGlowSupported;
 static void GLimp_InitExtensions( void )
 {
+#ifdef __amigaos__
+	// AmigaOS port: minigl.library is an OpenGL 1.x subset without named
+	// extensions to look up; amigaos/amiga_rdext.cpp sets up what it has
+	// (Vulkan build: amigaos/vk/amiga_vkrdext.cpp, what the GL emulation has).
+	extern void Amiga_InitExtensions( void );
+	Amiga_InitExtensions();
+	return;
+#endif
+
 	if ( !r_allowExtensions->integer )
 	{
 		Com_Printf ("*** IGNORING OPENGL EXTENSIONS ***\n" );
@@ -882,7 +900,7 @@ void R_TakeScreenshot( int x, int y, int width, int height, char *fileName ) {
 	memcount = linelen * height;
 
 	// gamma correct
-	if(glConfig.deviceSupportsGamma)
+	if(glConfig.deviceSupportsGamma && SHOTS_NEED_GAMMA)
 		R_GammaCorrect(allbuf + offset, memcount);
 
 	ri.FS_WriteFile(fileName, buffer, memcount + 18);
@@ -919,7 +937,7 @@ void R_TakeScreenshotJPEG( int x, int y, int width, int height, char *fileName )
 	memcount = (width * 3 + padlen) * height;
 
 	// gamma correct
-	if(glConfig.deviceSupportsGamma)
+	if(glConfig.deviceSupportsGamma && SHOTS_NEED_GAMMA)
 		R_GammaCorrect(buffer + offset, memcount);
 
 	RE_SaveJPG(fileName, r_screenshotJpegQuality->integer, width, height, buffer + offset, padlen);
@@ -998,7 +1016,7 @@ static void R_LevelShot( void ) {
 	}
 
 	// gamma correct
-	if ( ( tr.overbrightBits > 0 ) && glConfig.deviceSupportsGamma ) {
+	if ( ( tr.overbrightBits > 0 ) && glConfig.deviceSupportsGamma && SHOTS_NEED_GAMMA ) {
 		R_GammaCorrect( buffer + 18, LEVELSHOTSIZE * LEVELSHOTSIZE * 3 );
 	}
 
@@ -1536,10 +1554,27 @@ void R_Register( void )
 	r_detailTextures = ri.Cvar_Get( "r_detailtextures", "1", CVAR_ARCHIVE_ND | CVAR_LATCH );
 	r_texturebits = ri.Cvar_Get( "r_texturebits", "0", CVAR_ARCHIVE_ND | CVAR_LATCH );
 	r_texturebitslm = ri.Cvar_Get( "r_texturebitslm", "0", CVAR_ARCHIVE_ND | CVAR_LATCH );
+#if defined( __amigaos__ ) && defined( AMIGA_VULKAN )
+	// AmigaOS port, Vulkan build: the gamma pass makes real overbright lighting
+	// possible, as on the PC with a hardware gamma ramp (r_amigabright then does
+	// nothing). The MiniGL build has no gamma and ignores the value.
+	r_overBrightBits = ri.Cvar_Get ("r_overBrightBits", "1", CVAR_ARCHIVE_ND | CVAR_LATCH );
+#else
 	r_overBrightBits = ri.Cvar_Get ("r_overBrightBits", "0", CVAR_ARCHIVE_ND | CVAR_LATCH );
+#endif
 	r_mapOverBrightBits = ri.Cvar_Get( "r_mapOverBrightBits", "0", CVAR_ARCHIVE_ND|CVAR_LATCH );
 	r_simpleMipMaps = ri.Cvar_Get( "r_simpleMipMaps", "1", CVAR_ARCHIVE_ND | CVAR_LATCH );
 	r_vertexLight = ri.Cvar_Get( "r_vertexLight", "0", CVAR_ARCHIVE | CVAR_LATCH );
+#ifdef __amigaos__
+	// AmigaOS port: vertex lighting is not used. It leaves doors and other
+	// movers black (their vertexes carry no light in the maps) and was
+	// measured no faster on the A1200 (Jedi Outcast port). A config from
+	// another build may still have it on.
+	if ( r_vertexLight->integer ) {
+		ri.Printf( PRINT_ALL, "r_vertexLight is not supported here: lightmaps are used\n" );
+		ri.Cvar_Set( "r_vertexLight", "0" );
+	}
+#endif
 	r_subdivisions = ri.Cvar_Get ("r_subdivisions", "4", CVAR_ARCHIVE_ND | CVAR_LATCH);
 	ri.Cvar_CheckRange( r_subdivisions, 0, 80, qfalse );
 	r_intensity = ri.Cvar_Get ("r_intensity", "1", CVAR_LATCH|CVAR_ARCHIVE_ND );
@@ -1569,6 +1604,27 @@ void R_Register( void )
 	r_finish = ri.Cvar_Get ("r_finish", "0", CVAR_ARCHIVE_ND);
 	r_textureMode = ri.Cvar_Get( "r_textureMode", "GL_LINEAR_MIPMAP_LINEAR", CVAR_ARCHIVE );
 	r_gamma = ri.Cvar_Get( "r_gamma", "1", CVAR_ARCHIVE_ND );
+#ifdef __amigaos__
+	r_amigabright = ri.Cvar_Get( "r_amigabright", "2", CVAR_ARCHIVE|CVAR_LATCH );
+#ifdef AMIGA_NC
+	// nativecall build: Ghoul2 skinning on the ARM cores (tr_ghoul2.cpp,
+	// RB_AmigaSkinBatch). 0 off, 1 on, 2 both ways and compare, 3 the
+	// kernel as 68k code. r_ncstats 1: a line every 100 draw lists.
+	r_ncskin = ri.Cvar_Get( "r_ncskin", "1", 0 );
+	r_ncstats = ri.Cvar_Get( "r_ncstats", "0", 0 );
+#ifdef AMIGA_VULKAN
+	r_ncmp = ri.Cvar_Get( "r_ncmp", "0", 0 );		// tr_ghoul2.cpp
+#else
+	r_ncmp = ri.Cvar_Get( "r_ncmp", "1", 0 );
+#endif
+#endif
+#ifdef AMIGA_VULKAN
+	// (its own name: the two builds share a configuration file)
+	r_amigastatic = ri.Cvar_Get( "r_vkstatic", "11", CVAR_ARCHIVE );
+#else
+	r_amigastatic = ri.Cvar_Get( "r_amigastatic", "3", CVAR_ARCHIVE );
+#endif
+#endif
 	r_facePlaneCull = ri.Cvar_Get ("r_facePlaneCull", "1", CVAR_ARCHIVE_ND );
 
 	r_dlightStyle = ri.Cvar_Get ("r_dlightStyle", "1", CVAR_ARCHIVE_ND);
@@ -1600,7 +1656,10 @@ void R_Register( void )
 
 	r_nocurves = ri.Cvar_Get ("r_nocurves", "0", CVAR_CHEAT );
 	r_drawworld = ri.Cvar_Get ("r_drawworld", "1", CVAR_CHEAT );
-#ifdef JK2_MODE
+#if defined( JK2_MODE ) || defined( AMIGA_VULKAN )
+	// AmigaOS port, Vulkan build: no fixed function fog in the GL emulation
+	// (r_drawfog 2): the global fog is drawn with the fog texture pass, like
+	// every other fog. Amiga_VkFrame keeps it from being set to 2.
 	r_drawfog = ri.Cvar_Get ("r_drawfog", "1", CVAR_CHEAT );
 #else
 	r_drawfog = ri.Cvar_Get ("r_drawfog", "2", CVAR_CHEAT );
@@ -1789,7 +1848,14 @@ void RE_Shutdown( qboolean destroyWindow, qboolean restarting ) {
 	for ( size_t i = 0; i < numCommands; i++ )
 		ri.Cmd_RemoveCommand( commands[i].cmd );
 
+#ifdef __amigaos__
+	// AmigaOS port: no glow programs or images were made (minigl.library
+	// cannot do the glow, see amigaos/amiga_rdext.cpp), whatever the cvar
+	// has been set to since.
+	if ( g_bDynamicGlowSupported && r_DynamicGlow && r_DynamicGlow->integer )
+#else
 	if ( r_DynamicGlow && r_DynamicGlow->integer )
+#endif
 	{
 		// Release the Glow Vertex Shader.
 		if ( tr.glowVShader )

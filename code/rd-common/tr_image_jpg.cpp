@@ -133,6 +133,14 @@ void LoadJPG( const char *filename, unsigned char **pic, int *width, int *height
 	* automatically convert 8-bit greyscale images to RGB as well.	*/
 	cinfo.out_color_space = JCS_RGB;
 
+#ifdef __amigaos__
+	// AmigaOS port: the fast integer IDCT and plain upsampling. In the Jedi
+	// Outcast port the float IDCT was most of the level load time (14.8 of
+	// 18.5 s in WinUAE); libjpeg 9's default is the slow integer one.
+	cinfo.dct_method = JDCT_IFAST;
+	cinfo.do_fancy_upsampling = FALSE;
+#endif
+
 	/* Step 5: Start decompressor */
 
 	(void) jpeg_start_decompress(&cinfo);
@@ -290,6 +298,12 @@ void LoadJPGFromBuffer( byte *inputBuffer, size_t len, unsigned char **pic, int 
 	/* Make sure it always converts images to RGB color space. This will
 	 * automatically convert 8-bit greyscale images to RGB as well.	*/
 	cinfo.out_color_space = JCS_RGB;
+
+#ifdef __amigaos__
+	// AmigaOS port: see LoadJPG above.
+	cinfo.dct_method = JDCT_IFAST;
+	cinfo.do_fancy_upsampling = FALSE;
+#endif
 
 	/* Step 5: Start decompressor */
 

@@ -332,8 +332,70 @@ qboolean MP3Stream_InitFromFile( sfx_t* sfx, byte *pbSrcData, int iSrcDatalen, c
 //
 // return is decoded byte count, else 0 for finished
 //
+#ifdef AMIGA_NC
+/*
+AmigaOS port, nativecall build: the music's frames come from minimp3 on a
+helper ARM core, decoded ahead of the game (amigaos/nc/amiga_nc.c,
+AmigaNC_Mp3Frame); the stream's counters move as with the game's decoder,
+so seeks, rewinds and the dynamic music's time queries work the same. The
+game's decoder takes over whenever that cannot be done. s_ncmusic 0: off.
+*/
+#include "../amigaos/nc/amiga_nc.h"
+
+static cvar_t *s_ncmusic;
+
+static int MP3Stream_DecodeNC( LP_MP3STREAM lpMP3Stream )
+{
+	int inBytes = 0, n;
+
+	if ( !s_ncmusic ) {
+		s_ncmusic = Cvar_Get( "s_ncmusic", "1", 0 );
+	}
+	if ( !s_ncmusic->integer ) {
+		return -1;
+	}
+	n = AmigaNC_Mp3Frame( lpMP3Stream, lpMP3Stream->pbSourceData, lpMP3Stream->iSourceReadIndex,
+		lpMP3Stream->iSourceBytesRemaining, dma.speed, lpMP3Stream->bDecodeBuffer, &inBytes );
+	if ( n > 0 ) {
+		lpMP3Stream->iSourceReadIndex += inBytes;
+		lpMP3Stream->iSourceBytesRemaining -= inBytes;
+		if ( lpMP3Stream->iSourceBytesRemaining < 0 ) {
+			lpMP3Stream->iSourceBytesRemaining = 0;
+		}
+		lpMP3Stream->iBytesDecodedTotal += n;
+		lpMP3Stream->iBytesDecodedThisPacket = n;
+	}
+	return n;
+}
+
+// MusicInfo_t's file, in snd_dma.cpp, is about to be freed
+void MP3Stream_StopNC( void )
+{
+	AmigaNC_Mp3Stop();
+}
+
+// whether whole music files should be loaded (the decoding needs them)
+qboolean MP3Stream_WantInMemory( void )
+{
+	if ( !s_ncmusic ) {
+		s_ncmusic = Cvar_Get( "s_ncmusic", "1", 0 );
+	}
+	return (qboolean)( s_ncmusic->integer && AmigaNC_IsNative() );
+}
+#endif
+
 int MP3Stream_Decode( LP_MP3STREAM lpMP3Stream, qboolean bDoingMusic )
 {
+#ifdef AMIGA_NC
+	if ( bDoingMusic ) {
+		const int n = MP3Stream_DecodeNC( lpMP3Stream );
+
+		if ( n >= 0 ) {
+			lpMP3Stream->iCopyOffset = 0;
+			return n;
+		}
+	}
+#endif
 	lpMP3Stream->iCopyOffset = 0;
 
 	if (0)//!bDoingMusic)

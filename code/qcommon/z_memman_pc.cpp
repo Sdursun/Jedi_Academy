@@ -137,6 +137,12 @@ int Z_Validate(void)
 
 		if(pMemory->iMagic != ZONE_MAGIC)
 		{
+#ifdef __amigaos__
+			// which block, and its neighbour in the list, the likely culprit
+			zoneHeader_t *pPrev = pMemory->pPrev;
+			Com_Printf("Z_Validate(): corrupt header at %p; previous block %p: TAG_%s, %d bytes\n", pMemory,
+				pPrev, pPrev && (unsigned)pPrev->eTag < TAG_COUNT ? psTagStrings[pPrev->eTag] : "?", pPrev ? pPrev->iSize : 0);
+#endif
 			Com_Error(ERR_FATAL, "Z_Validate(): Corrupt zone header!");
 			return ret;
 		}
@@ -160,6 +166,11 @@ int Z_Validate(void)
 
 		if (ZoneTailFromHeader(pMemory)->iMagic != ZONE_MAGIC)
 		{
+#ifdef __amigaos__
+			// the block itself wrote past its end
+			Com_Printf("Z_Validate(): corrupt tail of block %p: TAG_%s, %d bytes\n", pMemory,
+				(unsigned)pMemory->eTag < TAG_COUNT ? psTagStrings[pMemory->eTag] : "?", pMemory->iSize);
+#endif
 			Com_Error(ERR_FATAL, "Z_Validate(): Corrupt zone tail!");
 			return ret;
 		}

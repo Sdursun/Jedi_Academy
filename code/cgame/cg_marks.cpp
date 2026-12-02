@@ -130,6 +130,11 @@ passed to the renderer.
 #define	MAX_MARK_FRAGMENTS	128
 #define	MAX_MARK_POINTS		384
 
+#ifdef __amigaos__
+// set while a temporary mark is made whose polygons the caller wants to keep
+void (*cg_markCapture)( qhandle_t shader, int numVerts, const polyVert_t *verts );
+#endif
+
 void CG_ImpactMark( qhandle_t markShader, const vec3_t origin, const vec3_t dir, float orientation, float red,
 	float green, float blue, float alpha, qboolean alphaFade, float radius, qboolean temporary )
 {
@@ -203,6 +208,12 @@ void CG_ImpactMark( qhandle_t markShader, const vec3_t origin, const vec3_t dir,
 
 		// if it is a temporary (shadow) mark, add it immediately and forget about it
 		if ( temporary ) {
+#ifdef __amigaos__
+			// AmigaOS port: the blob shadow keeps these (cg_players.cpp)
+			if ( cg_markCapture ) {
+				cg_markCapture( markShader, mf->numPoints, verts );
+			}
+#endif
 			cgi_R_AddPolyToScene( markShader, mf->numPoints, verts );
 			continue;
 		}

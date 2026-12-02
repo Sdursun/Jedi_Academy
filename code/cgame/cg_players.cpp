@@ -3438,10 +3438,97 @@ static void CG_PlayerPowerups( centity_t *cent )
 }
 
 #define	SHADOW_DISTANCE		128
+#ifdef __amigaos__
+/*
+AmigaOS port: blob shadows of characters that stand still.
+
+A blob shadow is a box trace down and a mark projected on the world
+(R_MarkFragments), for every character in range, every frame: 7.5 ms of a
+67 ms frame on the A1200 (yavin1b, pcsample). Most characters stand still
+most of the time, so the polygons of the last mark are kept per character
+and drawn again while it has not moved or turned, for at most a second (the
+ground can change under it: lifts, doors). cg_shadowCache 0 turns it off.
+*/
+#define SHADOWCACHE_SLOTS	64
+#define SHADOWCACHE_POLYS	8
+#define SHADOWCACHE_MSEC	1000
+
+typedef struct {
+	int			slot;		// entity number * 4 + part, -1: empty
+	int			time;
+	vec3_t		origin;
+	float		orientation;
+	float		radius;
+	float		plane;
+	qboolean	shadowed;
+	qhandle_t	shader;
+	int			numPolys;	// more than SHADOWCACHE_POLYS: not kept
+	int			numVerts[SHADOWCACHE_POLYS];
+	polyVert_t	verts[SHADOWCACHE_POLYS][MAX_VERTS_ON_POLY];
+} shadowCache_t;
+
+static shadowCache_t	shadowCache[SHADOWCACHE_SLOTS];
+static shadowCache_t	*shadowCapture;
+static int				shadowCacheSlot = -1;	// set by CG_PlayerShadow for the next _PlayerShadow
+static cvar_t			*cg_shadowCache;
+
+extern void (*cg_markCapture)( qhandle_t shader, int numVerts, const polyVert_t *verts );
+
+static void CG_ShadowCapture( qhandle_t shader, int numVerts, const polyVert_t *verts ) {
+	shadowCache_t *sc = shadowCapture;
+
+	if ( sc->numPolys < SHADOWCACHE_POLYS && numVerts <= MAX_VERTS_ON_POLY ) {
+		sc->numVerts[sc->numPolys] = numVerts;
+		memcpy( sc->verts[sc->numPolys], verts, numVerts * sizeof( polyVert_t ) );
+	}
+	sc->numPolys++;
+}
+#endif
+
 static qboolean _PlayerShadow( const vec3_t origin, const float orientation, float *const shadowPlane, const float radius, qhandle_t markShader ) {
 	vec3_t		end, mins = {-7, -7, 0}, maxs = {7, 7, 2};
 	trace_t		trace;
 	float		alpha;
+
+#ifdef __amigaos__
+	shadowCache_t	*sc = NULL;
+	const int		slot = shadowCacheSlot;
+
+	shadowCacheSlot = -1;
+	if ( !cg_shadowCache ) {
+		cg_shadowCache = gi.cvar( "cg_shadowCache", "1", CVAR_ARCHIVE );
+		for ( int i = 0; i < SHADOWCACHE_SLOTS; i++ ) {
+			shadowCache[i].slot = -1;
+		}
+	}
+	if ( slot >= 0 && cg_shadowCache->integer && cg_shadows.integer == 1 ) {
+		sc = &shadowCache[slot % SHADOWCACHE_SLOTS];
+		if ( sc->slot == slot && sc->shader == markShader && sc->radius == radius
+			&& cg.time >= sc->time && cg.time - sc->time < SHADOWCACHE_MSEC
+			&& DistanceSquared( origin, sc->origin ) < 0.25f
+			&& fabs( orientation - sc->orientation ) < 1.0f ) {
+			if ( !sc->shadowed ) {
+				return qfalse;
+			}
+			*shadowPlane = sc->plane;
+			if ( sc->numPolys <= SHADOWCACHE_POLYS ) {
+				for ( int i = 0; i < sc->numPolys; i++ ) {
+					cgi_R_AddPolyToScene( markShader, sc->numVerts[i], sc->verts[i] );
+				}
+				return qtrue;
+			}
+			// too many pieces to keep: make the mark again below
+		}
+		sc->slot = slot;
+		sc->time = cg.time;
+		VectorCopy( origin, sc->origin );
+		sc->orientation = orientation;
+		sc->radius = radius;
+		sc->shader = markShader;
+		sc->shadowed = qfalse;
+		sc->numPolys = 0;
+	}
+#endif
 
 	// send a trace down from the player to the ground
 	VectorCopy( origin, end );
@@ -3455,6 +3542,12 @@ static qboolean _PlayerShadow( const vec3_t origin, const float orientation, flo
 	}
 
 	*shadowPlane = trace.endpos[2] + 1;
+#ifdef __amigaos__
+	if ( sc ) {
+		sc->shadowed = qtrue;
+		sc->plane = *shadowPlane;
+	}
+#endif
 
 	// no mark for stencil or projection shadows
 	if ( cg_shadows.integer == 1
@@ -3465,8 +3558,17 @@ static qboolean _PlayerShadow( const vec3_t origin, const float orientation, flo
 
 		// add the mark as a temporary, so it goes directly to the renderer
 		// without taking a spot in the cg_marks array
+#ifdef __amigaos__
+		if ( sc ) {
+			shadowCapture = sc;
+			cg_markCapture = CG_ShadowCapture;
+		}
+#endif
 		CG_ImpactMark( markShader, trace.endpos, trace.plane.normal,
 			orientation, 1,1,1,alpha, qfalse, radius, qtrue );
+#ifdef __amigaos__
+		cg_markCapture = NULL;
+#endif
 	}
 	return qtrue;
 }
@@ -3533,6 +3635,9 @@ static qboolean CG_PlayerShadow( centity_t *const cent, float *const shadowPlane
 				cg.time, cgs.model_draw, cent->currentState.modelScale);
 		gi.G2API_GiveMeVectorFromMatrix( boltMatrix, ORIGIN, sideOrigin );
 		sideOrigin[2] += 30;	//fudge up a bit for coplaner
+#ifdef __amigaos__
+		shadowCacheSlot = cent->currentState.number * 4 + 1;
+#endif
 		bShadowed = _PlayerShadow(sideOrigin, 0, shadowPlane, 28, cgs.media.shadowMarkShader);
 
 		gi.G2API_GetBoltMatrix( cent->gent->ghoul2, cent->gent->playerModel, cent->gent->footRBolt,
@@ -3540,17 +3645,29 @@ static qboolean CG_PlayerShadow( centity_t *const cent, float *const shadowPlane
 				cgs.model_draw, cent->currentState.modelScale);
 		gi.G2API_GiveMeVectorFromMatrix( boltMatrix, ORIGIN, sideOrigin );
 		sideOrigin[2] += 30;	//fudge up a bit for coplaner
+#ifdef __amigaos__
+		shadowCacheSlot = cent->currentState.number * 4 + 2;
+#endif
 		bShadowed = (qboolean)(_PlayerShadow(sideOrigin, 0, shadowPlane, 28, cgs.media.shadowMarkShader) || bShadowed);
 
+#ifdef __amigaos__
+		shadowCacheSlot = cent->currentState.number * 4 + 0;
+#endif
 		bShadowed = (qboolean)( _PlayerShadow(rootOrigin, cent->pe.legs.yawAngle, shadowPlane, 64, cgs.media.shadowMarkShader) || bShadowed);
 		return bShadowed;
 	}
 	else if ( cent->gent->client->NPC_class == CLASS_RANCOR )
 	{
+#ifdef __amigaos__
+		shadowCacheSlot = cent->currentState.number * 4 + 0;
+#endif
 		return _PlayerShadow(rootOrigin, cent->pe.legs.yawAngle, shadowPlane, 64, cgs.media.shadowMarkShader);
 	}
 	else
 	{
+#ifdef __amigaos__
+		shadowCacheSlot = cent->currentState.number * 4 + 0;
+#endif
 		return _PlayerShadow(rootOrigin, cent->pe.legs.yawAngle, shadowPlane, 16, cgs.media.shadowMarkShader);
 	}
 

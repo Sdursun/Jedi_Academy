@@ -758,6 +758,20 @@ local unzFile unzOpenInternal (const void *path,
     us.pfile_in_zip_read = NULL;
     us.encrypted = 0;
 
+#ifdef __amigaos__
+    /* AmigaOS port: keep the central directory and the end record (comment
+       included) in memory, see code/amigaos/amiga_unzcache.c. Only with the
+       standard file functions, where the stream is a FILE. */
+    if (pzlib_filefunc64_32_def == NULL)
+    {
+        extern void amiga_unz_pin(FILE *f, long start, long len);
+        long dirstart = (long)(us.offset_central_dir + us.byte_before_the_zipfile);
+
+        amiga_unz_pin((FILE *)us.filestream, dirstart,
+                      (long)(central_pos + 22 + us.gi.size_comment) - dirstart);
+    }
+#endif
+
 
     s=(unz64_s*)ALLOC(sizeof(unz64_s));
     if( s != NULL)

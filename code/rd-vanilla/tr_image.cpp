@@ -1331,6 +1331,13 @@ void R_CreateBuiltinImages( void ) {
 
 
 	// Create the scene glow image. - AReis
+#ifdef __amigaos__
+	// AmigaOS port: MiniGL has no rectangle textures (and no 16 bit per channel
+	// ones): the dynamic glow's images are only made where the glow can run
+	extern bool g_bDynamicGlowSupported;
+	if ( g_bDynamicGlowSupported )
+#endif
+	{
 	tr.screenGlow = 1024 + giTextureBindNum++;
 	qglDisable( GL_TEXTURE_2D );
 	qglEnable( GL_TEXTURE_RECTANGLE_ARB );
@@ -1368,6 +1375,7 @@ void R_CreateBuiltinImages( void ) {
 	qglTexParameteri( GL_TEXTURE_RECTANGLE_ARB, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE );
 	qglDisable( GL_TEXTURE_RECTANGLE_ARB );
 	qglEnable( GL_TEXTURE_2D );
+	}
 
 
 	// with overbright bits active, we need an image which is some fraction of full color,

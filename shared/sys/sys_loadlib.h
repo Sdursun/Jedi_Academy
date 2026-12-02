@@ -21,7 +21,18 @@ along with this program; if not, see <http://www.gnu.org/licenses/>.
 
 #pragma once
 
-#ifdef DEDICATED
+#if defined(__amigaos__)
+// AmigaOS 3.x has no shared objects: the game module and the renderer are
+// linked into the executable. These hand out their entry points by name,
+// see code/amigaos/amiga_modules.cpp.
+void *Amiga_LoadLibrary( const char *name );
+void Amiga_UnloadLibrary( void *handle );
+void *Amiga_LoadFunction( void *handle, const char *name );
+#	define Sys_LoadLibrary(f) Amiga_LoadLibrary(f)
+#	define Sys_UnloadLibrary(h) Amiga_UnloadLibrary(h)
+#	define Sys_LoadFunction(h,fn) Amiga_LoadFunction(h,fn)
+#	define Sys_LibraryError() "not built in"
+#elif defined(DEDICATED)
 #	ifdef _WIN32
 #		include <windows.h>
 #		define Sys_LoadLibrary(f) (void*)LoadLibrary(f)

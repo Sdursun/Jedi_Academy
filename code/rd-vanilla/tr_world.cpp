@@ -279,6 +279,95 @@ static int R_DlightSurface( msurface_t *surf, int dlightBits ) {
 R_AddWorldSurface
 ======================
 */
+#if defined( __amigaos__ ) && defined( AMIGA_VULKAN )
+/*
+AmigaOS port, Vulkan build: the faces and triangle surfaces of the world, in
+the GPU's buffer from the first time they are seen (see R_AmigaGpuShader).
+Not the curves (their vertexes depend on the distance), and not a surface
+while a dynamic light or fog is on it.
+*/
+static srfAmigaStatic_t	**amigaWorldSurfs;		// by surface number; (void *)1: not this way
+static world_t			*amigaWorldFor;
+
+void R_AmigaWorldReset( void ) {
+	amigaWorldSurfs = NULL;		// the memory went with the hunk
+	amigaWorldFor = NULL;
+}
+
+srfAmigaStatic_t *R_AmigaWorldSurface( msurface_t *surf ) {
+	srfAmigaStatic_t	*srf;
+	int					num, i, first, numVerts, numIndexes;
+	const unsigned int	*indexes;
+
+	if ( !tr.world || surf < tr.world->surfaces ) {
+		return NULL;
+	}
+	num = surf - tr.world->surfaces;
+	if ( num >= tr.world->numsurfaces ) {
+		return NULL;
+	}
+	if ( !amigaWorldSurfs || amigaWorldFor != tr.world ) {
+		if ( amigaWorldSurfs ) {
+			return NULL;		// a second world: not handled
+		}
+		amigaWorldSurfs = (srfAmigaStatic_t **)R_Hunk_Alloc( tr.world->numsurfaces * sizeof( srfAmigaStatic_t * ), qtrue );
+		amigaWorldFor = tr.world;
+	}
+	srf = amigaWorldSurfs[num];
+	if ( srf ) {
+		return srf == (srfAmigaStatic_t *)1 ? NULL : srf;
+	}
+	amigaWorldSurfs[num] = (srfAmigaStatic_t *)1;
+	if ( ( *surf->data != SF_FACE && *surf->data != SF_TRIANGLES ) || !R_AmigaGpuShader( surf->shader, qfalse ) ) {
+		return NULL;
+	}
+
+	if ( *surf->data == SF_FACE ) {
+		srfSurfaceFace_t *face = (srfSurfaceFace_t *)surf->data;
+
+		numVerts = face->numPoints;
+		numIndexes = face->numIndices;
+		indexes = (const unsigned int *)( (const char *)face + face->ofsIndices );
+		if ( numVerts <= 0 || numIndexes <= 0 || numIndexes >= SHADER_MAX_INDEXES / 2
+			|| ( first = vk_glStaticAlloc( numVerts ) ) < 0 ) {
+			return NULL;
+		}
+		for ( i = 0; i < numVerts; i++ ) {
+			const float *v = face->points[i];
+
+			vk_glStaticVertex( first + i, v, (const byte *)&v[VERTEX_COLOR], &v[3], &v[VERTEX_LM] );
+		}
+	} else {
+		srfTriangles_t *tri = (srfTriangles_t *)surf->data;
+
+		numVerts = tri->numVerts;
+		numIndexes = tri->numIndexes;
+		indexes = (const unsigned int *)tri->indexes;
+		if ( numVerts <= 0 || numIndexes <= 0 || numIndexes >= SHADER_MAX_INDEXES / 2
+			|| ( first = vk_glStaticAlloc( numVerts ) ) < 0 ) {
+			return NULL;
+		}
+		for ( i = 0; i < numVerts; i++ ) {
+			const drawVert_t *dv = &tri->verts[i];
+
+			vk_glStaticVertex( first + i, dv->xyz, dv->color[0], dv->st, dv->lightmap[0] );
+		}
+	}
+
+	srf = (srfAmigaStatic_t *)R_Hunk_Alloc( sizeof( *srf ) + numIndexes * sizeof( glIndex_t ), qtrue );
+	srf->indexes = (glIndex_t *)( srf + 1 );
+	for ( i = 0; i < numIndexes; i++ ) {
+		srf->indexes[i] = indexes[i];
+	}
+	srf->numVerts = numVerts;
+	srf->numIndexes = numIndexes;
+	srf->gpuFirst = first;
+	srf->surfaceType = SF_AMIGASTATIC;
+	amigaWorldSurfs[num] = srf;
+	return srf;
+}
+#endif
+
 static void R_AddWorldSurface( msurface_t *surf, int dlightBits, qboolean noViewCount = qfalse ) {
 	/*
 	if ( surf->viewCount == tr.viewCount ) {
@@ -326,6 +415,17 @@ static void R_AddWorldSurface( msurface_t *surf, int dlightBits, qboolean noView
 		dlightBits = ( dlightBits != 0 );
 	}
 
+#if defined( __amigaos__ ) && defined( AMIGA_VULKAN )
+	if ( !dlightBits && !surf->fogIndex && ( r_amigastatic->integer & 8 ) && tr.currentEntityNum == REFENTITYNUM_WORLD
+		&& !tr.refdef.doLAGoggles ) {
+		srfAmigaStatic_t *srf = R_AmigaWorldSurface( surf );
+
+		if ( srf ) {
+			R_AddDrawSurf( (surfaceType_t *)srf, surf->shader, 0, 0 );
+			return;
+		}
+	}
+#endif
 	R_AddDrawSurf( surf->data, surf->shader, surf->fogIndex, dlightBits );
 }
 

@@ -182,6 +182,32 @@ along with this program; if not, see <http://www.gnu.org/licenses/>.
 	#endif
 
 	#define DLL_EXT ".so"
+
+// AmigaOS 3.x on a 68040 or better with an FPU (PiStorm/Emu68), big endian.
+// The game module and the renderer are linked into the executable, see
+// code/amigaos/amiga_modules.cpp; DLL_EXT only names them in messages.
+#elif defined(__amigaos__)
+
+	#define OS_STRING "amigaos"
+	#define ARCH_STRING "m68k"
+
+	#define QINLINE inline
+	#define PATH_SEP '/'
+
+	#define Q3_BIG_ENDIAN
+
+	// the small vector functions inline, see q_math.h
+	#define Q_MATH_INLINE
+
+	#define DLL_EXT ".so"
+
+	// The code expects Microsoft's rand(): 0..0x7fff. libnix's goes up to
+	// 0x7fffffff; code/amigaos/amiga_libfix.c replaces it with Microsoft's
+	// generator, so RAND_MAX has to match (rand() / (float)RAND_MAX in
+	// ICARUS and the renderer's noise and weather).
+	#include <stdlib.h>
+	#undef RAND_MAX
+	#define RAND_MAX 0x7fff
 #endif
 
 #if (defined( _MSC_VER ) && (_MSC_VER < 1900)) || (defined(__GNUC__))

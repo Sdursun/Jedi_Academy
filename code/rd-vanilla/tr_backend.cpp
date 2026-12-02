@@ -641,6 +641,84 @@ typedef struct
 static postRender_t g_postRenders[MAX_POST_RENDERS];
 static int g_numPostRenders = 0;
 
+#ifdef __amigaos__
+/*
+AmigaOS port: the sprites of an effect are one entity each, and each entity
+was a batch: 4 vertexes and a draw call for every particle (yavin1b: 334 of
+the 426 batches of a frame are steam, smoke and fire). Sprites, quads and
+lines are in world space, with their colour in the vertexes, so those of
+different entities can be one batch when nothing in the shader or in the
+entities asks for more. r_amigastatic 0 turns it off.
+*/
+static qboolean RB_AmigaMergeShader( shader_t *shader ) {
+	int			i, b, m;
+
+	if ( shader->sky || shader->numDeforms || !shader->stages ) {
+		return qfalse;
+	}
+	for ( i = 0; i < shader->numUnfoggedPasses && i < MAX_SHADER_STAGES; i++ ) {	// (the array ends there)
+		const shaderStage_t *stage = &shader->stages[i];
+
+		if ( !stage->active ) {
+			break;
+		}
+		if ( stage->rgbGen == CGEN_ENTITY || stage->rgbGen == CGEN_ONE_MINUS_ENTITY
+			|| stage->rgbGen == CGEN_LIGHTING_DIFFUSE || stage->rgbGen == CGEN_LIGHTING_DIFFUSE_ENTITY
+			|| stage->alphaGen == AGEN_ENTITY || stage->alphaGen == AGEN_ONE_MINUS_ENTITY
+			|| stage->alphaGen == AGEN_LIGHTING_SPECULAR ) {
+			return qfalse;
+		}
+		for ( b = 0; b < NUM_TEXTURE_BUNDLES; b++ ) {
+			for ( m = 0; m < stage->bundle[b].numTexMods; m++ ) {
+				if ( stage->bundle[b].texMods[m].type == TMOD_ENTITY_TRANSLATE ) {
+					return qfalse;
+				}
+			}
+		}
+	}
+	return qtrue;
+}
+
+static qboolean RB_AmigaMergeEntities( shader_t *shader, int oldEntityNum, int entityNum ) {
+	const refEntity_t	*a, *b;
+
+	if ( oldEntityNum < 0 || oldEntityNum == REFENTITYNUM_WORLD || entityNum == REFENTITYNUM_WORLD
+		|| !( r_amigastatic->integer & 2 ) ) {
+		return qfalse;
+	}
+	a = &backEnd.refdef.entities[oldEntityNum].e;
+	b = &backEnd.refdef.entities[entityNum].e;
+	if ( ( a->reType != RT_SPRITE && a->reType != RT_ORIENTED_QUAD && a->reType != RT_LINE )
+		|| ( b->reType != RT_SPRITE && b->reType != RT_ORIENTED_QUAD && b->reType != RT_LINE )
+		|| a->renderfx != b->renderfx || a->shaderTime != b->shaderTime || a->skinNum != b->skinNum ) {
+		return qfalse;
+	}
+	return RB_AmigaMergeShader( shader );
+}
+#endif
+
+#ifdef __amigaos__
+// AmigaOS port: a batch is of SF_AMIGASTATIC surfaces or of others, not both
+// (the lighting of the first is in the vertexes, see tess.amigaBaked).
+static inline int RB_AmigaStaticKind( const surfaceType_t *surface ) {
+	if ( *surface != SF_AMIGASTATIC ) {
+		return 0;
+	}
+#ifdef AMIGA_VULKAN
+	if ( ( (const srfAmigaStatic_t *)surface )->gpuFirst >= 0 && ( r_amigastatic->integer & 8 ) ) {
+		return 2;		// in the GPU's buffer: indexes alone
+	}
+#endif
+	return 1;
+}
+
+#define RB_AMIGASTATIC_SWITCH( surface ) \
+	if ( tess.numIndexes && tess.amigaBaked != RB_AmigaStaticKind( surface ) ) { \
+		RB_EndSurface(); \
+		RB_BeginSurface( tess.shader, tess.fogNum ); \
+	}
+#endif
+
 void RB_RenderDrawSurfList( drawSurf_t *drawSurfs, int numDrawSurfs ) {
 	shader_t		*shader, *oldShader;
 	int				fogNum, oldFogNum;
@@ -665,6 +743,10 @@ void RB_RenderDrawSurfList( drawSurf_t *drawSurfs, int numDrawSurfs ) {
 
 	// clear the z buffer, set the modelview, etc
 	RB_BeginDrawingView ();
+#ifdef AMIGA_NC
+	// every Ghoul2 surface of the list skinned at once (tr_ghoul2.cpp)
+	RB_AmigaSkinBatch( drawSurfs, numDrawSurfs );
+#endif
 
 	// draw everything
 	oldEntityNum = -1;
@@ -681,6 +763,9 @@ void RB_RenderDrawSurfList( drawSurf_t *drawSurfs, int numDrawSurfs ) {
 	for (i = 0, drawSurf = drawSurfs ; i < numDrawSurfs ; i++, drawSurf++) {
 		if ( drawSurf->sort == oldSort ) {
 			// fast path, same as previous sort
+#ifdef __amigaos__
+			RB_AMIGASTATIC_SWITCH( drawSurf->surface );
+#endif
 			rb_surfaceTable[ *drawSurf->surface ]( drawSurf->surface );
 			continue;
 		}
@@ -752,7 +837,12 @@ void RB_RenderDrawSurfList( drawSurf_t *drawSurfs, int numDrawSurfs ) {
 		}
 
 		if (shader != oldShader || fogNum != oldFogNum || dlighted != oldDlighted
+#ifdef __amigaos__
+			|| ( entityNum != oldEntityNum && !shader->entityMergable
+				&& !( shader == oldShader && RB_AmigaMergeEntities( shader, oldEntityNum, entityNum ) ) ) )
+#else
 			|| ( entityNum != oldEntityNum && !shader->entityMergable ) )
+#endif
 		{
 			if (oldShader != NULL) {
 				RB_EndSurface();
@@ -830,6 +920,9 @@ void RB_RenderDrawSurfList( drawSurf_t *drawSurfs, int numDrawSurfs ) {
 		}
 
 		// add the triangles for this surface
+#ifdef __amigaos__
+		RB_AMIGASTATIC_SWITCH( drawSurf->surface );
+#endif
 		rb_surfaceTable[ *drawSurf->surface ]( drawSurf->surface );
 	}
 
@@ -853,6 +946,18 @@ void RB_RenderDrawSurfList( drawSurf_t *drawSurfs, int numDrawSurfs ) {
 		{
 			g_numPostRenders--;
 			pRender = &g_postRenders[g_numPostRenders];
+
+#if defined( __amigaos__ ) && defined( AMIGA_VULKAN )
+			// AmigaOS port, Vulkan build: a distortion entity is drawn with a
+			// copy of the screen behind it (qglCopyTexImage2D below), which the
+			// GL emulation cannot make. Not drawn at all rather than with an
+			// empty texture; the game is kept to its plain effects
+			// (cg_renderToTextureFX 0, amigaos/vk/amiga_vkrdext.cpp).
+			if ( backEnd.refdef.entities[pRender->entNum].e.renderfx & RF_DISTORTION )
+			{
+				continue;
+			}
+#endif
 
 			RB_BeginSurface( pRender->shader, pRender->fogNum );
 
@@ -928,6 +1033,9 @@ void RB_RenderDrawSurfList( drawSurf_t *drawSurfs, int numDrawSurfs ) {
 				}
 			}
 
+#ifdef __amigaos__
+			RB_AMIGASTATIC_SWITCH( pRender->drawSurf->surface );
+#endif
 			rb_surfaceTable[ *pRender->drawSurf->surface ]( pRender->drawSurf->surface );
 			RB_EndSurface();
 		}

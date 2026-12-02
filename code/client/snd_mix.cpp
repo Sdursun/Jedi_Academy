@@ -80,6 +80,40 @@ void S_TransferStereo16 (unsigned long *pbuf, int endtime)
 	// write a linear blast of samples
 		S_WriteLinearBlastStereo16 ();
 
+#ifdef __amigaos__
+		// AmigaOS port: "s_amigadump 1" appends what goes to the sound device
+		// to jasound.raw next to the program (16 bit stereo, big endian, at
+		// the device's rate), to check the sound of a machine nobody listens
+		// to: sox -r 22050 -e signed -b 16 -c 2 -B jasound.raw out.wav
+		{
+			static cvar_t	*s_amigadump;
+			static FILE		*dumpfile;
+
+			if ( !s_amigadump ) {
+				s_amigadump = Cvar_Get( "s_amigadump", "0", 0 );
+			}
+			if ( s_amigadump->integer ) {
+				if ( !dumpfile ) {
+					dumpfile = fopen( "jasound.raw", "wb" );
+				}
+				if ( dumpfile ) {
+					// the mixer paints the same stretch again every frame
+					// (s_mixPreStep), so write by position
+					static int	dumpbase = -1;
+
+					if ( dumpbase < 0 || ls_paintedtime < dumpbase ) {
+						dumpbase = ls_paintedtime;
+					}
+					fseek( dumpfile, ( ls_paintedtime - dumpbase ) * 4, SEEK_SET );
+					fwrite( snd_out, sizeof( short ), snd_linear_count, dumpfile );
+				}
+			} else if ( dumpfile ) {
+				fclose( dumpfile );
+				dumpfile = NULL;
+			}
+		}
+#endif
+
 		snd_p += snd_linear_count;
 		ls_paintedtime += (snd_linear_count>>1);
 	}

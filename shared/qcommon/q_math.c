@@ -309,6 +309,7 @@ signed short ClampShort( int i )
 	return i;
 }
 
+#ifndef Q_MATH_INLINE
 int Com_Clampi( int min, int max, int value )
 {
 	if ( value < min )
@@ -321,7 +322,9 @@ int Com_Clampi( int min, int max, int value )
 	}
 	return value;
 }
+#endif
 
+#ifndef Q_MATH_INLINE
 float Com_Clamp( float min, float max, float value ) {
 	if ( value < min ) {
 		return min;
@@ -331,6 +334,7 @@ float Com_Clamp( float min, float max, float value ) {
 	}
 	return value;
 }
+#endif
 
 int Com_AbsClampi( int min, int max, int value )
 {
@@ -1071,60 +1075,76 @@ void VectorCopy2( const vec2_t vecIn, vec2_t vecOut )
 ///////////////////////////////////////////////////////////////////////////
 vec3_t		vec3_origin = {0,0,0};
 
+#ifndef Q_MATH_INLINE
 void VectorAdd( const vec3_t vec1, const vec3_t vec2, vec3_t vecOut )
 {
 	vecOut[0] = vec1[0]+vec2[0];
 	vecOut[1] = vec1[1]+vec2[1];
 	vecOut[2] = vec1[2]+vec2[2];
 }
+#endif
 
+#ifndef Q_MATH_INLINE
 void VectorSubtract( const vec3_t vec1, const vec3_t vec2, vec3_t vecOut )
 {
 	vecOut[0] = vec1[0]-vec2[0];
 	vecOut[1] = vec1[1]-vec2[1];
 	vecOut[2] = vec1[2]-vec2[2];
 }
+#endif
 
+#ifndef Q_MATH_INLINE
 void VectorScale( const vec3_t vecIn, float scale, vec3_t vecOut )
 {
 	vecOut[0] = vecIn[0]*scale;
 	vecOut[1] = vecIn[1]*scale;
 	vecOut[2] = vecIn[2]*scale;
 }
+#endif
 
+#ifndef Q_MATH_INLINE
 void VectorMA( const vec3_t vec1, float scale, const vec3_t vec2, vec3_t vecOut )
 {
 	vecOut[0] = vec1[0] + scale*vec2[0];
 	vecOut[1] = vec1[1] + scale*vec2[1];
 	vecOut[2] = vec1[2] + scale*vec2[2];
 }
+#endif
 
+#ifndef Q_MATH_INLINE
 void VectorSet( vec3_t vec, float x, float y, float z )
 {
 	vec[0]=x; vec[1]=y; vec[2]=z;
 }
+#endif
 
+#ifndef Q_MATH_INLINE
 void VectorClear( vec3_t vec )
 {
 	vec[0] = vec[1] = vec[2] = 0.0f;
 }
+#endif
 
+#ifndef Q_MATH_INLINE
 void VectorCopy( const vec3_t vecIn, vec3_t vecOut )
 {
 	vecOut[0] = vecIn[0];
 	vecOut[1] = vecIn[1];
 	vecOut[2] = vecIn[2];
 }
+#endif
 
 float VectorLength( const vec3_t vec )
 {
 	return (float)sqrt( vec[0]*vec[0] + vec[1]*vec[1] + vec[2]*vec[2] );
 }
 
+#ifndef Q_MATH_INLINE
 float VectorLengthSquared( const vec3_t vec )
 {
 	return (vec[0]*vec[0] + vec[1]*vec[1] + vec[2]*vec[2]);
 }
+#endif
 
 float Distance( const vec3_t p1, const vec3_t p2 )
 {
@@ -1206,19 +1226,25 @@ void VectorDec( vec3_t vec ) {
 	vec[0] -= 1.0f; vec[1] -= 1.0f; vec[2] -= 1.0f;
 }
 
+#ifndef Q_MATH_INLINE
 void VectorInverse( vec3_t vec ) {
 	vec[0] = -vec[0]; vec[1] = -vec[1]; vec[2] = -vec[2];
 }
+#endif
 
+#ifndef Q_MATH_INLINE
 void CrossProduct( const vec3_t vec1, const vec3_t vec2, vec3_t vecOut ) {
 	vecOut[0] = vec1[1]*vec2[2] - vec1[2]*vec2[1];
 	vecOut[1] = vec1[2]*vec2[0] - vec1[0]*vec2[2];
 	vecOut[2] = vec1[0]*vec2[1] - vec1[1]*vec2[0];
 }
+#endif
 
+#ifndef Q_MATH_INLINE
 float DotProduct( const vec3_t vec1, const vec3_t vec2 ) {
 	return vec1[0]*vec2[0] + vec1[1]*vec2[1] + vec1[2]*vec2[2];
 }
+#endif
 
 qboolean VectorCompare( const vec3_t vec1, const vec3_t vec2 )
 {
@@ -1405,6 +1431,7 @@ void VectorScale4( const vec4_t vecIn, float scale, vec4_t vecOut )
 	vecOut[3] = vecIn[3]*scale;
 }
 
+#ifndef Q_MATH_INLINE
 void VectorCopy4( const vec4_t vecIn, vec4_t vecOut )
 {
 	vecOut[0] = vecIn[0];
@@ -1412,6 +1439,7 @@ void VectorCopy4( const vec4_t vecIn, vec4_t vecOut )
 	vecOut[2] = vecIn[2];
 	vecOut[3] = vecIn[3];
 }
+#endif
 
 void VectorSet4( vec4_t vec, float x, float y, float z, float w )
 {
