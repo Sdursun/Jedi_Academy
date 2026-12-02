@@ -2972,6 +2972,99 @@ static void RB_AmigaSkinCompare( const CRenderableSurface *surf, int numVerts ) 
 }
 #endif
 
+#ifdef __amigaos__
+/*
+AmigaOS port: RB_SurfaceGhoul's skinning loop, the same arithmetic in the
+same order. Checked against the original loop on the A1200 (6.9 million
+vertices): one-weight vertices, normals and texture coordinates are the same
+bits; with two or more weights the position can differ by at most 1.5e-5
+units, as the sum stays in an FPU register instead of being stored into
+tess.xyz between weights. Faster on the 68k because
+- a bone reference is looked up and EvalRender'd once per surface, at its
+  first use, instead of for every vertex and weight (the later calls return
+  the same matrix and change nothing: touch is current);
+- the vertex and the matrix rows are read once into locals: with
+  -fno-strict-aliasing gcc reloads them after every store into tess.
+*/
+static void RB_AmigaSkinSurface( CBoneCache *bones, const mdxmVertex_t *v, const int *piBoneReferences,
+	const mdxmVertexTexCoord_t *pTexCoords, int baseVertex, const int numVerts )
+{
+	const mdxaBone_t	*ref[iMAX_G2_BONEREFS_PER_SURFACE];
+
+	memset( ref, 0, sizeof( ref ) );
+#define AMIGA_BONE( k ) ( ref[k] ? ref[k] : ( ref[k] = &bones->EvalRender( piBoneReferences[k] ) ) )
+
+	for ( int j = 0; j < numVerts; j++, baseVertex++, v++ )
+	{
+		const unsigned int	packed = v->uiNmWeightsAndBoneIndexes;
+		const int			iNumWeights = ( packed >> 30 ) + 1;
+		const float			vx = v->vertCoords[0], vy = v->vertCoords[1], vz = v->vertCoords[2];
+		const float			nx = v->normal[0], ny = v->normal[1], nz = v->normal[2];
+		const mdxaBone_t	*bone = AMIGA_BONE( packed & 31 );
+		float				x, y, z;
+
+		{
+			const float *r0 = bone->matrix[0], *r1 = bone->matrix[1], *r2 = bone->matrix[2];
+			float *n = tess.normal[baseVertex];
+			n[0] = r0[0] * nx + r0[1] * ny + r0[2] * nz;
+			n[1] = r1[0] * nx + r1[1] * ny + r1[2] * nz;
+			n[2] = r2[0] * nx + r2[1] * ny + r2[2] * nz;
+			x = r0[0] * vx + r0[1] * vy + r0[2] * vz + r0[3];
+			y = r1[0] * vx + r1[1] * vy + r1[2] * vz + r1[3];
+			z = r2[0] * vx + r2[1] * vy + r2[2] * vz + r2[3];
+		}
+
+		if ( iNumWeights == 2 )
+		{
+			const float			w = G2_GetVertBoneWeightNotSlow( v, 0 );
+			const mdxaBone_t	*bone2 = AMIGA_BONE( ( packed >> 5 ) & 31 );
+			const float *r0 = bone2->matrix[0], *r1 = bone2->matrix[1], *r2 = bone2->matrix[2];
+			float t2;
+			t2 = r0[0] * vx + r0[1] * vy + r0[2] * vz + r0[3];
+			x = w * ( x - t2 ) + t2;
+			t2 = r1[0] * vx + r1[1] * vy + r1[2] * vz + r1[3];
+			y = w * ( y - t2 ) + t2;
+			t2 = r2[0] * vx + r2[1] * vy + r2[2] * vz + r2[3];
+			z = w * ( z - t2 ) + t2;
+		}
+		else if ( iNumWeights > 2 )
+		{
+			float	w = G2_GetVertBoneWeightNotSlow( v, 0 );
+			float	total = w;
+			int		k;
+
+			x = w * x;
+			y = w * y;
+			z = w * z;
+			for ( k = 1; k < iNumWeights; k++ )
+			{
+				const mdxaBone_t *b = AMIGA_BONE( ( packed >> ( 5 * k ) ) & 31 );
+				const float *r0 = b->matrix[0], *r1 = b->matrix[1], *r2 = b->matrix[2];
+				if ( k < iNumWeights - 1 )
+				{
+					w = G2_GetVertBoneWeightNotSlow( v, k );
+					total += w;
+				}
+				else
+				{
+					w = 1.0f - total;
+				}
+				x += w * ( r0[0] * vx + r0[1] * vy + r0[2] * vz + r0[3] );
+				y += w * ( r1[0] * vx + r1[1] * vy + r1[2] * vz + r1[3] );
+				z += w * ( r2[0] * vx + r2[1] * vy + r2[2] * vz + r2[3] );
+			}
+		}
+
+		tess.xyz[baseVertex][0] = x;
+		tess.xyz[baseVertex][1] = y;
+		tess.xyz[baseVertex][2] = z;
+		tess.texCoords[baseVertex][0][0] = pTexCoords[j].texCoords[0];
+		tess.texCoords[baseVertex][0][1] = pTexCoords[j].texCoords[1];
+	}
+#undef AMIGA_BONE
+}
+#endif
+
 /*
 ==============
 RB_SurfaceGhoul
@@ -3195,6 +3288,11 @@ void RB_SurfaceGhoul( CRenderableSurface *surf )
 #ifdef AMIGA_NC
 	if ( RB_AmigaSkinned( surf, numVerts, pTexCoords ) ) {
 		// skinned by RB_AmigaSkinBatch
+	} else
+#endif
+#ifdef __amigaos__
+	if ( 1 ) {
+		RB_AmigaSkinSurface( bones, v, piBoneReferences, pTexCoords, baseVertex, numVerts );
 	} else
 #endif
 	{

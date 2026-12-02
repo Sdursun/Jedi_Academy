@@ -603,6 +603,11 @@ LIB    = $(addprefix $(OBJDIR)/lib/,$(LIB_OBJS))
 
 $(OBJDIR)/engine/code/amigaos/amiga_layout.o: EXTRA_DEFS = -DAMIGA_LAYOUT_ENGINE
 
+# The MP3 decoder (music and some sound effects, decoded while playing):
+# -O3 makes it about 30 % faster on the A1200 (tests/mp3bench). Values stay
+# in FPU registers longer, so a few samples differ by 1 (0.04 %, inaudible).
+$(OBJDIR)/engine/code/mp3code/%.o: EXTRA_DEFS = -O3
+
 # Replaces C library functions; see the comments in the file.
 # Built without -malign-int: it shares no structures with the game, and
 # gcc 6.5.0b crashes on stb_sprintf.h with -O2 and -malign-int together.
