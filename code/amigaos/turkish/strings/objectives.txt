@@ -1,0 +1,98 @@
+# Jedi Academy, Turkish: objectives.
+LIGHTSIDE_OBJ	Oyuncu Karanlık Taraf'a geçmişse bu değer 2 (başarısız) olur.
+HOTH2_OBJ1	Luke'un Güç görüsünü gördüğü yeri araştır.
+HOTH2_OBJ2	Echo Üssü'ne girmenin bir yolunu bul.
+HOTH2_OBJ3	Echo Üssü'ne başka bir giriş bul.
+HOTH3_OBJ1	İmparatorluk askerlerinin Echo Üssü'nde ne yaptığını öğren
+HOTH3_OBJ2	Alora'yla yüzleşmek için hangara ulaş.
+HOTH3_OBJ3	Alora'yı yen.
+T2_DPREDICAMENT_OBJ1	Hapishaneden kaç!
+T2_DPREDICAMENT_OBJ2	Komutanın ofisinden güvenlik kilitlerini devre dışı bırak.
+T2_DPREDICAMENT_OBJ3	Hangara gir.
+T2_DPREDICAMENT_OBJ4	Işın kılıcını geri almak için Rax Joris'i yen.
+T2_RANCOR_OBJ1	Hutt'ın kalesine sız ve esirleri bul.
+T2_RANCOR_OBJ2	Esirleri hücrelerinden çıkar ve Kyle'ın onları alması için havalandırma borusuna götür.
+T2_RANCOR_OBJ3	Çıkışa giden yolu temizle.
+T2_RANCOR_OBJ4	Tahliye için erişim tüneline geri dön.
+T2_RANCOR_OBJ6	Rancordan uzak dur.
+T2_RANCOR_OBJ5	Kurtarılan esir: %d / %d.
+T2_RANCOR_OBJ5_2	Kurtarılan esir: %d / %d, ayrıca %d fazladan.
+T2_WEDGE_OBJ1	Kalkan Jeneratörü binasının çatısına bir hedefleme işaretçisi yerleştir.
+T2_WEDGE_OBJ2	Hangarın çatısına bir hedefleme işaretçisi yerleştir.
+T2_WEDGE_OBJ3	Koğuşların çatısına bir hedefleme işaretçisi yerleştir.
+T2_WEDGE_OBJ4	İletişim Dizisi'nin çatısına bir hedefleme işaretçisi yerleştir.
+T2_WEDGE_OBJ5	Güç Jeneratörü'ne bir hedefleme işaretçisi yerleştir.
+T2_WEDGE_OBJ6	Komuta Kulesi'nin içine bir hedefleme işaretçisi yerleştir.
+T2_WEDGE_OBJ7	İmparatorluk'un Tibanna Gazı Tanklarını patlatmasını engelle.
+T2_WEDGE_OBJ8	Gemine dön.
+T2_WEDGE_OBJ9	Tibanna Gazı Tanklarında kalan dört bombayı etkisiz hale getir.
+T2_WEDGE_OBJ10	Tibanna Gazı Tanklarında kalan üç bombayı etkisiz hale getir.
+T2_WEDGE_OBJ11	Tibanna Gazı Tanklarında kalan iki bombayı etkisiz hale getir.
+T2_WEDGE_OBJ12	Tibanna Gazı Tanklarında kalan son bombayı etkisiz hale getir.
+T3_RIFT_OBJ1	Tavion'un adamları onun gelişine hazırlanıyor. Jedi Mezarı'na saygısızlık etmelerini engelle.
+T3_RIFT_OBJ2	Jedi'yi yen ve Jedi Ustası'nın tabutunu korumanın bir yolunu bul.
+T3_RIFT_OBJ3	Mezardan kaç.
+T1_DANGER_OBJ1	Bir Enerji Hücresi bul ve gemine getir.
+T1_DANGER_OBJ2	Bir Güç Bağlantısı bul ve gemine getir.
+T1_DANGER_OBJ3	Bir Sönümleyici bul ve gemine getir.
+T1_DANGER_OBJ4	Bir Güç Dönüştürücüsü bul ve gemine getir.
+T1_DANGER_OBJ5	Aynı anda yalnızca bir gemi parçası taşınabilir.  Başka bir parça almak için önce elindekini gemiye götür.
+T3_BOUNTY_OBJ1	Bütün silah zulalarını yok et.
+T3_BOUNTY_OBJ2	Gemine dön.
+T3_BOUNTY_OBJ3	Altı silah zulası kaldı.
+T3_BOUNTY_OBJ4	Beş silah zulası kaldı.
+T3_BOUNTY_OBJ5	Dört silah zulası kaldı.
+T3_BOUNTY_OBJ6	Üç silah zulası kaldı.
+T3_BOUNTY_OBJ7	İki silah zulası kaldı.
+T3_BOUNTY_OBJ8	Bir silah zulası kaldı.
+T3_BOUNTY_OBJ9	Buradan sağ çıkmak için\nBoba Fett'i yen.
+T2_ROGUE_OBJ1	Lannik Racto'yu yakala.
+T2_ROGUE_OBJ2	Racto'nun ofis binasına gir.
+T2_TRIP_OBJ1	Bağlantı kişisiyle karakolunda buluş.
+T2_TRIP_OBJ2	Paralı askerlerden kaç ve şehrin uzaktaki kapısına ulaş.
+T3_BYSS_OBJ1	Raven's Claw'u yerinde tutan çekici ışını devre dışı bırak.
+T3_BYSS_OBJ2	Saldıran TIE avcılarını durdurmak için geminin tepesindeki lazer taretlerini kullan
+T3_BYSS_OBJ3	Gemine geri dön.
+T3_HEVIL_OBJ1	Gizleme vericisinin bulunduğu kulenin tepesine ulaş.
+T3_HEVIL_OBJ2	Gizleme Jeneratörü'nü yok etmek için patlayıcıları yerleştir.
+T3_HEVIL_OBJ3	Noghri muhafızlarını yen.
+T3_STAMP_OBJ1	Tarikatçıları yen.
+T3_STAMP_OBJ2	Mutant rancoru durdurmanın bir yolunu bul.  Silahlar ona karşı işe yaramıyor.
+T3_STAMP_OBJ3	Mutant rancoru tuzağa düşürmek için konveyör bandının üzerine yeni bir sandık yerleştir.
+T3_STAMP_OBJ4	Asılı sandığı kullanarak mutant rancoru konveyör bandında tuzağa düşür.
+TASPIR1_OBJ1	İmparatorluk Güç tesisine gir.
+TASPIR1_OBJ2	Güvenlik Devre Dışı kontrollerine giden köprüyü ve ısı kalkanlarını aç.
+TASPIR1_OBJ3	Güvenlik Devre Dışı kontrollerini kullanarak ana geçide güç ver.
+TASPIR1_OBJ4	Ana geçidi İmparatorluk Güç tesisine kadar uzat.
+TASPIR2_OBJ1	Rosh Penin'i bul.
+TASPIR2_OBJ2	Alora'yı yen.
+VJUN1_OBJ1	Asit yağmurunun içinden Bast Kalesi'ne ulaş.
+VJUN1_OBJ2	Sabit topa ulaşmanın bir yolunu bul ve onunla TIE Bombardıman uçaklarını yok et.
+VJUN2_OBJ1	Kalenin üst bölümlerine çıkmanın bir yolunu bul.
+VJUN3_OBJ1	Tarikatın faaliyetlerini araştır.
+YAVIN1_OBJ1	Rosh'la birlikte Massassi Tapınağı'na ulaş.
+YAVIN1_OBJ2	Rosh'u bulunduğu çıkıntıdan kurtarmanın bir yolunu bul.
+YAVIN2_OBJ1	Eğitim parkurunu tamamla.
+T1_FATAL_OBJ1	İmparatorluk'un yerleştirdiği 5 bombayı etkisiz hale getir.
+T1_FATAL_OBJ2	Kalan 4 bombayı etkisiz hale getir.
+T1_FATAL_OBJ3	Kalan 3 bombayı etkisiz hale getir.
+T1_FATAL_OBJ4	Kalan 2 bombayı etkisiz hale getir.
+T1_FATAL_OBJ5	Son bombayı etkisiz hale getir.
+T1_FATAL_OBJ6	Gemine geri dön.
+KOR1_OBJ1	Sith Katakombları'ndan geçip vadi tabanına inmenin bir yolunu bul.
+KOR1_OBJ2	Vadiye açılan kapıyı açmanın bir yolunu bul.
+KOR2_OBJ1	Antik harabelerde yolunu bul ve Ragnos'un Mezarı'na gir.
+KOR2_OBJ2	Tavion'un Marka Ragnos'u diriltmesini engelle.
+KOR2_OBJ3	Tavion/Ragnos'u yen.
+KOR2_OBJ4	Kyle Katarn'ı yen.
+T1_RAIL_OBJ1	Tramvayın ön tarafına ulaş.
+T1_RAIL_OBJ2	Bombayı etkisiz hale getir.
+T1_RAIL_OBJ3	Tramvayın istasyona ulaşmasını engelle.
+T1_SOUR_OBJ1	Paralı asker tehdidini ortadan kaldır.
+T1_SOUR_OBJ2	Raven's Claw'u tutan çekici ışınları devre dışı bırak.
+T1_SOUR_OBJ3	Millennium Falcon'u tutan çekici ışınları devre dışı bırak.
+T1_SOUR_OBJ4	Millennium Falcon'a geri dön.
+T1_SURPRISE_OBJ1	Kayıp kum kazıcısını bul.
+T1_SURPRISE_OBJ2	Kum İnsanları'nı ortadan kaldır.
+T1_SURPRISE_OBJ3	Droidi kum kazıcısından geri al.
+T1_SURPRISE_OBJ4	Droidin yok edilmesini engelle.

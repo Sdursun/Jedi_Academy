@@ -1,0 +1,94 @@
+# Jedi Academy, Turkish: misc.
+MLUK_01	Kyle ve ben sende büyük bir öfke sezdik, Jaden.  Onu kontrol etmeyi öğrenmelisin, yoksa seni Karanlık Taraf'a götürebilir.
+MKYK_01	Bak, Jaden, Karanlık Taraf'ın ne kadar cezbedici olduğunu, özellikle de bir dövüşün ortasında, buradaki herkesten iyi bilirim. Ama kendine dikkat etsen iyi olur, tamam mı?
+MLUK_02	Jaden.  Seni yiyip bitirecek güçlerle oynuyorsun.  Yolunu değiştirmezsen tamamen Karanlık Taraf'a düşeceksin.
+MKYK_02	Jaden, Karanlık Taraf oyun oynanacak bir şey değil; inan bana, biliyorum.  Hâlâ elindeyken onu kontrol altına alsan iyi olur!
+MLUK_03	Jaden, gerçekten Jedi yolundasın.  İçinde huzur olduğunu seziyorum.
+MKYK_03	Seninle gurur duyuyorum, Jaden.  Her şeye rağmen dengeni ve kontrolünü gerçekten korudun.
+MLUK_04	Sende çok iyilik seziyorum.  Bu yolda devam edersen gerçek bir Jedi olacaksın.
+MKYK_04	İyi ilerliyorsun.  Luke ve ben sendeki iyiliği sezebiliyoruz.  Kısa sürede Jedi olacaksın.
+MLUK_05	Geleceğin bulanık.  Seçimlerini dikkatle yap.
+MKYK_05	Söylemeliyim, dengeni koruman hoşuma gidiyor.  İyi ve güçlü bir ruhun var.  Böyle devam et.
+MKYK_06	Aydınlık ile karanlık arasındaki çizgide yürürken dikkatli ol.  İki tarafa da kayabilir
+MST_01L01	O Bith gerçekten sinirimi bozuyordu, ben de onu vurdum. Amiral'in arkadaşı olduğunu nereden bilecektim?
+MST_01L02	Seni kesin idam ederler. 
+MST_01L03	Yok canım.  Benim yaptığımı bilmiyorlar.
+MST_01L04	Tabii biliyorlar.  Tabancanda takip cihazı var.  Üstler silahının ne zaman ve nerede ateşlendiğini izleyebiliyor.
+MST_01L05	Şaka mı yapıyorsun?  Iıı... Bir şeye bakmam lazım.
+MST_02L01	Biliyor musun, eskiden swoop yarışlarına katılırdım.
+MST_02L02	Öyle mi?  İyi miydin bari?
+MST_02L03	En iyilerden biriydim.  Her yarışta ilk üçe girerdim.
+MST_02L04	Peki neden keşif askeri olmadın?
+MST_02L05	Kaskı taktığım anda hiçbir şey göremedim.  Başka bir öğrenciye yandan çarptım ve on iki hız motorunu mahveden bir zincirleme kazaya sebep oldum.  Beni asker birliğinden attılar.
+MST_02L06	Zor olmuş.
+MST_03L01	Biliyor musun, cephede Asilerle savaşmayı... neyi koruyorduk biz?... korumaya tercih ederdim.
+MST_03L02	Ne olduğu önemli değil.  Sadece koruyacağız ve kimsenin geçmediğinden emin olacağız.
+MST_03L03	Tabii.  Sanki yalnız bir Asi buraya gizlice girecek.
+MST_03L04	Herhalde kurutulmuş nerf bifteği falan koruyoruzdur.
+MST_04L01	Yardımcı B koridorunun oradan geçtin mi?
+MST_04L02	Evet, neden?
+MST_04L03	Aşağıda bir ses duydum sanki.  Wampa olabilir.
+MST_04L04	Buraya geldiğimizde her yeri temizledik.  Üssün içinde wampa yok.
+MST_04L05	Bilmiyorum.  Oraya tek başıma gitmem.
+MST_04L06	Hadi şimdi gidip bakalım.  Wampa olmadığını sana kanıtlayacağım.
+MST_05L01	Burası tüyler ürpertici.  Burası gerçekten Darth Vader'ın kalesi miydi?
+MST_05L02	Ben öyle duydum.
+MST_05L03	Vader hayattayken burada görevli olmadığıma çok sevindim.  Duyduğuma göre ışın kılıcı idmanı için stormtrooperları kullanmayı severmiş.
+MST_05L04	Ben hiç ışın kılıcı görmedim bile.
+MST_05L05	Umarım hiç görmek zorunda kalmayız.
+MST_06L01	Yeni Blastech E-19'u gördün mü?
+MST_06L02	İyi mi bari?
+MST_06L03	Daha yeni bir tane aldım.  Nöbetim bitince atış poligonunda deneyeceğim.
+MST_06L04	Nasıl olduğunu söyle.  Benim E-15'in yenilenmesi gerek.
+MST_06L05	Nöbetim 1600'de bitiyor.  Sen de gelsene?
+MST_06L06	Manga liderimden izin alıp sana haber veririm.
+MST_07L01	Yedinci sektördeki bu sıkı güvenlik de ne?
+MST_07L02	Geçen haftaki baskın yüzünden.
+MST_07L03	Asileri yakaladıklarını duydum.
+MST_07L04	Yakaladılar, ama konuşmuyorlar.  Tek başlarına mı hareket ettiler yoksa içeriden biri mi yardım etti, bilmenin yolu yok.
+MST_07L05	Konuşurlar.  Amiral bunu sağlar.
+MST_08L01	Ee, ne zamandır buradasın?
+MST_08L02	Daha yeni geldim.
+MST_08L03	Öyle mi? Komutanın kim?
+MST_08L04	Ra'fel diye biri.
+MST_08L05	'Dost Ateşi'ni mi diyorsun? Vasiyetini şimdiden yazsan iyi olur...
+MST_08L06	Ne diyorsun sen?
+MST_08L07	Duymadın mı? Adam tek kişilik ordu.
+MST_08L08	Ne?
+MST_08L09	Çatışma başladı mı, deli gibi ateş etmeye başlıyor.  Onun mutlaka önünde olduğundan emin ol, yoksa zırhında arkadan yeni havalandırma delikleri açılır.
+MST_08L10	Dalga geçiyorsun.
+MST_08L11	Hayır, ciddiyim.
+MST_09L01	Komutandan fırça yediğini duydum.
+MST_09L02	Bütün o süre boyunca ona surat yapıyordum  Bu kasklar harika!
+MST_09L03	Sen de mi yapıyorsun?  Bir tek ben yapıyorum sanıyordum...
+MST_09L04	Toparlanın, subay geliyor...
+MST_10L01	Of, şu an bir ölüm çubuğuna hayır demezdim.
+MST_10L02	Hah, o şeyler seni öldürür.
+MRT_01L01	Cephanelik nerede, biliyor musun?  Silahım sürekli tutukluk yapıyor.
+MRT_01L02	Ben olsam dert etmezdim.  Burada rüzgârdan başka savaşacak bir şey yok.
+MRT_01L03	Burada görev yapmayı seviyorum.  Sakin ve sessiz.
+MRT_01L04	Evet, galiba haklısın...
+MIS_01L01	Bana mı öyle geliyor, yoksa Rodianlar biraz ürkütücü mü?
+MIS_01L02	Ne demek istediğini anlıyorum. Şu tuhaf anten gibi şeyler, değil mi?
+MIS_01L03	Evet. Bir de burunları. Epey ürkütücü.
+MIS_01L04	Evet. Ürkütücü.
+MCU_01L01	Bizi yukarıda taht odasında istiyorlar.
+MCU_01L02	Ne için?
+MCU_01L03	Galiba yukarıdaki işleri bitmek üzere.  Yakında gideceğiz.
+MCU_02L01	Burada yeni misin?
+MCU_02L02	Evet.
+MCU_02L03	Akıllıca bir seçim yaptın.  Usta yakında geri dönüp bizi zafere götürecek.
+MRE_01L01	Amacımıza yaklaştık.
+MRE_01L02	Evet.  Yakında Ragnos dirilecek ve bizi yeni bir çağa götürecek.
+MME_01L01	Bu şeyin içinden zar zor görüyorum.  Yeniden stormtrooper olmuş gibiyim.
+MME_01L02	Sen stormtrooper mıydın?
+MME_01L03	Evet, ama emir almaya dayanamadım, ilk fırsatta kaçtım.
+MME_01L04	Akıllıca. Bu arada patron kuzey koridorunda devriye gezmemizi emretti.
+MME_01L05	Tamam, gidelim.
+MME_02L01	Bahsini yatırdın mı?
+MME_02L02	Ne gerek var?  Oranlar berbat.  Mahkumların çoğu rancor onları yemeden on metre bile gidemiyor.  Kredi israfı.
+MME_02L03	Olabilir, ama bir gün biri kaçmayı başarırsa zengin olacağım.
+MME_02L04	Hayal kurmaya devam et.
+MME_03L01	Hokk, duyuyor musun?
+MME_03L02	Duyuyorum, J'aahn.
+MME_03L03	Altı-C istasyonunda buluşalım.

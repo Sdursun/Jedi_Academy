@@ -1,0 +1,239 @@
+# Jedi Academy, Turkish: sp_ingame (in-game messages, Data Pad, level stats).
+OBJECTIVES	Görev Hedefleri:
+OBJNONE	Şu anda belirlenmiş bir hedef yok.
+INSUFFICIENTENERGY	Silah cephanesi tükendi.
+MISSIONFAILED	GÖREV BAŞARISIZ
+MISSIONFAILED_PLAYER	ÖLDÜN.
+MISSIONFAILED_LUKE	LUKE SKYWALKER ÖLDÜ.
+MISSIONFAILED_CHEWIE	CHEWBACCA ÖLDÜ.
+MISSIONFAILED_KYLE	KYLE KATARN ÖLDÜ.
+MISSIONFAILED_ROSH	ROSH PENIN ÖLDÜ.
+MISSIONFAILED_WEDGE	WEDGE ANTILLES ÖLDÜ.
+MISSIONFAILED_TURNED	DOSTLARINA İHANET ETTİN.
+MISSIONFAILED_R5D2	R5 ÜNİTESİ YOK EDİLDİ.
+MISSIONFAILED_PRISONERS	ÇOK FAZLA ESİR ÖLDÜ.
+MISSIONFAILED_EMPLACEDGUNS	TÜM SABİT TOPLAR YOK EDİLDİ.
+MISSIONFAILED_KYLECAPTURE	YAKALANDIN.
+MISSIONFAILED_LADYLUCK	DREADNAUGHT YOK EDİLDİ.
+MISSIONFAILED_UNKNOWN	 
+MISSIONFAILED_TOOMANYALLIESDIED	ÇOK FAZLA MÜTTEFİK ÖLDÜRDÜN.
+RELOADMISSION	Yeniden başlamak için ateş tuşuna, menü için ESCAPE'e bas.
+CONTINUE	Devam etmek için ateş tuşuna bas.
+LSDS_CHOICE	Aydınlığın yolunda kalmak için ışın kılıcını kapat.\n\nKaranlık Taraf'a geçmek için Rosh'a saldır.
+MISSIONCOMPLETION	BÖLÜM İSTATİSTİKLERİ
+SECRETAREAS	Bulunan Gizli Alan: 
+ENEMIESKILLED	Öldürülen Düşman: 
+FAVORITEWEAPON	Favori Silah: 
+SHOTSFIRED	Yapılan Atış: 
+HITS	İsabet: 
+ACCURACY	İsabet Oranı: 
+FORCEUSE	Güç Kullanımı
+HEAL	İyileştirme: 
+SPEED	Hız: 
+ABSORB	Emme:
+PULL	Çekme: 
+PUSH	İtme: 
+PROTECTION	Koruma:
+MINDTRICK	Zihin Oyunu: 
+GRIP	Boğma: 
+LIGHTNING	Şimşek: 
+LIGHTSABERUSE	Işın Kılıcı Kullanımı 
+THROWN	Fırlatma: 
+BLOCKS	Savuşturma: 
+LEGATTACKS	Bacak Saldırısı: 
+ARMATTACKS	Kol Saldırısı: 
+BODYATTACKS	Gövde Saldırısı: 
+OTHERATTACKS	Diğer Saldırılar: 
+CURRENTFORCEPOWERS	MEVCUT GÜÇ SEVİYELERİ
+HEAL2	İyileştirme
+JUMP2	Sıçrama
+SPEED2	Hız
+PUSH2	İtme
+MINDTRICK2	Zihin Oyunu
+GRIP2	Boğma
+LIGHTNING2	Şimşek
+SABER_THROW2	Kılıç Fırlatma
+SABER_OFFENSE2	Kılıç Saldırısı
+SABER_DEFENSE2	Kılıç Savunması
+PULL2	Çekme
+NONE	YOK
+DATAPAD_UPDATED	Data Pad güncellendi
+PICKUPLINE	Alındı:
+SABER_DESC	Işın Kılıcı\nDaha medeni bir çağın zarif silahı olan ışın kılıcı, Jedi Şövalyelerinin tercih ettiği silahtır. Büyük güce sahip bir enerji bıçağı olan ışın kılıcı, kullanıcısına hem saldırıda hem savunmada hizmet eder.\nBirincil Ateş - Kesme ve savurma saldırıları\nİkincil Ateş - Güç destekli kılıç fırlatma\nSavunma Yeteneği - Blaster ve enerji silahı atışlarını saptırır, düşman ışın kılıcı saldırılarını savuşturur\nCephane Türü - Yok
+NEW_BLASTER_PISTOL_DESC	DL-44 Ağır Blaster Tabancası \nGalaksinin en yaygın ateşli silahlarından biri olan DL-44 Ağır Blaster Tabancası, yavaş atış hızına ve inanılmaz isabete sahip bir el tipi enerji silahıdır.\nBirincil Ateş - Yüksek isabetli ve yüksek hasarlı, yavaş tekli atış\nİkincil Ateş - Enerji biriktirerek daha fazla hasar veren yüklü patlama atışı\nCephane Türü - Blaster Paketi
+ALONGTIME	Çok uzun zaman önce, çok uzak\nbir galakside....
+BLASTER_PISTOL_DESC	Bryar Blaster Tabancası \nKyle Katarn'ın gözde silahı olan Bryar Blaster Tabancası, yavaş atış hızına ve inanılmaz isabete sahip yaygın bir el tipi enerji silahıdır.\nBirincil Ateş - Yüksek isabetli ve yüksek hasarlı, yavaş tekli atış\nİkincil Ateş - Enerji biriktirerek daha fazla hasar veren yüklü patlama atışı\nCephane Türü - Blaster Paketi
+BLASTER_RIFLE_DESC	E-11 Blaster Tüfeği \nİmparatorluk kuvvetlerinin ana silahı olan E-11, küçük boyutuna rağmen büyük hasar verebilen sağlam ve ölümcül bir blaster tüfeğidir. Kompakt tasarımı sayesinde E-11'i taşımak ve gizlemek kolaydır.\nBirincil Ateş - Orta isabetli ve yüksek hasarlı, yavaş tekli atış\nİkincil Ateş - Düşük isabetli, geniş alana yayılan hızlı seri atış\nCephane Türü - Blaster Paketi
+DISRUPTOR_RIFLE_DESC	Tenloss DXR-6 Parçalayıcı Tüfek \nBu alçak silah maddeyi moleküler düzeyde etkiler ve canlı dokuyu kolayca parçalar. İnsanlık dışı doğası nedeniyle DXR-6 tüm galakside yasaklanmıştır ve genellikle yalnızca dağınık droid ve İmparatorluk artığı (Remnant) kuvvetleri tarafından kullanılır.\nBirincil Ateş - Yavaş atış hızı, hızlı mermi ve küçük alan hasarıyla tekli atış\nİkincil Ateş - Dürbün modu: Yavaş atış hızı, artırılmış hasar ve yüksek enerji tüketimiyle tekli atış\nCephane Türü - Enerji Hücresi
+BOWCASTER_DESC	Wookiee Bowcaster\nBu eski görünümlü silah, enerji ceplerine sarılı güçlü metal oklar fırlatır. İnanılmaz hasar verebilen bowcaster'ı ateşlemek büyük fiziksel güç gerektirir. Wookiee ana gezegeni dışında satılan bowcaster'ların çoğu, fiziksel olarak daha zayıf canlıların da ateşleyebilmesi için kendiliğinden kurulan mekanizmalarla donatılmıştır.\nBirincil Ateş - Alan hasarlı, yavaş tekli atış. Yayılan saldırı için FIRE tuşunu basılı tutarak silahı doldur\nİkincil Ateş - Sert yüzeylerden seken bir atış yapar\nCephane Türü - Enerji Hücresi
+HEAVYREPEATER_DESC	İmparatorluk Ağır Tekrarlayıcısı ve Sarsıntı Fırlatıcısı\nSeri metal mermi akışı yağdıran bu yıkıcı silah son derece ölümcüldür. İmparatorluk kuvvetleri Ağır Tekrarlayıcı'nın ölümcül baskı ateşini ve sarsıntı fırlatıcısını kalabalıkları kontrol altında tutmak ve geniş alanları yoğun ateş altına almak için kullanır.\nBirincil Ateş - Tam otomatik mermi atışı \nİkincil Ateş - Tekli atış, patlayıcı sarsıntı mermisi\nCephane Türü - Metal Mermi
+DEMP2_DESC	Yıkıcı Elektro-Manyetik Darbe 2 Silahı\nGenellikle DEMP 2 olarak bilinen bu darbe tüfeği, öncelikle droidlere ve elektrikli cihazlara karşı kullanılır. DEMP 2, elektrik sistemlerini bozan yüksek güçlü iyon patlamaları ateşler. Önceki sürümlerinden farklı olarak DEMP 2'nin iyon yükleri canlı dokuya da zarar verebilir.\nBirincil Ateş - Tekli atış, insanları sersemletir, droidlere hasar verir\nİkincil Ateş - Çarpınca genişleyen bir elektromanyetik enerji kabuğu oluşturarak insansılara, droidlere ve taretlere hasar veren yüklü enerji saldırısı\nCephane Türü - Enerji Hücresi
+FLECHETTE_DESC	Golan Arms FC1 Flechette Silahı \nKurumsal Sektör Otoritesi'nin polis birliklerince yaygın olarak kullanılan FC1, metal kıymıklarını geniş bir alana saçar. Silah yakın mesafedeki birden çok hedefi vurmak için tasarlanmıştır, ancak sekme hasarından kaçınmak için çok dikkatli olunmalıdır.\nBirincil Ateş - Tekli, saçmalı atış\nİkincil Ateş - Kısa süre sonra patlayan, seken iki yakınlık mayını atar\nCephane Türü - Metal Mermi
+CONCUSSION_DESC	Stouker Sarsıntı Tüfeği  \nStouker, yaklaşık 4 metre çapında yayılan bir patlama yaratan sarsıcı bir atış yapar.\nBirincil Ateş - Her şeye hasar veren büyük patlama etkili tekli atış, yavaş atış hızı\nİkincil Ateş - Patlama alanı daha küçük ama o alanda çok daha fazla hasar veren ve daha sert geri tepen küçük bir mermi atar\nCephane Türü - Metal Mermi
+MERR_SONN_DESC	Merr-Sonn PLX-2M Taşınabilir Füze Sistemi   \nPLX-2M, Arakyd 3T3 füzeleri atan son derece güçlü bir silahtır. Muazzam patlama gücü yüzünden dar alanlarda körlemesine ateşlemek tehlikelidir, ancak 'akıllı' takip silahı olarak kullanıldığında son derece etkilidir.\nBirincil Ateş - İleri doğru tek bir patlayıcı füze atar\nİkincil Ateş - Tespit edilip kilitlenen hedefleri izleyen tek bir 'akıllı' füze atar\nCephane Türü - Roket
+THERMAL_DETONATOR_DESC	Termal Patlayıcı \nTermal patlayıcı, çevresindeki tüm maddeyi parçalayabilecek bir termal enerji dalgası salan, alan hasarlı bir el bombasıdır.\nBirincil Ateş - Patlayıcı kısa süre sonra patlar. Daha uzağa atmak için FIRE'a daha uzun bas\nİkincil Ateş - Patlayıcı çarpınca patlar. Daha uzağa atmak için ALT-FIRE'a daha uzun bas
+TRIP_MINE_DESC	Tuzak Mayınları \nTuzak mayınları, şekillendirilmiş bir patlayıcı gövdeye takılı bir ışın yansıtıcıdan oluşur. Mayın yerleştirildiğinde lazer etkinleşir ve yükten, yolunu kesen en yakın yüzeye bir ışın uzatır. Işın kesilirse ya da yüke ateş edilirse mayın patlar ve menzildeki her şeye alan hasarı verir.\nBirincil Ateş - Yerleştirildikten sonra ışın kesilince tetiklenir\nİkincil Ateş - Yerleştirildikten sonra mayın yakınlık cihazı gibi çalışır, bir düşman patlama alanına girene kadar bekler, sonra patlayarak bölgedeki düşmanlara hasar verir
+DET_PACK_DESC	Patlayıcı Paketler \nPatlayıcı paket, temelde uzaktan tetiklemeli küçük bir patlayıcı düzenektir. Paket yerleştirilir ya da fırlatılır ve kullanıcı onu istediği an patlatabilir. Patlayıcı paketler genellikle düşmanlara pusu kurmak ya da kilitli kapıları açmak için kullanılır.\nBirincil Ateş - Yükü kullanıcının ayaklarının dibine yerleştirir\nİkincil Ateş - Yerleştirilen tüm yükleri patlatır
+STUN_BATON_DESC	Şok Copu \nGenellikle asi mahkumları etkisiz hale getirmek için kullanılan şok copu, rakibi öldürmenin şart olmadığı yakın dövüşler için tasarlanmıştır.\nBirincil Ateş - Kısa menzilli, elektrikli şok dürtme saldırısı\nİkincil Ateş - Yok
+NEURO_SAAV_DESC	Neuro-Saav Model TD2.3 Elektro-dürbün\nElektro-dürbün, az ışıkta ve normal ışıkta uzaktaki nesneleri büyütür ve bakılan alan hakkında ayrıntılı bilgi veren bir gösterge sunar. Gösterge mesafeleri ölçer ve görüş alanındaki nesne ya da bölge hakkında çeşitli telemetri verileri gösterir. Gücü çok yavaş tüketen normal pillerle çalışır.
+BACTA_DESC	BioTech Bakta Kutusu\nBakta kutuları, bakta merhemleri ve acil bakım araçları içeren taşınabilir, tek kullanımlık paketlerdir. Sahada kullanılmak üzere tasarlanan bakta kutuları, yaraları iyileştirmek ve tedavi sırasında canlılığı geri kazandırmak için kullanılabilir. Hiçbir saha sıhhiyecisi onlarsız olmamalı.
+INQUISITOR_DESC	Seeker Drone\nJedi'lerin ışın kılıcı becerilerini geliştirmek için kullandığı eğitim dronlarına benzeyen bir saldırı dronu olan Seeker, kullanıcısının çevresinde süzülür ve kullanıcının ateş ettiği her düşmana saldırır. Dron sınırlı bir süre kendiliğinden çalışır ve gücü tükendiğinde\nkendini imha eder.
+LA_GOGGLES_DESC	Işık Güçlendirici Gözlük\nKızılötesi gözlük olarak da bilinen bu kullanışlı cihaz, ışık seviyelerini dengeleyerek kullanıcının çoğu durumda iyi görmesini sağlar. Sonuçta genel parlaklık artar, ancak her şey yeşilimsi bir renge bürünür. Gözlüğün çalışması için pil gerekir ve pilleri aşağı yukarı Elektro-dürbün kadar tüketir. Işık Güçlendirici Gözlük çatışma sırasında takılabilir, ancak bir güç kaynağı olmadan çalışmaz.
+PORTABLE_SENTRY_DESC	Taşınabilir Saldırı Tareti  \nBu ölümcül silah aşağı yukarı büyük bir sırt çantası boyutundadır, ama boyutu seni yanıltmasın. Etkinleştirildiğinde silah açılır ve her düşman tehdidini otomatik olarak hedefler. Taret pilleri hızla tüketir ve bir kez kurulduktan sonra eski taşınabilir haline döndürülemez.
+SECURITY_KEY_DESC	Güvenlik Anahtarı
+EMPTY_INV	ENVANTER BOŞ
+FORCE_HEAL_DESC	Güç İyileştirmesi (Force Heal)\nSüre: Anlık etki\nEtki Alanı: Yalnızca Jedi\nEtki: Jedi yaralandıktan sonra kendini iyileştirebilir\n\n
+FORCE_JUMP_DESC	Güç Sıçraması (Force Jump)\nSüre: Anında\nEtki Alanı: Yalnızca Jedi\nEtki: Jedi'nin muazzam bir dikey sıçrayış yapmasını sağlar\n\n
+FORCE_SPEED_DESC	Güç Hızı (Force Speed)\nSüre: 10 saniye\nEtki Alanı: Jedi ve çevresi\nEtki: Jedi hızlanır ve etrafındaki dünya yavaşlıyormuş gibi görünür\n\n
+FORCE_PUSH_DESC	Güç İtmesi (Force Push)\nSüre: Anlık etki\nEtki Alanı: Nesneler veya Kişiler\nEtki: Jedi'nin nesneleri kendinden uzağa itmesini, füzelere ve Güç Boğması saldırılarına karşı korunmasını sağlar\n\n
+FORCE_PULL_DESC	Güç Çekmesi (Force Pull)\nSüre: Anlık etki\nEtki Alanı: Nesneler veya Kişiler\nEtki: Jedi'nin çevredeki belirli nesneleri kendine çekmesini sağlar\n\n
+FORCE_MIND_TRICK_DESC	Zihin Oyunu (Mind Trick)\nSüre: Değişken\nEtki Alanı: İnsansılar\nEtki: Jedi'nin kafa karıştırmasını ve/veya dikkati başka yöne çekmesini sağlar \n\n
+FORCE_GRIP_DESC	Güç Boğması (Force Grip)\nSüre: Anlık\nEtki Alanı: Yalnızca canlılar\nEtki: Jedi'nin bir canlıyı boğmasını ya da organlarını sıkıştırmasını sağlar\n\n
+FORCE_LIGHTNING_DESC	Güç Şimşeği (Force Lightning)\nSüre: Değişken\nEtki Alanı: Yalnızca canlılar\nEtki: Jedi'nin düşmanlara yıkıcı bir elektrik saldırısı yöneltmesini sağlar\n\n
+FORCE_SABER_DEFENSE_DESC	Kılıç Savunması (Lightsaber Defense)\nSüre: Her zaman etkin\nEtki Alanı: Yok\nEtki: Jedi ışın kılıcıyla hasarı engelleyebilir  \n\n
+FORCE_SABER_OFFENSE_DESC	Kılıç Saldırısı (Lightsaber Offense)\nSüre: Her zaman etkin\nEtki Alanı: Yok\nEtki: Jedi savaş deneyimi kazandıkça ışın kılıcı saldırılarının etkinliği artar\n\n
+FORCE_SABER_THROW_DESC	Kılıç Fırlatma (Lightsaber Throw)\nSüre: Anlık\nEtki Alanı: Oyuncu önündeki yay\nEtki: Jedi ışın kılıcını fırlatıp menzilli silah olarak kullanabilir\n\n
+FORCE_ABSORB_DESC	Güç Emmesi (Force Absorption)\nSüre: 20 saniye\nEtki Alanı: Yalnızca Jedi\nEtki: Jedi kendisine yöneltilen karanlık Güç güçlerini, Güç İtmesi'ni ve Güç Çekmesi'ni emebilir\n\n
+FORCE_PROTECT_DESC	Güç Koruması (Force Protection)\nSüre: Değişken\nEtki Alanı: Yalnızca Jedi\nEtki: Jedi'nin enerji, fiziksel, mermi ve patlama kaynaklı hasarı azaltmasını sağlar\n\n
+FORCE_SENSE_DESC	Güç Görüşü (Force Sense)\nSüre: Değişken\nEtki Alanı: Nesneler veya kişiler\nEtki: Jedi'nin görünmez ya da katı cisimlerin arkasındaki kişi ve nesneleri görmesini sağlar\n\n
+FORCE_DRAIN_DESC	Güç Sömürmesi (Force Drain)\nSüre: Değişken\nEtki Alanı: Yalnızca canlılar\nEtki: Jedi'nin bir kişinin yaşam özünü kendine aktarmasını sağlar\n\n
+FORCE_RAGE_DESC	Güç Öfkesi (Force Rage)\nSüre: 10 saniye\nEtki Alanı: Yalnızca Jedi\nEtki: Sağlık pahasına Jedi'ye hasara karşı koruma, hız artışı ve hasar gücü artışı sağlar. Öfke bittikten sonra Jedi'nin biraz toparlanma süresine ihtiyacı vardır\n\n
+INCORRECT_KEY	Yanlış güvenlik anahtarı
+CANT_CARRY_SECURITY_KEY	Daha fazla güvenlik anahtarı taşıyamazsın
+TOOK_IMPERIAL_SECURITY_KEY	Güvenlik anahtarını aldın
+CANT_CARRY_GOODIE_KEY	Daha fazla erzak anahtarı taşıyamazsın
+TOOK_IMPERIAL_GOODIE_KEY	Erzak anahtarını aldın
+SECURITY_KEY_UNLOCKEDDOOR	Güvenlik anahtarın kapının kilidini açtı
+NEED_SECURITY_KEY	Güvenlik anahtarı gerekiyor!
+WEAPON_MELEE	Yakın Dövüş
+WEAPON_STUN_BATON	Şok Copu
+WEAPON_SABER	Işın Kılıcı
+WEAPON_BRYAR_PISTOL	Bryar Blaster Tabancası
+WEAPON_BLASTER	E11 Blaster Tüfeği
+WEAPON_DISRUPTOR	Tenloss DXR-6 Parçalayıcı Tüfek
+WEAPON_BOWCASTER	Wookiee Bowcaster
+WEAPON_REPEATER	İmparatorluk Ağır Tekrarlayıcısı
+WEAPON_DEMP2	Yıkıcı Elektro-Manyetik Darbe 2 Silahı
+WEAPON_FLECHETTE	Golan Arms FC1 Flechette Silahı
+WEAPON_ROCKET_LAUNCHER	Merr-Sonn PLX-2M Taşınabilir Füze Sistemi
+WEAPON_THERMAL	Termal Patlayıcı
+WEAPON_TRIP_MINE	Tuzak Mayınları
+WEAPON_DET_PACK	Patlayıcı Paketler
+ITEM_BINOCULARS	Neuro-Saav Model TD2.3 Elektro-dürbün
+ITEM_BACTA	BioTech Bakta Kutusu
+ITEM_SEEKER	Seeker Drone
+ITEM_LA_GOGGLES	Işık Güçlendirici Gözlük
+ITEM_SENTRY_GUN	Taşınabilir Saldırı Tareti
+WEAPON_ATST_MAIN	ATST Ana Topu
+WEAPON_ATST_SIDE	ATST Yan Topları
+AMMO_FORCE	Güç Kristali
+AMMO_BLASTER	Blaster Paketi Cephanesi
+AMMO_POWERCELL	Enerji Hücresi Cephanesi
+AMMO_METALLIC_BOLTS	Metal Mermi Cephanesi
+AMMO_ROCKETS	Roket Cephanesi
+AMMO_THERMAL	Termal Patlayıcı Kemeri
+AMMO_TRIPMINE	Tuzak Mayını Paketi
+ITEM_BATTERY	Piller
+ITEM_MEDPAK_INSTANT	Anında Etkili Medpak
+ITEM_SHIELD_SM_INSTANT	Küçük Kalkan Takviyesi
+ITM_SHIELD_LRG_PICKUP	Büyük Kalkan Takviyesi
+AMMO_DETPACK	Patlayıcı Paket Seti
+FORCE_HEAL_LVL1_DESC	Seviye 1 - Jedi kısa bir süre meditasyon duruşuna geçer ve hareketsiz kalmalıdır. Herhangi bir hareket ya da saldırı iyileşmeyi engeller. İyileşme hızı oyunun zorluk seviyesine bağlıdır.\n
+FORCE_HEAL_LVL2_DESC	Seviye 2 - Jedi'nin artık hareketsiz kalması gerekmez. Jedi kısa bir süre içinde iyileşir. İyileşme hızı oyunun zorluk seviyesine bağlıdır.\n
+FORCE_HEAL_LVL3_DESC	Seviye 3 - Jedi 2. seviyeden daha hızlı iyileşir. İyileşme hızı oyunun zorluk seviyesine bağlıdır.
+FORCE_JUMP_LVL1_DESC	Seviye 1 - Jedi normal sıçrama yüksekliğinin üç katına kadar sıçrayabilir.
+FORCE_JUMP_LVL2_DESC	Seviye 2 - Jedi normal sıçrama yüksekliğinin altı katına kadar sıçrayabilir.
+FORCE_JUMP_LVL3_DESC	Seviye 3 - Jedi normal sıçrama yüksekliğinin on iki katına kadar sıçrayabilir.
+FORCE_SPEED_LVL1_DESC	Seviye 1 - Jedi normalden yüzde 33 daha hızlı hareket eder
+FORCE_SPEED_LVL2_DESC	Seviye 2 - Jedi normalden yüzde 100 daha hızlı hareket eder
+FORCE_SPEED_LVL3_DESC	Seviye 3 - Jedi normalden yüzde 400 daha hızlı hareket eder
+FORCE_PUSH_LVL1_DESC	Seviye 1 - Jedi, Güç'ü kullanarak odaklandığı belirli bir düşmanı ya da nesneyi iter. Güç Boğması ya da Sömürmesinden kurtulmak için de kullanabilir.
+FORCE_PUSH_LVL2_DESC	Seviye 2 - Jedi, Güç'ü kullanarak sınırlı bir yay içindeki birden çok düşmanı ya da nesneyi geri iter.
+FORCE_PUSH_LVL3_DESC	Seviye 3 - Jedi birden çok düşmanı, onları sert yüzeylere çarpacak ya da kenarlardan düşürecek kadar güçlü iterek hasar verebilir. Kılıç kilitlenmelerini kırmayı denemek için de kullanabilir.
+FORCE_PULL_LVL1_DESC	Seviye 1 - Jedi nişangahtaki bazı kolları ve nesneleri çekebilir; ayrıca bir düşmanı da çekebilir.\n
+FORCE_PULL_LVL2_DESC	Seviye 2 - Jedi, düşman kendisine dönük olduğu sürece onun elindeki silahı çekip alabilir.
+FORCE_PULL_LVL3_DESC	Seviye 3 - Jedi birden çok düşmanı ve silahlarını çekebilir.
+FORCE_MIND_TRICK_LVL1_DESC	Seviye 1 - Jedi doğrudan hedef aldığı bir düşmanın kafasını 10 saniye karıştırabilir.\nNot: Jedi'nin şaşkın düşmana doğrudan saldırması etkiyi bozar. Zihin oyunu, Tarikatçılar ve Reborn'lar gibi bazı daha güçlü düşmanlarda işe yaramaz.
+FORCE_MIND_TRICK_LVL2_DESC	Seviye 2 - Jedi doğrudan hedef aldığı bir düşmanın kafasını 15 saniye karıştırabilir ya da yakındaki bir yüzeye zihin oyunu uygulayarak kendisini fark etmemiş birden çok düşmanın dikkatini dağıtabilir.
+FORCE_MIND_TRICK_LVL3_DESC	Seviye 3 - Jedi doğrudan hedef aldığı bir düşmanı 30 saniyeliğine müttefike çevirebilir ya da yakındaki bir yüzeye zihin oyunu uygulayarak kendisini fark etmemiş birden çok düşmanın dikkatini dağıtabilir. Müttefik, Jedi'nin doğrudan saldırılarına karşılık vermez.
+FORCE_GRIP_LVL1_DESC	Seviye 1 - Jedi bir düşmanı 5 saniye boyunca, hasar vermeden yakalayıp hareketsiz tutabilir.
+FORCE_GRIP_LVL2_DESC	Seviye 2 - Jedi bir düşmanı yerden kaldırıp hasar verebilir; etki Güç enerjisi olduğu sürece devam eder.
+FORCE_GRIP_LVL3_DESC	Seviye 3 - Jedi, 2. seviyedeki gibi bir düşmanı yerden kaldırıp hasar verebilir; ayrıca onu yüzeylere çarpabilir ya da kalkan olarak kullanabilir.
+FORCE_LIGHTNING_LVL1_DESC	Seviye 1 - Jedi ileri doğru anında hasar veren tek bir şimşek atar.\n
+FORCE_LIGHTNING_LVL2_DESC	Seviye 2 - Jedi Güç Şimşeği'ni sürdürerek kesintisiz bir ileri saldırı yapabilir.\n
+FORCE_LIGHTNING_LVL3_DESC	Seviye 3 - Jedi önündeki geniş bir yaya sürekli bir elektrik yelpazesi yayar ve önündeki her şeye hasar verir.
+FORCE_SABER_DEFENSE_LVL1_DESC	Seviye 1 - Jedi tam önündeki küçük bir yay içinde mermileri ve yakın dövüş saldırılarını saptırabilir. Saptırılan mermiler rastgele yönlere gider.\n
+FORCE_SABER_DEFENSE_LVL2_DESC	Seviye 2 - Jedi tam önündeki daha geniş bir yay içinde mermileri ve yakın dövüş saldırılarını saptırabilir. Saptırma hızı artar. Saptırılan mermiler aşağı yukarı geldikleri yöne gider.\n
+FORCE_SABER_DEFENSE_LVL3_DESC	Seviye 3 - Jedi'nin savunma alanı daha geniştir ve mermileri saldırgana geri saptırabilir. Saptırma hızı artar.
+FORCE_ABSORB_LVL1_DESC	Seviye 1 - Jedi kendisine yöneltilen az miktarda Güç enerjisini hiç zarar görmeden emebilir ve karşılığında bir miktar Güç enerjisi kazanır.
+FORCE_ABSORB_LVL2_DESC	Seviye 2 - Jedi kendisine yöneltilen orta miktarda Güç enerjisini hiç zarar görmeden emebilir ve karşılığında makul miktarda Güç enerjisi kazanır.
+FORCE_ABSORB_LVL3_DESC	Seviye 3 - Jedi kendisine yöneltilen büyük miktarda Güç enerjisini hiç zarar görmeden emebilir ve karşılığında büyük miktarda Güç enerjisi kazanır.
+FORCE_PROTECT_LVL1_DESC	Seviye 1 - Jedi fiziksel, enerji ve mermi tabanlı saldırıların hasarının yüzde 25'ine karşı korunur, ancak Güç tabanlı saldırılara karşı korunmaz.
+FORCE_PROTECT_LVL2_DESC	Seviye 2 - Jedi fiziksel, enerji ve mermi tabanlı saldırıların hasarının yüzde 50'sine karşı korunur, ancak Güç tabanlı saldırılara karşı korunmaz.
+FORCE_PROTECT_LVL3_DESC	Seviye 3 - Jedi fiziksel, enerji ve mermi tabanlı saldırıların hasarının yüzde 75'ine karşı korunur, ancak Güç tabanlı saldırılara karşı korunmaz.
+FORCE_SENSE_LVL1_DESC	Seviye 1 - Jedi kısa mesafedeki kişileri ve görünmez işaretleri 5 saniye boyunca algılayabilir.
+FORCE_SENSE_LVL2_DESC	Seviye 2 - Jedi orta mesafedeki kişileri, nesneleri ve görünmez işaretleri 10 saniye boyunca algılayabilir.
+FORCE_SENSE_LVL3_DESC	Seviye 3 - Jedi uzak mesafedeki kişileri, nesneleri, görünmez işaretleri ve canlıların sağlık durumunu 20 saniye boyunca algılayabilir.
+FORCE_DRAIN_LVL1_DESC	Seviye 1 - Jedi bir kişiyle doğrudan fiziksel temas kurarak onun yaşam özünü sömürüp kendine aktarabilir.
+FORCE_DRAIN_LVL2_DESC	Seviye 2 - Jedi bir kişiyle doğrudan fiziksel temas kurarak ya da kısa bir mesafeden onun yaşam özünü sömürüp kendine aktarabilir.
+FORCE_DRAIN_LVL3_DESC	Seviye 3 - Jedi bir kişiyle doğrudan fiziksel temas kurarak ya da güvenli bir mesafeden onun yaşam özünü sömürüp kendine aktarabilir. Uzaktan aynı anda birden çok kişi sömürülebilir.
+FORCE_RAGE_LVL1_DESC	Seviye 1 - Jedi tüm hasarın yüzde 50'sine karşı korunur, saldırıları güçlenir ve ölemez. Ancak Jedi hızla sağlık kaybeder ve öfke bittikten sonra yeniden kullanabilmek için 10 saniye beklemelidir. Bu gücü kullanmak için Jedi'nin en az 25 sağlığı olmalıdır.
+FORCE_RAGE_LVL2_DESC	Seviye 2 - Jedi tüm hasarın yüzde 75'ine karşı korunur, yüzde 25 daha hızlıdır, saldırıları güçlenir ve ölemez. Ancak Jedi sağlık kaybeder ve öfke bittikten sonra yeniden kullanabilmek için 10 saniye beklemelidir. Bu gücü kullanmak için Jedi'nin en az 25 sağlığı olmalıdır.
+FORCE_RAGE_LVL3_DESC	Seviye 3 - Jedi tüm hasarın yüzde 90'ına karşı korunur, yüzde 50 daha hızlıdır, saldırıları güçlenir ve ölemez. Jedi yalnızca az miktarda sağlık kaybeder, ancak öfke bittikten sonra yeniden kullanabilmek için yine de 10 saniye beklemelidir. Bu gücü kullanmak için Jedi'nin en az 25 sağlığı olmalıdır.
+FORCE_SABER_OFFENSE_LVL1_DESC	Seviye 1 - Jedi ışın kılıcı kullanmada ustadır; benzer ustalıktaki diğer Jedi'lere karşı kılıç kilitlenmelerini ve savuşturmaları kırma şansı vardır.
+FORCE_SABER_OFFENSE_LVL2_DESC	Seviye 2 - Jedi ışın kılıcı kullanmada ustadır; benzer ustalıktaki diğer Jedi'lere karşı kılıç kilitlenmelerini ve savuşturmaları kırma şansı vardır, daha zayıf rakiplere karşı ise kilitlenmeleri ve savuşturmaları kesinlikle kırar.
+FORCE_SABER_OFFENSE_LVL3_DESC	Seviye 3 - Jedi ışın kılıcı kullanmada ustadır; benzer ustalıktaki diğer Jedi'lere karşı kılıç kilitlenmelerini ve savuşturmaları kırma şansı vardır, daha zayıf rakiplere karşı ise kilitlenmeleri ve savuşturmaları kesinlikle kırar.
+FORCE_SABER_THROW_LVL1_DESC	Seviye 1 - Işın kılıcı oyuncudan dümdüz uçar ve geri döner.\n
+FORCE_SABER_THROW_LVL2_DESC	Seviye 2 - Jedi uçan ışın kılıcını yay çizerken yönlendirebilir, ancak kılıç yine de doğrudan oyuncuya geri döner.  
+FORCE_SABER_THROW_LVL3_DESC	Seviye 3 - Jedi kılıcı otomatik olarak yakındaki düşmanlara yönlendirir.
+ITEM_GOODIE_KEY	Erzak Anahtarı
+GOODIE_KEY_DESC	Erzak Anahtarı\nİmparatorluk subaylarının korumalı kargo konteynerlerine erişmek için kullandığı elektronik güvenlik kartı
+YOU_TOOK_SUPPLY_KEY	Erzak anahtarını aldın
+SECURITY_KEY_DP_DESC	Güvenlik Anahtarı\nKorumalı alanlara erişmek için kullanılan, 2. Seviye yetkili elektronik güvenlik kartı\n
+ITEM_SECURITY_KEY	Güvenlik Anahtarı
+YOU_TOOK_SECURITY_KEY	Güvenlik anahtarını aldın
+NEW_FORCE_POWER_INFO	Yeni Güç Bilgisi
+NEW_OBJECTIVE_INFO	Yeni Hedef Bilgisi
+SECRET_AREA	Gizli Alan!
+NEED_KEY_TO_OPEN	Bunu açmak için bir anahtar gerekiyor.
+ONE_KILL_PER_5_SECONDS	5 saniyede yalnızca bir öldürme!
+CHECKPOINT	Kontrol Noktası!
+SECRETAREAS_OF	/
+EXIT_VIEW	Çıkmak için 'JUMP' tuşuna bas.
+LIGHTSABERCOMBATSTYLE_FAST	Işın Kılıcı Dövüş Stili: Hızlı
+LIGHTSABERCOMBATSTYLE_MEDIUM	Işın Kılıcı Dövüş Stili: Orta
+LIGHTSABERCOMBATSTYLE_STRONG	Işın Kılıcı Dövüş Stili: Güçlü
+LIGHTSABERCOMBATSTYLE_DESANN	Işın Kılıcı Dövüş Stili: Desann
+LIGHTSABERCOMBATSTYLE_TAVION	Işın Kılıcı Dövüş Stili: Tavion
+ITEM_MEDPAC	BioTech Bakta Kutusu
+ITEM_SHIELD	Kuvvet Alanı
+ITEM_SHIELD_LRG_INSTANT	Büyük Kalkan Takviyesi
+ITEM_FORCE_ENLIGHTEN_LIGHT	Aydınlık Güç Aydınlanması
+ITEM_FORCE_ENLIGHTEN_DARK	Karanlık Güç Aydınlanması
+ITEM_FORCE_BOON	Güç Lütfu
+ITEM_YSALIMARI	Ysalamiri
+WEAPON_EMPLACED	Sabit Top
+WEAPON_TURRETWP	Taret Silahı
+DARK_RAGE2	Karanlık Öfke
+TEAM_CTF_REDFLAG	Kırmızı Bayrak
+TEAM_CTF_BLUEFLAG	Mavi Bayrak
+TEAM_CTF_NEUTRALFLAG	Tarafsız Bayrak
+ITEM_REDCUBE	Kırmızı Küp
+ITEM_BLUECUBE	Mavi Küp
+ITEM_DATAPAD	Data Pad
+PROTECT2	Koruma
+ABSORB2	Emme
+TEAM_HEAL2	Takım İyileştirme
+SEEING2	Görüş
+DRAIN2	Sömürme
+TEAM_REPLENISH2	Takım Enerjisi
+DOOR_OPENED_ELSEWHERE	Bu kapı başka bir yerden açılıyor.
+WEAPON_BLASTER_PISTOL	DL-44 Ağır Blaster Tabancası
+WEAPON_CONCUSSION_RIFLE	Stouker Sarsıntı Tüfeği
+AMMO_ALL	Cephane Dağıtıcı
+ITEM_MEDPAC_BIG	Büyük Bakta
+ITEM_EWEB_HOLDABLE	E-Web
+ITEM_CLOAK	Gizlenme
+FAST_STYLE	Hızlı Stil\n\nHızlı ve verimli, ancak menzili sınırlı. Kısa, çabuk hareketler birden çok saldırıya izin verir ama hasarı düşüktür. Bu stil sınırsızca zincirlenebilir. Jedi'nin kılıcını önünde çapraz tutarak saldırıları savuşturmaya ya da hızlı dürtmeler yapmaya hazır beklediği savunmacı bir duruş kullanır. HUD'un sağ tarafındaki mavi çubukla gösterilir.
+STRONG_STYLE	Güçlü Stil\n\nSavunmaları yarmak için güçlü darbeler kullanır. Bu stil geniş menzil ve büyük güç sunar, ancak çoğu zaman Jedi'yi karşı saldırıya açık bırakır. Jedi'nin kılıcını yukarıda ve geride tutarak ağır bir savuruşa hazırlandığı güçlü, saldırgan bir duruş kullanır. HUD'un sağ tarafındaki kırmızı çubukla gösterilir.
+CANT_SAVE_DEAD	Ölüyken oyun kaydedilemez!

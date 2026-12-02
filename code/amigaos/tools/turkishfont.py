@@ -77,19 +77,93 @@ def ink_box(im):
     return box
 
 
+def ink_rows(g):
+    """first and last row with ink, relative to the baseline"""
+    box = ink_box(g['img'])
+    return box[1] - g['base'], box[3] - 1 - g['base']
+
+
 def with_below(letter, accented, plain):
-    """letter + what accented has below plain's baseline (the cedilla)"""
-    mark = diff(accented, plain)
-    box = ink_box(mark)
-    mark = mark.crop(box)
-    # the mark's rows relative to the baseline, its centre to the letter's
-    mark_top = box[1] - accented['base']
+    """letter + the cedilla: the rows of accented below the lowest ink of
+    plain, both on the same baseline. (A pixel difference of the two lost
+    ergoec's 2-row cedilla, and in anewhope, whose ç is a smaller letter
+    than its c, it took half the c along.)"""
+    below = ink_rows(plain)[1]
+    top = accented['base'] + below + 1
+    part = accented['img'].crop((0, top, accented['w'], accented['h']))
+    box = ink_box(part)
+    abox, lbox = ink_box(accented['img']), ink_box(letter['img'])
+    if box and box[3] - box[1] >= 2:
+        mark = part.crop(box)
+        mark_top = below + 1 + box[1]        # its first row, from the baseline
+        # under the letter's ink as under the accented letter's ink
+        dx = (box[0] + box[2]) / 2 - (abox[0] + abox[2]) / 2
+    else:
+        # ergoec: the ç's cedilla is mostly inside the letter, one row
+        # shows below the c; a drawn hook reads better
+        mark = drawn_cedilla(ink_colour(letter))
+        mark_top = ink_rows(letter)[1] + 1
+        dx = 0
+    x = round((lbox[0] + lbox[2]) / 2 + dx - mark.width / 2)
     h = max(letter['h'], letter['base'] + mark_top + mark.height)
-    out = Image.new('RGBA', (max(letter['w'], mark.width), h), (0, 0, 0, 0))
+    w = max(letter['w'], x + mark.width)
+    out = Image.new('RGBA', (w, h), (0, 0, 0, 0))
     paste_max(out, letter['img'], 0, 0)
-    cx = (box[0] + box[2]) / 2 - accented['w'] / 2 + letter['w'] / 2
-    paste_max(out, mark, round(cx - mark.width / 2), letter['base'] + mark_top)
+    paste_max(out, mark, max(0, x), letter['base'] + mark_top)
     return dict(letter, img=out, w=out.width, h=h)
+
+
+def ink_colour(g):
+    """the brightest pixel of a glyph, for drawn marks"""
+    best = (255, 255, 255, 255)
+    for y in range(g['h']):
+        for x in range(g['w']):
+            p = g['img'].getpixel((x, y))
+            if p[3] == 255:
+                return p
+    return best
+
+
+def drawn_breve(width, colour):
+    """a breve when the font has no accent to turn upside down: a cup,
+    3 rows"""
+    w = max(4, width)
+    im = Image.new('RGBA', (w, 3), (0, 0, 0, 0))
+    for y in range(2):
+        im.putpixel((0, y), colour)
+        im.putpixel((w - 1, y), colour)
+    for x in range(1, w - 1):
+        im.putpixel((x, 2), colour)
+    return im
+
+
+def drawn_cedilla(colour):
+    """a cedilla, 2 x 2: a stem and the hook to the left"""
+    im = Image.new('RGBA', (2, 2), (0, 0, 0, 0))
+    im.putpixel((1, 0), colour)
+    im.putpixel((0, 1), colour)
+    im.putpixel((1, 1), colour)
+    return im
+
+
+def left_dot(accented, plain):
+    """one dot of an umlaut: the dot of İ for fonts whose i has none
+    (anewhope: only capitals). The umlaut is the ink at the top of Ö down
+    to the first empty row (in anewhope the O of Ö is a smaller letter,
+    so the dots do not stand above the O's height)."""
+    a = accented['img'].getchannel('A')
+    rows = [any(a.getpixel((x, y)) for x in range(accented['w'])) for y in range(accented['h'])]
+    first = rows.index(True)
+    end = first
+    while end < len(rows) and rows[end]:
+        end += 1
+    mark = accented['img'].crop((0, first, accented['w'], end))
+    mark = mark.crop(ink_box(mark))
+    a = mark.getchannel('A')
+    cols = [any(a.getpixel((x, y)) for y in range(mark.height)) for x in range(mark.width)]
+    end = cols.index(False) if False in cols else mark.width
+    dot = mark.crop((0, 0, end, mark.height))
+    return dot.crop(ink_box(dot))
 
 
 def with_above(letter, mark, gap=1):
@@ -105,11 +179,18 @@ def mark_above(accented, plain):
     """the rows of accented above the top of plain (both on the same
     baseline): its accent, cropped to the ink"""
     rows = accented['base'] - plain['base']
+    if rows <= 0:
+        return Image.new('RGBA', (1, 1), (0, 0, 0, 0)), 0
     part = accented['img'].crop((0, 0, accented['w'], rows))
-    return part.crop(ink_box(part)), rows
+    box = ink_box(part)
+    if not box:
+        return Image.new('RGBA', (1, 1), (0, 0, 0, 0)), rows
+    return part.crop(box), rows
 
 
-g = {c: glyph(c) for c in (0x47, 0x67, 0x53, 0x73, 0x49, 0x69, 0x43, 0x63, 0xC7, 0xE7, 0xCE, 0xEE)}
+g = {c: glyph(c) for c in (0x47, 0x67, 0x53, 0x73, 0x49, 0x69, 0x43, 0x63, 0xC7, 0xE7, 0xCE, 0xEE,
+                           0x4F, 0xD6)}
+colour = ink_colour(g[0x49])
 
 new = {}
 # ş Ş
@@ -122,13 +203,21 @@ for y in range(rows):
     for x in range(dotless.width):
         dotless.putpixel((x, y), (0, 0, 0, 0))
 new[0xFD] = dict(g[0x69], img=dotless)
-# İ: I with the dot of i
+# İ: I with the dot of i, or of Ö when the i has none
+if dot.height < 1 or not ink_box(dot):
+    dot = left_dot(g[0xD6], g[0x4F])
 new[0xDD] = with_above(g[0x49], dot, gap=1)
-# ğ Ğ: the circumflex of î Î upside down
+# ğ Ğ: the circumflex of î Î upside down, or a drawn breve when the
+# font's accent is too flat to read (anewhope: 1 row)
 lc, _ = mark_above(g[0xEE], g[0x63])
 uc, _ = mark_above(g[0xCE], g[0x49])
-new[0xF0] = with_above(g[0x67], lc.transpose(Image.FLIP_TOP_BOTTOM), gap=1)
-new[0xD0] = with_above(g[0x47], uc.transpose(Image.FLIP_TOP_BOTTOM), gap=1)
+for letter, mark, code in ((g[0x67], lc, 0xF0), (g[0x47], uc, 0xD0)):
+    if mark.height < 2 or not ink_box(mark):
+        box = ink_box(letter['img'])
+        mark = drawn_breve(round((box[2] - box[0]) * 0.5), colour)
+    else:
+        mark = mark.transpose(Image.FLIP_TOP_BOTTOM)
+    new[code] = with_above(letter, mark, gap=1)
 
 # into the free rows at the bottom of the texture
 used = 0
