@@ -593,6 +593,40 @@ SV_ClipMoveToEntities
 
 ====================
 */
+#ifdef __amigaos__
+/* true when the trace's box, swept from start to end, stays more than a unit
+   away from the entity's box (its mins/maxs at currentOrigin, as
+   CM_TempBoxModel and CM_TransformedBoxTrace use them; a trace counts a hit
+   up to SURFACE_CLIP_EPSILON, 0.125, before a side). */
+static qboolean SV_SweptBoxMisses( const moveclip_t *clip, const gentity_t *ent )
+{
+	float	t0 = 0.0f, t1 = 1.0f;
+
+	for ( int i = 0 ; i < 3 ; i++ ) {
+		const float lo = ent->currentOrigin[i] + ent->mins[i] - clip->maxs[i] - 1.0f;
+		const float hi = ent->currentOrigin[i] + ent->maxs[i] - clip->mins[i] + 1.0f;
+		const float s = clip->start[i], d = clip->end[i] - clip->start[i];
+
+		if ( d > -0.001f && d < 0.001f ) {
+			if ( s < lo || s > hi ) {
+				return qtrue;
+			}
+			continue;
+		}
+		float a = ( lo - s ) / d, b = ( hi - s ) / d;
+		if ( a > b ) {
+			const float x = a; a = b; b = x;
+		}
+		if ( a > t0 ) t0 = a;
+		if ( b < t1 ) t1 = b;
+		if ( t0 > t1 ) {
+			return qtrue;
+		}
+	}
+	return qfalse;
+}
+#endif
+
 void SV_ClipMoveToEntities( moveclip_t *clip ) {
 	int			i, num;
 	gentity_t		*touchlist[MAX_GENTITIES], *touch, *owner;
@@ -635,6 +669,17 @@ void SV_ClipMoveToEntities( moveclip_t *clip ) {
 		if ( ! ( clip->contentmask & touch->contents ) ) {
 			continue;
 		}
+
+#ifdef __amigaos__
+		// a box entity the swept trace cannot come near: the exact clip
+		// would miss it (fraction 1, nothing changed), so it is left out.
+		// Not the player under a ghoul2 trace: a missed trace has entityNum
+		// 0, which then runs the ghoul2 check below anyway.
+		if ( !touch->bmodel && !( touch->s.number == 0 && clip->eG2TraceType != G2_NOCOLLIDE )
+			&& SV_SweptBoxMisses( clip, touch ) ) {
+			continue;
+		}
+#endif
 
 		// might intersect, so do an exact clip
 		clipHandle = SV_ClipHandleForEntity (touch);

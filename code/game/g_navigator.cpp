@@ -759,6 +759,11 @@ TSteerUsers			mSteerUsers;
 TSteerUserIndex		mSteerUserIndex;
 
 TEntityAlertList	mEntityAlertList;
+#ifdef __amigaos__
+// the entities whose alert list may hold an alert: DecayDangerSenses looks
+// only at them instead of at every slot of every entity
+static qboolean		mEntityAlertUsed[MAX_GENTITIES];
+#endif
 
 vec3_t				mZeroVec;
 trace_t				mMoveTrace;
@@ -1178,6 +1183,9 @@ bool			NAV::LoadFromFile(const char *filename, int checksum)
 	mAirRegion = 0;
 
 	memset(&mEntityAlertList, 0, sizeof(mEntityAlertList));
+#ifdef __amigaos__
+	memset(mEntityAlertUsed, 0, sizeof(mEntityAlertUsed));
+#endif
 
 #if !defined(FINAL_BUILD)
 	ratl::ratl_base::OutputPrint = stupid_print;
@@ -2159,9 +2167,22 @@ void			NAV::DecayDangerSenses()
 	float	PerFrameDecay = (50.0f) / (float)(NAV::MAX_ALERT_TIME);
 	for (int entIndex=0; entIndex<TEntityAlertList::CAPACITY; entIndex++)
 	{
+#ifdef __amigaos__
+		if (!mEntityAlertUsed[entIndex])
+		{
+			continue;
+		}
+		qboolean	left = qfalse;
+#endif
 		TAlertList&	ae = mEntityAlertList[entIndex];
 		for (int alertIndex=0; alertIndex<TAlertList::CAPACITY; alertIndex++)
 		{
+#ifdef __amigaos__
+			if (ae[alertIndex].mHandle!=0 && ae[alertIndex].mDanger>PerFrameDecay)
+			{
+				left = qtrue;	// still there after this decay
+			}
+#endif
 			if (ae[alertIndex].mHandle!=0)
 			{
 				ae[alertIndex].mDanger -= PerFrameDecay;
@@ -2175,6 +2196,12 @@ void			NAV::DecayDangerSenses()
 				}
 			}
 		}
+#ifdef __amigaos__
+		if (!left)
+		{
+			mEntityAlertUsed[entIndex] = qfalse;
+		}
+#endif
 	}
 }
 
@@ -2257,6 +2284,9 @@ void			NAV::RegisterDangerSense(gentity_t* actor, int alertEventIndex)
 			// Now Go Ahead And Record It
 			//----------------------------
 			al[replaceIndex].mHandle = edgeHandle;
+#ifdef __amigaos__
+			mEntityAlertUsed[actor->s.number] = qtrue;
+#endif
 			al[replaceIndex].mDanger = edgeDanger;
 		}
 	}

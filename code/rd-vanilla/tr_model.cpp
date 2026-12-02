@@ -464,8 +464,18 @@ model_t	*R_GetModelByHandle( qhandle_t index ) {
 /*
 ** R_AllocModel
 */
+#ifdef __amigaos__
+/* bumped on every change of the models or their hash table, for the lookup
+   cache in RE_RegisterModel */
+static int amigaModelGen;
+#endif
+
 model_t *R_AllocModel( void ) {
 	model_t		*mod;
+
+#ifdef __amigaos__
+	amigaModelGen++;
+#endif
 
 	if ( tr.numModels == MAX_MOD_KNOWN ) {
 		return NULL;
@@ -512,6 +522,9 @@ void RE_InsertModelIntoHash(const char *name, model_t *mod)
 	modelHash_t	*mh;
 
 	hash = generateHashValue(name, FILE_HASH_SIZE);
+#ifdef __amigaos__
+	amigaModelGen++;
+#endif
 
 	// insert this file into the hash table so we can look it up faster later
 	mh = (modelHash_t*)R_Hunk_Alloc( sizeof( modelHash_t ), qtrue );
@@ -762,16 +775,53 @@ fail:
 //	z_malloc-fail recovery code whether it's safe to ditch any model caches...
 //
 qboolean gbInsideRegisterModel = qfalse;
+#ifdef __amigaos__
+/* Ghoul2 asks for its models by name many times a frame (G2_SetupModelPointers
+   on every G2API call: a hash of the name and Q_stricmp). The answer of a
+   lookup that changed nothing is kept, by the name's address and an exact
+   copy of the name, until the models change (amigaModelGen). */
+typedef struct {
+	const char	*ptr;
+	int			gen;
+	qhandle_t	handle;
+	qboolean	gla;
+	char		name[MAX_QPATH];
+} amigaModelLookup_t;
+static amigaModelLookup_t amigaModelLookup[64];
+#endif
+
 qhandle_t RE_RegisterModel( const char *name )
 {
 	gbInsideRegisterModel = qtrue;	// !!!!!!!!!!!!!!
 
+#ifdef __amigaos__
+	amigaModelLookup_t *e = &amigaModelLookup[ ( (size_t)name >> 2 ) & 63 ];
+	if ( name && e->ptr == name && e->gen == amigaModelGen && !strcmp( e->name, name ) ) {
+		if ( !e->gla ) {
+			gbInsideRegisterModel = qfalse;
+		}
+		return e->handle;
+	}
+	const int gen = amigaModelGen;
+#endif
+
 		qhandle_t q = RE_RegisterModel_Actual( name );
 
-	if (!COM_CompareExtension(name, ".gla")) {
+	const qboolean gla = (qboolean)COM_CompareExtension(name, ".gla");
+	if (!gla) {
 		gbInsideRegisterModel = qfalse;		// GLA files recursively call this, so don't turn off half way. A reference count would be nice, but if any ERR_DROP ever occurs within the load then the refcount will be knackered from then on
 	}
 
+#ifdef __amigaos__
+	// only a plain lookup: nothing loaded, not a world map ('#'), a valid name
+	if ( gen == amigaModelGen && name[0] && name[0] != '#' && strlen( name ) < MAX_QPATH ) {
+		e->ptr = name;
+		e->gen = gen;
+		e->handle = q;
+		e->gla = gla;
+		strcpy( e->name, name );
+	}
+#endif
 	return q;
 }
 
@@ -1019,6 +1069,9 @@ Ghoul2 Insert Start
 */
 
 	memset(mhHashTable, 0, sizeof(mhHashTable));
+#ifdef __amigaos__
+	amigaModelGen++;
+#endif
 /*
 Ghoul2 Insert End
 */

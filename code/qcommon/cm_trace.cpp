@@ -242,6 +242,9 @@ void CM_TraceThroughBrush( traceWork_t *tw, trace_t &trace, cbrush_t *brush, boo
 }
 
 #ifdef __amigaos__
+/* the largest leaf given a grid: CM_GridCandidates' bitmap of places */
+#define CM_GRID_MAX_LEAFBRUSHES	MAX_MAP_BRUSHES
+
 /* see cmLeafGrid_t in cm_local.h */
 void CM_BuildLeafGrids( clipMap_t &cm )
 {
@@ -254,7 +257,7 @@ void CM_BuildLeafGrids( clipMap_t &cm )
 		vec2_t			mins, maxs;
 		int				n = leaf->numLeafBrushes;
 
-		if ( n < CM_LEAFGRID_MIN_BRUSHES ) {
+		if ( n < CM_LEAFGRID_MIN_BRUSHES || n > CM_GRID_MAX_LEAFBRUSHES ) {
 			continue;
 		}
 
@@ -356,25 +359,47 @@ static int CM_GridCandidates( const cmLeafGrid_t *g, const traceWork_t *tw, int 
 	if ( ( x1 - x0 + 1 ) * ( y1 - y0 + 1 ) * 2 > g->nx * g->ny ) {
 		return -1;
 	}
+	if ( x0 == x1 && y0 == y1 ) {
+		// one cell: its list is already ascending, each once
+		const int c = y0 * g->nx + x0;
+		n = g->cellStart[c + 1] - g->cellStart[c];
+		if ( n > CM_GRID_MAX_CANDIDATES ) {
+			return -1;
+		}
+		memcpy( out, g->brushes + g->cellStart[c], n * sizeof( int ) );
+		return n;
+	}
+
+	// several cells: a bit for each place, then the bits in order (cleared
+	// again on the way, so the bitmap is all zero between calls)
+	static unsigned int	bits[CM_GRID_MAX_LEAFBRUSHES / 32];
+	int					lo = CM_GRID_MAX_LEAFBRUSHES / 32, hi = -1;
 	for ( int y = y0 ; y <= y1 ; y++ ) {
 		for ( int x = x0 ; x <= x1 ; x++ ) {
 			const int c = y * g->nx + x;
 			for ( int e = g->cellStart[c] ; e < g->cellStart[c + 1] ; e++ ) {
-				// insertion into the sorted list, leaving out repeats
-				const int	k = g->brushes[e];
-				int			i = n;
-				while ( i > 0 && out[i - 1] > k ) {
-					i--;
-				}
-				if ( i > 0 && out[i - 1] == k ) {
-					continue;
-				}
+				const int k = g->brushes[e], w = k >> 5;
+				bits[w] |= 1u << ( k & 31 );
+				if ( w < lo ) lo = w;
+				if ( w > hi ) hi = w;
+			}
+		}
+	}
+	for ( int w = lo ; w <= hi ; w++ ) {
+		unsigned int v = bits[w];
+		if ( !v ) {
+			continue;
+		}
+		bits[w] = 0;
+		for ( int b = 0 ; v ; b++, v >>= 1 ) {
+			if ( v & 1 ) {
 				if ( n == CM_GRID_MAX_CANDIDATES ) {
+					for ( ; w <= hi ; w++ ) {
+						bits[w] = 0;
+					}
 					return -1;
 				}
-				memmove( out + i + 1, out + i, ( n - i ) * sizeof( int ) );
-				out[i] = k;
-				n++;
+				out[n++] = ( w << 5 ) + b;
 			}
 		}
 	}

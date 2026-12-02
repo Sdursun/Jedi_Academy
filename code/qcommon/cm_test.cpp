@@ -357,6 +357,33 @@ int CM_PointContents( const vec3_t p, clipHandle_t model ) {
 	}
 
 	contents = 0;
+#ifdef __amigaos__
+	/* a brush holding the point has it inside its bounds (the first six
+	   sides are the axial ones), so it is listed in the point's cell of the
+	   leaf grid (cm_local.h); outside the grid no brush of the leaf holds it.
+	   The contents are ORed, so the order does not matter. */
+	const cmLeafGrid_t *grid = CM_LeafGrid( local, leaf );
+	if ( grid ) {
+		const float fx = ( p[0] - grid->origin[0] ) * grid->invCell;
+		const float fy = ( p[1] - grid->origin[1] ) * grid->invCell;
+		if ( fx >= 0 && fy >= 0 && fx < grid->nx && fy < grid->ny ) {
+			const int c = (int)fy * grid->nx + (int)fx;
+			for ( int e = grid->cellStart[c] ; e < grid->cellStart[c + 1] ; e++ ) {
+				b = &local->brushes[ local->leafbrushes[ leaf->firstLeafBrush + grid->brushes[e] ] ];
+				for ( i = 0 ; i < b->numsides ; i++ ) {
+					d = DotProduct( p, b->sides[i].plane->normal );
+					if ( d > b->sides[i].plane->dist ) {
+						break;
+					}
+				}
+				if ( i == b->numsides ) {
+					contents |= b->contents;
+				}
+			}
+		}
+		return contents;
+	}
+#endif
 	for (k=0 ; k<leaf->numLeafBrushes ; k++) {
 		brushnum = local->leafbrushes[leaf->firstLeafBrush+k];
 		b = &local->brushes[brushnum];
