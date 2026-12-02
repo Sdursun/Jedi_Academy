@@ -145,7 +145,39 @@ typedef struct {
 
 	int			floodvalid;
 	int			checkcount;					// incremented on each trace
+#ifdef __amigaos__
+	struct cmLeafGrid_s	**leafGrids;		// [numLeafs], NULL: a leaf with few brushes
+#endif
 } clipMap_t;
+
+#ifdef __amigaos__
+/*
+AmigaOS port: the brushes of a leaf that has many, by their place.
+
+A trace tests every brush of every leaf it passes through. yavin1b's open
+ground is one leaf of about 430 brushes, and most traces there tested all of
+them: 50,000 to 75,000 brush tests a frame in a fight on the A1200 (the
+NPCs' line of sight and movement traces), 0.28 ms a trace. Such a leaf gets
+a grid over x and y; a cell lists the brushes whose bounds reach into it,
+and a trace looks only at the cells its own bounds cover. A brush the grid
+leaves out is one whose bounds miss the trace's, which CM_TraceThroughBrush
+and CM_TestBoxInBrush would turn away anyway; the others are tested in the
+leaf's own order (which brush a trace that starts in two reports depends on
+it), so the results are the same as without the grid.
+*/
+typedef struct cmLeafGrid_s {
+	float		origin[2];
+	float		invCell;			// 1 / the cell size
+	int			nx, ny;
+	int			*cellStart;			// [nx * ny + 1], into brushes
+	int			*brushes;			// places in the leaf's brush list, cell after cell, ascending
+} cmLeafGrid_t;
+
+#define CM_LEAFGRID_MIN_BRUSHES	48
+
+void CM_BuildLeafGrids( clipMap_t &cm );
+const cmLeafGrid_t *CM_LeafGrid( const clipMap_t *local, const cLeaf_t *leaf );
+#endif
 
 // keep 1/8 unit away to keep the position valid before network snapping
 // and to avoid various numeric issues

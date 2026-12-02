@@ -310,6 +310,39 @@ int R_MarkFragments( int numPoints, const vec3_t *points, const vec3_t projectio
 	dists[numPoints+1] = DotProduct(normals[numPoints+1], points[0]) - 20;
 	numPlanes = numPoints + 2;
 
+#ifdef __amigaos__
+	/* AmigaOS port: the box the bounding planes enclose (the polygon swept
+	   along the projection between the near and the far plane), one unit
+	   larger. A triangle wholly outside it on one axis is chopped to nothing
+	   by those planes, so it is left out before its normal and the chopping
+	   are worked out. On yavin's curved ground a mark met thousands of
+	   triangles of a big grid this way: 4.5 ms a mark on the A1200. */
+	vec3_t	clipMins, clipMaxs;
+	ClearBounds( clipMins, clipMaxs );
+	{
+		const float d0 = DotProduct( projectionDir, points[0] );
+		for ( i = 0 ; i < numPoints ; i++ ) {
+			vec3_t	temp;
+			const float e = DotProduct( projectionDir, points[i] ) - d0;
+			VectorMA( points[i], -32 - e - 1, projectionDir, temp );
+			AddPointToBounds( temp, clipMins, clipMaxs );
+			VectorMA( points[i], 20 - e + 1, projectionDir, temp );
+			AddPointToBounds( temp, clipMins, clipMaxs );
+		}
+		for ( i = 0 ; i < 3 ; i++ ) {
+			clipMins[i] -= 1 + MARKER_OFFSET;
+			clipMaxs[i] += 1 + MARKER_OFFSET;
+		}
+	}
+#define AMIGA_OUTSIDE(a, b, c) \
+	( ( (a)[0] < clipMins[0] && (b)[0] < clipMins[0] && (c)[0] < clipMins[0] ) \
+	|| ( (a)[0] > clipMaxs[0] && (b)[0] > clipMaxs[0] && (c)[0] > clipMaxs[0] ) \
+	|| ( (a)[1] < clipMins[1] && (b)[1] < clipMins[1] && (c)[1] < clipMins[1] ) \
+	|| ( (a)[1] > clipMaxs[1] && (b)[1] > clipMaxs[1] && (c)[1] > clipMaxs[1] ) \
+	|| ( (a)[2] < clipMins[2] && (b)[2] < clipMins[2] && (c)[2] < clipMins[2] ) \
+	|| ( (a)[2] > clipMaxs[2] && (b)[2] > clipMaxs[2] && (c)[2] > clipMaxs[2] ) )
+#endif
+
 	numsurfaces = 0;
 	R_BoxSurfaces_r(tr.world->nodes, mins, maxs, surfaces, 64, &numsurfaces, projectionDir);
 	//assert(numsurfaces <= 64);
@@ -348,6 +381,12 @@ int R_MarkFragments( int numPoints, const vec3_t *points, const vec3_t projectio
 					const int numClipPoints = 3;
 
 					const drawVert_t * const dv = cv->verts + m * cv->width + n;
+#ifdef __amigaos__
+					if ( AMIGA_OUTSIDE( dv[0].xyz, dv[1].xyz, dv[cv->width].xyz )
+						&& AMIGA_OUTSIDE( dv[1].xyz, dv[cv->width].xyz, dv[cv->width+1].xyz ) ) {
+						continue;
+					}
+#endif
 
 					VectorCopy(dv[0].xyz, clipPoints[0][0]);
 					VectorMA(clipPoints[0][0], MARKER_OFFSET, dv[0].normal, clipPoints[0][0]);
@@ -409,6 +448,13 @@ int R_MarkFragments( int numPoints, const vec3_t *points, const vec3_t projectio
 			const int * const indexes = (int *)( (byte *)surf + surf->ofsIndices );
 
 			for ( k = 0 ; k < surf->numIndices ; k += 3 ) {
+#ifdef __amigaos__
+				if ( AMIGA_OUTSIDE( surf->points[0] + VERTEXSIZE * indexes[k],
+						surf->points[0] + VERTEXSIZE * indexes[k+1],
+						surf->points[0] + VERTEXSIZE * indexes[k+2] ) ) {
+					continue;
+				}
+#endif
 				for ( j = 0 ; j < 3 ; j++ ) {
 					const float	* const v = surf->points[0] + VERTEXSIZE * indexes[k+j];
 					VectorMA( v, MARKER_OFFSET, surf->plane.normal, clipPoints[0][j] );
@@ -434,6 +480,11 @@ int R_MarkFragments( int numPoints, const vec3_t *points, const vec3_t projectio
 				int i1=surf->indexes[k];
 				int i2=surf->indexes[k+1];
 				int i3=surf->indexes[k+2];
+#ifdef __amigaos__
+				if ( AMIGA_OUTSIDE( surf->verts[i1].xyz, surf->verts[i2].xyz, surf->verts[i3].xyz ) ) {
+					continue;
+				}
+#endif
 				VectorSubtract(surf->verts[i1].xyz,surf->verts[i2].xyz, v1);
 				VectorSubtract(surf->verts[i3].xyz,surf->verts[i2].xyz, v2);
 				CrossProduct(v1, v2, normal);
@@ -466,6 +517,9 @@ int R_MarkFragments( int numPoints, const vec3_t *points, const vec3_t projectio
 			continue;
 		}
 	}
+#ifdef __amigaos__
+#undef AMIGA_OUTSIDE
+#endif
 	return returnedFragments;
 }
 

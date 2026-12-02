@@ -241,6 +241,147 @@ void CM_TraceThroughBrush( traceWork_t *tw, trace_t &trace, cbrush_t *brush, boo
 	}
 }
 
+#ifdef __amigaos__
+/* see cmLeafGrid_t in cm_local.h */
+void CM_BuildLeafGrids( clipMap_t &cm )
+{
+	int		i, k, total = 0, grids = 0;
+
+	cm.leafGrids = (cmLeafGrid_t **) Z_Malloc( cm.numLeafs * sizeof( *cm.leafGrids ), TAG_BSP, qtrue );
+
+	for ( i = 0 ; i < cm.numLeafs ; i++ ) {
+		const cLeaf_t	*leaf = &cm.leafs[i];
+		vec2_t			mins, maxs;
+		int				n = leaf->numLeafBrushes;
+
+		if ( n < CM_LEAFGRID_MIN_BRUSHES ) {
+			continue;
+		}
+
+		mins[0] = mins[1] = 1e30f;
+		maxs[0] = maxs[1] = -1e30f;
+		for ( k = 0 ; k < n ; k++ ) {
+			const cbrush_t *b = &cm.brushes[ cm.leafbrushes[ leaf->firstLeafBrush + k ] ];
+			for ( int a = 0 ; a < 2 ; a++ ) {
+				if ( b->bounds[0][a] < mins[a] ) mins[a] = b->bounds[0][a];
+				if ( b->bounds[1][a] > maxs[a] ) maxs[a] = b->bounds[1][a];
+			}
+		}
+
+		// about one brush a cell, cells of at least 64 units, at most 32 x 32
+		float	size = maxs[0] - mins[0] > maxs[1] - mins[1] ? maxs[0] - mins[0] : maxs[1] - mins[1];
+		int		cells = (int)sqrtf( (float)n );
+		if ( cells > 32 ) cells = 32;
+		float	cell = size / cells;
+		if ( cell < 64 ) cell = 64;
+
+		cmLeafGrid_t	*g = (cmLeafGrid_t *) Z_Malloc( sizeof( *g ), TAG_BSP, qtrue );
+		g->origin[0] = mins[0];
+		g->origin[1] = mins[1];
+		g->invCell = 1.0f / cell;
+		g->nx = (int)( ( maxs[0] - mins[0] ) * g->invCell ) + 1;
+		g->ny = (int)( ( maxs[1] - mins[1] ) * g->invCell ) + 1;
+		g->cellStart = (int *) Z_Malloc( ( g->nx * g->ny + 1 ) * sizeof( int ), TAG_BSP, qtrue );
+
+		// count, then fill
+		for ( int pass = 0 ; pass < 2 ; pass++ ) {
+			int *fill = NULL;
+			if ( pass ) {
+				for ( k = 0 ; k < g->nx * g->ny ; k++ ) {
+					g->cellStart[k + 1] += g->cellStart[k];
+				}
+				g->brushes = (int *) Z_Malloc( g->cellStart[ g->nx * g->ny ] * sizeof( int ), TAG_BSP, qfalse );
+				fill = (int *) Z_Malloc( g->nx * g->ny * sizeof( int ), TAG_BSP, qtrue );
+			}
+			for ( k = 0 ; k < n ; k++ ) {
+				const cbrush_t	*b = &cm.brushes[ cm.leafbrushes[ leaf->firstLeafBrush + k ] ];
+				const int		x0 = (int)( ( b->bounds[0][0] - g->origin[0] ) * g->invCell );
+				const int		x1 = (int)( ( b->bounds[1][0] - g->origin[0] ) * g->invCell );
+				const int		y0 = (int)( ( b->bounds[0][1] - g->origin[1] ) * g->invCell );
+				const int		y1 = (int)( ( b->bounds[1][1] - g->origin[1] ) * g->invCell );
+				for ( int y = y0 ; y <= y1 && y < g->ny ; y++ ) {
+					for ( int x = x0 ; x <= x1 && x < g->nx ; x++ ) {
+						const int c = y * g->nx + x;
+						if ( pass ) {
+							g->brushes[ g->cellStart[c] + fill[c]++ ] = k;
+						} else {
+							g->cellStart[c + 1]++;
+						}
+					}
+				}
+			}
+			if ( fill ) {
+				Z_Free( fill );
+			}
+		}
+		cm.leafGrids[i] = g;
+		total += g->cellStart[ g->nx * g->ny ];
+		grids++;
+	}
+	if ( grids ) {
+		Com_DPrintf( "CM_BuildLeafGrids: %d leafs, %d entries\n", grids, total );
+	}
+}
+
+const cmLeafGrid_t *CM_LeafGrid( const clipMap_t *local, const cLeaf_t *leaf )
+{
+	if ( !local->leafGrids || leaf < local->leafs || leaf >= local->leafs + local->numLeafs ) {
+		return NULL;	// a submodel's leaf, or the box hull's
+	}
+	return local->leafGrids[ leaf - local->leafs ];
+}
+
+#define CM_GRID_MAX_CANDIDATES	256
+
+/* the places in the leaf's brush list of the brushes in the cells the
+   trace's bounds cover, ascending and each once. -1 when that is most of the
+   grid (a long trace) or too many, which is then done brush after brush. */
+static int CM_GridCandidates( const cmLeafGrid_t *g, const traceWork_t *tw, int *out )
+{
+	int		x0, x1, y0, y1, n = 0;
+	float	f;
+
+	f = ( tw->bounds[0][0] - g->origin[0] ) * g->invCell;
+	x0 = f < 0 ? 0 : f >= g->nx ? g->nx : (int)f;
+	f = ( tw->bounds[1][0] - g->origin[0] ) * g->invCell;
+	x1 = f < 0 ? -1 : f >= g->nx ? g->nx - 1 : (int)f;
+	f = ( tw->bounds[0][1] - g->origin[1] ) * g->invCell;
+	y0 = f < 0 ? 0 : f >= g->ny ? g->ny : (int)f;
+	f = ( tw->bounds[1][1] - g->origin[1] ) * g->invCell;
+	y1 = f < 0 ? -1 : f >= g->ny ? g->ny - 1 : (int)f;
+
+	if ( x1 < x0 || y1 < y0 ) {
+		return 0;	// the trace's bounds miss every brush of the leaf
+	}
+	if ( ( x1 - x0 + 1 ) * ( y1 - y0 + 1 ) * 2 > g->nx * g->ny ) {
+		return -1;
+	}
+	for ( int y = y0 ; y <= y1 ; y++ ) {
+		for ( int x = x0 ; x <= x1 ; x++ ) {
+			const int c = y * g->nx + x;
+			for ( int e = g->cellStart[c] ; e < g->cellStart[c + 1] ; e++ ) {
+				// insertion into the sorted list, leaving out repeats
+				const int	k = g->brushes[e];
+				int			i = n;
+				while ( i > 0 && out[i - 1] > k ) {
+					i--;
+				}
+				if ( i > 0 && out[i - 1] == k ) {
+					continue;
+				}
+				if ( n == CM_GRID_MAX_CANDIDATES ) {
+					return -1;
+				}
+				memmove( out + i + 1, out + i, ( n - i ) * sizeof( int ) );
+				out[i] = k;
+				n++;
+			}
+		}
+	}
+	return n;
+}
+#endif
+
 /*
 ================
 CM_TestInLeaf
@@ -252,6 +393,26 @@ void CM_TestInLeaf( traceWork_t *tw, cLeaf_t *leaf, clipMap_t *local ) {
 	cbrush_t	*b;
 	cPatch_t	*patch;
 
+#ifdef __amigaos__
+	const cmLeafGrid_t	*grid = CM_LeafGrid( local, leaf );
+	int					cand[CM_GRID_MAX_CANDIDATES], ncand;
+	if ( grid && ( ncand = CM_GridCandidates( grid, tw, cand ) ) >= 0 ) {
+		for ( int e = 0 ; e < ncand ; e++ ) {
+			b = &local->brushes[ local->leafbrushes[ leaf->firstLeafBrush + cand[e] ] ];
+			if ( b->checkcount == local->checkcount ) {
+				continue;
+			}
+			b->checkcount = local->checkcount;
+			if ( !(b->contents & tw->contents) ) {
+				continue;
+			}
+			CM_TestBoxInBrush( tw, b );
+			if ( tw->trace.allsolid ) {
+				return;
+			}
+		}
+	} else
+#endif
 	// test box position against all brushes in the leaf
 	for (k=0 ; k<leaf->numLeafBrushes ; k++) {
 		brushnum = local->leafbrushes[leaf->firstLeafBrush+k];
@@ -537,6 +698,26 @@ void CM_TraceToLeaf( traceWork_t *tw, cLeaf_t *leaf, clipMap_t *local ) {
 	cbrush_t	*b;
 	cPatch_t	*patch;
 
+#ifdef __amigaos__
+	const cmLeafGrid_t	*grid = CM_LeafGrid( local, leaf );
+	int					cand[CM_GRID_MAX_CANDIDATES], ncand;
+	if ( grid && ( ncand = CM_GridCandidates( grid, tw, cand ) ) >= 0 ) {
+		for ( int e = 0 ; e < ncand ; e++ ) {
+			b = &local->brushes[ local->leafbrushes[ leaf->firstLeafBrush + cand[e] ] ];
+			if ( b->checkcount == local->checkcount ) {
+				continue;
+			}
+			b->checkcount = local->checkcount;
+			if ( !(b->contents & tw->contents) ) {
+				continue;
+			}
+			CM_TraceThroughBrush( tw, b );
+			if ( !tw->trace.fraction ) {
+				return;
+			}
+		}
+	} else
+#endif
 	// trace line against all brushes in the leaf
 	for ( k = 0 ; k < leaf->numLeafBrushes ; k++ ) {
 		brushnum = local->leafbrushes[leaf->firstLeafBrush+k];

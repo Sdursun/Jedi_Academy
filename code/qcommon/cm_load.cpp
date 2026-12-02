@@ -785,6 +785,9 @@ static void CM_LoadMap_Actual( const char *name, qboolean clientload, int *check
 		CMod_LoadEntityString (&header.lumps[LUMP_ENTITIES], cm, name );
 		CMod_LoadVisibility( &header.lumps[LUMP_VISIBILITY], cm );
 		CMod_LoadPatches( &header.lumps[LUMP_SURFACES], &header.lumps[LUMP_DRAWVERTS], cm );
+#ifdef __amigaos__
+		CM_BuildLeafGrids( cm );
+#endif
 
 		TotalSubModels += cm.numSubModels;
 
