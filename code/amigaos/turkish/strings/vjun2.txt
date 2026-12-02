@@ -1,0 +1,36 @@
+# Jedi Academy, Turkish subtitles: vjun2.
+18KYK001	Oh be, şu yağmurdan kurtulmak iyi geldi. Şimdi şatoya çıkmamız lazım. Şurada bir turboasansör var.
+18KYK002	Hımm... kilitlenmiş. Hiç istenmediğin bir yerde olduğunu hissettin mi? Bakalım buradan başka bir çıkış bulabilecek miyiz.
+18KYK003	Kapıyı hep kilitliyorlar... artık öğrenmiş olmaları gerekirdi.
+18KYK004	Anahtar da yok gibi. O kadar kolay olmazdı zaten.
+18KYK005	Kapının kilidini açan konsol muhtemelen on iki kat yukarıda bir odaya saklanmıştır. Bunun neresi mantıklı?
+18KYK006	Bu nereye çıkıyor acaba...
+18KYK007	Iyy... tabii ki bir çöp çukuru olacaktı, değil mi? Neyse, hadi gidelim, kimse Jedi olmanın göz alıcı bir iş olduğunu söylemedi.
+18KYK008	Jaden! Ortaya koş! Oradan dışarı atlayabilirsin!
+18KYK009	Kıl payı kurtulduk. Buradan çıkmamız lazım. Sen o boruya gir, ben de bunu alayım. Şansımız varsa öbür tarafta buluşuruz.
+18KYK010	Eh, iyi oldu bu. Seni aramak için her yeri didik didik etmem gerekecek sanmıştım.
+18KYK011	Bu asansör de kilitli.
+18KYK012	Belki bu düğme...
+18KYK013	Hadi ama...
+18KYK014	Eyvah.
+18KYK015	Jaden, dikkat et!!!
+18KYK016	Ahh... Jaden... Suyu boşaltmanın bir yolunu bul! Bu güç kanalı... yere değerse... ikimiz de kızaracağız!
+18KYK017	Şuna bak hele. Galiba kendi yolumuzu kendimiz açtık.
+18JAK001	Kyle!
+18KYK018	Sakin ol evlat, böyle tüpler daha önce de gördüm; bunlarla tepeye kadar çıkabiliriz!
+18KYK019	O lazer ızgarasına çarparsak işimiz biter! O parmaklığa yönel!
+18KYK020	Eh, eğlenceliydi.
+18KYK021	Yine mi? Hep kilitli olacaklarsa bu yere niye kapı koyuyorlar ki?!
+18KYK022	Şaka yapıyor olmalısın.
+18KYK023	Burada işimiz bitince bana mimarla bir konuşmamı hatırlat.
+18KYK032	Hadi, Jaden.
+18KYK024	Nihayet! Çalışan bir asansör.
+18KYK025	Şato hâlâ birkaç kat yukarıda, ama üstümüzdeki asansörleri kapatmışlar. Görünüşe göre yukarı çıkmanın başka bir yolunu bulmamız gerekecek.
+18KYK026	Belki şu aynaları oynatıp enerjiyi makineye geri yansıtarak aşırı yükleyebiliriz.
+18KYK027	İyi fikir! Enerjiyi makineye geri yansıtıp aşırı yükleyebiliriz!
+18KYK028	Jaden, iyi misin?
+18JAK003	Evet, iyiyim, sen neredesin?
+18KYK029	Pek emin değilim. Sana sonra yetişirim. Bensiz devam et.
+18KYK030	Jaden? Görünüşe göre burada biraz sıkıştım.
+18JAK004	İyi misin?
+18KYK031	İyiyim, ama sana ulaşmak için başka bir yol bulmam gerekecek. Bensiz yukarı çık.

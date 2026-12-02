@@ -1,0 +1,16 @@
+# Jedi Academy, Turkish subtitles: academy1.
+01LUK011	Tüm yeni öğrencilerimize Jedi Akademisi'ne hoş geldiniz demek istiyorum.
+01LUK012	Burada sizi Güç'ün yollarında eğiteceğiz. Kendinizi bir ışın kılıcıyla savunmayı öğreneceksiniz. Ayrıca diplomasi, tarih ve daha fazlasını da çalışacaksınız.
+01LUK013	Jedi'ler her öğrenciyi bir Usta'ya verirdi. Ancak hâlâ çok az olduğumuz için, bir Usta'ya birden fazla öğrenci vereceğiz.
+01LUK014	Evet, Raltharan, sen Usta Horn'la çalışacaksın...
+01ROP026	Eğitime başlamak için sabırsızlanıyorum!
+01LUK015	...Rosh Penin. Sen Usta Kyle Katarn'a verileceksin. Jaden Korr, sen de Usta Katarn'la çalışacaksın.
+01LUK016	Şimdi ilk derslerinize başlayalım. Güç sizinle olsun.
+01KYK006	...ve hiçbir şey yoktu. Ama tapınağın çevresi tuhaf geliyordu, sanki Karanlık Taraf aurası kaybolmuş gibi.
+01LUK017	Endişe verici.
+01LUK018	Ama buna sonra bakalım. Öğrencilerin başlamaya hazır.
+01ROP027	Usta Katarn. Sizin emrinizde hizmet etmek bir onur.
+01KYK007	Bir kere, bana sadece Kyle de. Unvanlar tüylerimi diken diken ediyor. İkincisi, emrimde hizmet etmiyorsun. Ben öğreteceğim, sen öğreneceksin. O kadar.
+01ROP028	Ö-özür dilerim. Sizi kırmak istememiştim.
+01KYK008	Merak etme Rosh, kırmadın. Beni profesyoneller kırdı.
+01KYK009	Şimdi bakalım siz iki çocuk neler yapabiliyorsunuz. Beni eğitim alanına kadar takip edin.

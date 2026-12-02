@@ -1,0 +1,18 @@
+# Jedi Academy, Turkish subtitles: t2_dpred.
+16PRO001	Usta Katarn, tarikat üyeleriyle çatışmaya girmemeniz gerektiğini size bildirmemi istedi. Sizden yalnızca Ragnos'un Müritleri'nin gezegende olup olmadığını ve orayı üs olarak kullanıp kullanmadıklarını belirlemenizi istiyor.
+16RAJ001	Lazer kılıcını bırak Jedi, belki canını bağışlarız. Yoksa şansını denemek mi istersin!
+16RAJ002	Evet, Jedi dostum. Konaklama yerimizi nasıl buldun?
+16JAK001	Aşağı gelip kendin görsene?
+16RAJ003	Ahhh... ateşli. Güzel, güzel. Sana bir teklifim var. Bak, burası dayanılmaz derecede sıkıcı olabiliyor, ben de biraz eğlenceye hazırım. Seni dışarı salacağım. Gemine geri dönebilirsen gitmekte özgürsün. Ama seni yakalarsam, vurmak zorunda kalırım... ne de olsa kaçak bir mahkumsun. Umarım birkaç gün önce öldürmek zorunda kaldığım ödül avcısından daha zorlu çıkarsın. Gerçi daha önce hiç Jedi avlamamıştım.
+16JAK002	Peki ya oyununa katılmayı reddedersem?
+16RAJ004	O zaman hücrende çürürsün. Eminim eninde sonunda biri seni aramaya gelir.
+16RAJ005	Oyun başlasın!
+16RAJ006	Hah! Siz Jedi'lar gerçekten de hızlısınız!
+16RAJ007	Dikkat, ana garnizonun içinde kaçak bir mahkum var. Güvenlik kilitlemesini başlatın.
+16JAK003	Bu, kilitlemeyi halletmeli. Şimdi hangar nerede?
+16RAJ008	O taraftan değil!
+16JAK004	Bahse girerim bunu beklemiyordu!
+16JAK005	Hımm, asansörü yeniden çalıştırmam lazım.
+16RAJ009	İyi gidiyorsun, Jedi... fazla iyi! Bu oyunu bitirme zamanı.
+16RAJ010	İyi oynadın. Ne yazık ki küçük operasyonumu kimseye anlatmana izin veremem. Elveda, Jedi.
+16RAJ011	Görünüşe... göre... seni... hafife... almışım... Jed...

@@ -1,0 +1,27 @@
+# Jedi Academy, Turkish subtitles: t1_danger.
+06LUK001	Bu kolay bir görev olmalı. Kyle, Rosh'la birlikte uzaktayken bunu halledebileceğini düşünüyorum. Bir mekik al, imdat sinyalinin koordinatlarına in ve hayatta kalanları al.
+06JAK001	Helal olsun, Jaden.
+06JAK002	Ne kurtarma görevi ama.
+06JAK003	Kimse var mı?
+06JAK004	Kimse yok mu?
+06JAK005	Hey, sen oradaki!
+06ME1001	Güç'e şükür geldiniz, burası-
+06JAK006	O da neydi?
+06JAK007	Belki ihtiyacım olanı tüccar gemisinde bulabilirim.
+06JAK008	Bu güç dönüştürücü işimi görür.
+06JAK009	Harika, bir besleme hattı.
+06JAK010	Bu enerji hücresi soğutma ünitesi için işe yarar.
+06JAK011	Hızlanma dengeleyicisi için tam da ihtiyacım olan güç bağlantısı.
+06JAK012	Bu sönümleyici hiper sürücü motivatörümle uyumlu olmalı.
+06JAK013	Sanırım bu güç bağlantısını yerçekimi akısı dengeleyicime uydurabilirim.
+06JAK014	Kıl payı!
+06JAK015	Oh be!
+06JAK016	Hadi, burada kimse yok, git hadi...
+06JAK017	Hadi... getir bakalım!
+06JAK018	Birini indirdim!
+06JAK019	Oraya geçmem lazım.
+06JAK020	Oraya nasıl geçeceğim?
+06JAK021	O taraftan gidebilecek gibi görünmüyorum.
+06JAK022	Yere basmasam iyi olur.
+06JAK023	Burası güvenli olmalı.
+06JAK024	Bu iş görür. Şimdi bu çılgın kayadan kurtulma vakti.

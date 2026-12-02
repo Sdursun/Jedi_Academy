@@ -1,0 +1,25 @@
+# Jedi Academy, Turkish subtitles: t3_byss.
+21KYK001	Bu sefer seninle geliyorum. Rosh, Byss yakınlarında kayboldu ve oraya kimsenin tek başına gitmesi çok tehlikeli.
+21JAK001	Burada Karanlık Taraf'ı hissetmiyorum, Kyle.
+21KYK002	Ben de. Bu iyiye işaret değil. Tavion buraya çoktan gelmiş olmalı.
+21KYK003	Bizi çekici ışına aldılar. Kurtulamıyorum!
+21KYK004	Tamam, plan şu: İmparatorluk'ta olduğum günlerde bu gemilerden birinde görev yapmıştım. Sen çekici ışını devre dışı bırak, ben de geminin kendini imha sistemini çalıştırayım. Hazır mısın?
+21JAK002	Olabileceğim kadar hazırım.
+21KYK005	Çekici ışını bul ve devre dışı bırak!
+21KYK006	Neyi bekliyorsun, davetiye mi?
+21KYK007	Git!
+21KYK008	Jan böyle günlerin de olacağını söylemişti. Hadi, yürü!
+21KYK009	Sen üzerine düşeni yapmazsan buradan çıkamayız!
+21JAK003	Çekici ışın devre dışı.
+21KYK010	Güzel. Gemiye geri dön. Biraz daha zamana ihtiyacım var.
+21KYK011	Jaden! Biri imdat sinyali göndermiş olmalı. Avcı uçakları geliyor!
+21KYK012	Jaden, hâlâ zamana ihtiyacım var! Toplara geç ve o TIE'ları oyala!
+21KYK013	TIE Bombardıman uçakları gönderiyorlar!
+21KYK014	İyi atış!
+21KYK015	Bir dakika daha!
+21KYK016	Az kaldı!
+21KYK017	Çok fazla ateş yiyoruz!
+21KYK018	Jaden, bu hurda yığınının biz indikten sonra patlamasını istiyoruz!
+21KYK019	Bitti, Claw'da buluşalım!
+21KYK020	Bir İmparatorluk Dretnotu! Bizi buradan çıkaracağım!
+21KYK021	Hadi buradan gidelim. Bu gemi havaya uçacak!

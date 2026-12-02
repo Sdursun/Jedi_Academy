@@ -1,0 +1,24 @@
+# Jedi Academy, Turkish subtitles: t1_fatal.
+08LUK001	Kyle şu an Akademi'den uzakta, ama seninle Bakura'da buluşacak. Sonra ikiniz istasyonu araştırabilirsiniz. Bir şey yapmadan önce onu beklemeyi unutma.
+08JAK001	Neredesin Kyle? Burada bir ömürdür bekliyorum.
+08JAK002	Eh, burada oyalanamam. Bir şeyler yapmalıyım.
+08JAK003	Kyle'ı beklemem gerekmesine şaşmamalı, bu İmparatorluk!
+08IS1001	Jedi'ı yakalayın!
+08IS2001	Geri çekilin!
+MR_08IS3001	Kontrol odasına ulaşmasına izin vermeyin!
+MS_08IS3001	Kontrol odasına ulaşmasına izin vermeyin!
+08JAK004	Kahretsin Kyle, neredesin? Biraz yardım hiç fena olmazdı.
+08IS2002	Patlayıcılar yerleştirildi, efendim.
+08IS1002	Güzel. Cumhuriyet rehavete kapıldı. Bizi hafife alıyorlar.
+08IS1003	Bu, onlara hainlerin başına neler geldiğini hatırlatacak.
+08IS3002	Efendim, geri sayım başladı, buradan çıkmamız lazım!
+08IS1004	Tamam, gidiyoruz.
+08JAK005	Bütün tesisi havaya uçuracaklar! O geri sayımı durdurmalıyım.
+08IS1005	İçeride biri var! Mevzi alın!
+08IS3001	Hazır!
+08JAK006	Biri tamam, beş tane daha var.
+08JAK007	Tamam... dört tane daha.
+08JAK008	Üç tane daha.
+08JAK009	Sadece iki tane kaldı.
+08JAK010	Bir tane daha...
+08JAK011	Bu kadar. Gemime dönsem iyi olur.

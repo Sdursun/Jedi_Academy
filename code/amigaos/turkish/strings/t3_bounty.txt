@@ -1,0 +1,11 @@
+# Jedi Academy, Turkish subtitles: t3_bounty.
+24KYK001	Bu kolay olmalı. Biraz patlayıcı yerleştir, havai fişekleri izle, sonra eve dön. Ne ters gidebilir ki?
+24JAK001	Hıh, işte silahların bir kısmı.
+24JAK002	Boba Fett!
+24BOF001	Bu seni ilgilendirmez, Jedi. Arkanı dön ve git.
+24JAK003	Bak, bunu yapamam...
+24JAK004	Ne ters gidebilir ki?
+24JAK005	Benim şansım işte. Boba Fett.
+24JAK006	O zırhın içinde kaç tane aleti var bunun?
+24JAK007	Bunu konuşarak halledemez miyiz?!
+24BOF002	 

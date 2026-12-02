@@ -1,0 +1,22 @@
+# Jedi Academy, Turkish subtitles: hoth3.
+10SO1001	Rapor edecek bir şey var mı?
+10ST1001	Hayır, efendim.
+10SO1002	Gözünüzü dört açın. Çevre devriyeleriyle bağlantımız koptu. Fırtına yüzünden olabilir... ya da Wampalar. O yaratıklardan birinin seni gafil avlamasını istemezsin.
+10ST2001	Komuta merkezini değil de bu çukuru koruduğumuza seviniyorum.
+10ST1002	Neden? Orası muhtemelen sıcacıktır.
+10ST2002	O Sith fanatiklerinin yakınında bile olmak istemiyorum. Tüylerimi diken diken ediyorlar.
+10ST1003	Evet, ne demek istediğini anlıyorum.
+10JAK001	Acaba burada işe yarar bir şey var mı...
+10JAK002	Hmm, buradan giremeyeceğim. Başka bir yol olmalı.
+10CU1001	Komuta Merkezi'nden Alora'ya.
+10ALO001	Alora dinliyor.
+10CU1002	Verileri indirmeyi az önce bitirdik. Asiler tahliye sırasında her şeyi silmiş olmalı. Neyse ki bilgisayar uçuş bilgilerini kaydetmeye devam etmiş.
+10ALO002	Ve...?
+10CU1003	Ve Rogue Leader'ın Hoth'tan ayrılırken izlediği uçuş rotasını bulduk. Buradan Skywalker'ın Dagobah'a gittiğini tespit edebildik.
+10ALO003	Dagobah mı? Sinsi küçük Jedi.
+10JAK003	Bu hiç iyi değil. Şu Alora'yı bulsam iyi olacak.
+10ALO004	Evet, Ustam. Dagobah. Skywalker günlüklerinde bundan bahsetmemiş; bir şeyi korumaya çalışıyor olmalı.
+10TAA001	Aferin, çırağım. Benimle orada buluş.
+10ALO005	Ah. Çevre muhafızlarımızı etkisiz hale getiren kılıçlı baş belası sen olmalısın. Jedi'lar o kadar azaldı mı ki Skywalker, Ragnos'un Müritleri'yle savaşmaya çocukları yolluyor?
+10ALO006	Yine karşılaşacağız, velet.
+10JAK004	Sabırsızlanıyorum.

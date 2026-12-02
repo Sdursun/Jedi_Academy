@@ -1,0 +1,17 @@
+# Jedi Academy, Turkish subtitles: t1_surprise.
+04KYK001	Bu çocuk oyuncağı bir iş olacak, evlat. Ama sana biraz pazarlık becerisi kazanma fırsatı verir. Tatooine'e gidelim.
+04KYK002	Jawa'lar. İhtiyacın olduğunda asla ortada olmazlar.
+04KYK003	İzler... belki çoktan gelip gitmişlerdir.
+04KYK004	Git bak, belki sandcrawler'larını bulursun; şu kanyonda durmuş olabilirler. Ben nem çiftçileriyle konuşup bu tarikat hakkında bir şey biliyorlar mı bakacağım.
+04JAK001	Peki.
+04KYK005	Merak etme, Jawa'lar oldukça dost canlısıdır.
+04JAK002	Acaba oraya çıkabilir miyim?
+04JAK003	Aradığımız droid bu değil.
+04JAK004	Sen bir R5 ünitesi değilsin.
+04JAK005	Nerede bu lanet droid?
+04JAK006	Bu Jawa'ların kaç droidi var böyle?
+04JAK007	Bunlar doğru Jawa'lar mı acaba?
+04JAK008	Almaya geldiğimiz droid sen olmalısın. Ama pazarlık edecek hiç Jawa kalmamış gibi görünüyor. Sanırım en iyisi beni takip etmen.
+04KYK006	Merak etmeye başlamıştım. Sorun çıktı mı?
+04JAK009	Karşıma çıkan Kum İnsanları'nı saymazsak, hayır.
+04KYK007	Eh! Hâlâ tek parçasın, demek ki işin üstesinden gelmişsin. Bu droidi Akademi'ye götürelim.

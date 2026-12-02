@@ -1,0 +1,44 @@
+# Jedi Academy, Turkish subtitles: yavin1b.
+01PIL006	Jaden, sana ulaşamıyoruz. Tapınağa doğru git. Mekik bizi orada karşılayacak.
+01ROP008	Jaden, hey! Sıkıştım. Yardım edebilir misin?
+01JAK005	Dayan, Rosh! Geliyorum.
+01ROP009	Jaden, bak bakalım şuradan dolaşabilecek misin.
+01ROP010	Belki ışın kılıcınla şu ağaçları kesip bir köprü yapabilirsin.
+01ROP011	Sağ ol Jaden, hadi tapınağa gidelim.
+01ROP012	Vay, uluyanlar!
+01ROP013	Dikkat et!
+01ROP014	Bu uluyanlar iyi atış hedefi oluyor, değil mi Jaden?
+01ROP015	Yakaladım!
+01ROP016	Çekilin, ben geliyorum!
+01ROP017	Hey, belki kılıcınla bir köprü daha yapabilirsin.
+01ROP018	Harika, gidelim.
+01ROP019	Nehir yürüyerek geçilemeyecek kadar geniş ve hızlı. Başka bir yolu olmalı.
+01ROP020	Jaden, eğil! Açıklıkta stormtrooper'lar var!
+01ROP021	Belki gidip bir bakmalısın.
+01ROP022	Ne de olsa ışın kılıcı olan sensin.
+01JAK006	Burada kal.
+01TAA001	Ne?
+01JAK007	Ha? Ne? Siz de kimsiniz?
+01KYK001	Kyle Katarn, hizmetindeyim. Bir Jedi'nin sıradan bir gününe hoş geldin.
+01JAK008	Ne oldu?
+01KYK002	Biz de bunu senin anlatmanı umuyorduk.
+01ROP023	Büyük bir ışık parlaması gördüm, koşup geldiğimde seni baygın yatarken buldum.
+01LUK004	Bir şey hatırlıyor musun?
+01JAK009	Ben... üç kişi gördüm. Biri bir tür asa tutuyordu ve asa parlıyordu. Tek hatırladığım bu.
+01ROP024	Asa mı? Hiç iyiye işaret değil.
+01KYK003	Hiçbir zaman olmaz.
+01LUK005	Ayağa kalkabilir misin?
+01JAK010	...evet... İyiyim.
+01LUK006	Güç'te bir dalgalanma hissediyorum.
+01KYK004	Sen hep Güç'te bir dalgalanma hissedersin. Ama evet, ben de hissediyorum. Bu tapınaktan kalan Karanlık Taraf aurası da olabilir.
+01LUK007	Belki de...
+01LUK008	Kyle, sen neden...
+01KYK005	Burada kalıp araştırayım mı? Seve seve. Sen de çocukları eve götürsene?
+01LUK009	Dikkatli ol Kyle.
+01LUK010	Herkes beni mekiğe kadar takip etsin.
+01ROP025	Sanırım o Luke Skywalker'dı. İnanamıyorum!
+01TAA002	Skywalker'ın kayıtlarını ele geçirdin mi?
+01ALO001	Evet. Bütün Jedi'lar ormandayken neredeyse fazla kolay oldu.
+01TAA003	Mükemmel.
+09ROP004_Y1	Sorun değil.
+HINT1	Bunu açmanın bir yolu olmalı.

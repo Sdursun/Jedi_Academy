@@ -1,0 +1,13 @@
+# Jedi Academy, Turkish subtitles: academy4.
+17LUK001	Ragnos'un Müritleri cüretkârlaşıyor. Günlüğümde adı geçen her yerden Güç enerjisini çekmeyi başardılar. Yine de bu enerjiyle ne yapmayı planladıklarını hâlâ bilmiyoruz.
+17LUK002	Bu tarikatın liderinin izini sürmemiz şart.
+17JE1001	Ama nasıl? Günlüğünüzdeki her yeri zaten vurdularsa...?
+17LUK003	Adını anmadığım ama onların bulduğu birkaç yer daha var, Dagobah gibi. Korkarım günlüklerimdeki ipuçlarını kullanarak başka yerler de bulabilirler.
+17LUK004	Bu yerlere onlardan önce ulaşmalıyız. Geçen sefer bir öğrenciyi... kaybettiğimizi düşünürsek, çok dikkatli olmalıyız. Herkes ikişerli gidecek. Kyle, Jaden, siz Vjun'a gidiyorsunuz.
+17KYK001	Vjun mu? Orası koca, ölü bir kayadan ibaret değil mi?
+17LUK005	Aynı zamanda babamın kalelerinden birinin bulunduğu yer.
+17KYK002	Peeeki, demek ki koca, ölü, önemli bir kaya.
+17LUK006	Streen, sen ve Tionne...
+17KYK003	Bu ilginç olacak. Luke'un Vjun'a gittiğine dair söylentiler duymuştum ama bundan hiç bahsetmedi.
+17LUK007	Vjun tehlikelidir. Karanlık Taraf orada güçlü... bunaltıcı. Son derece dikkatli olun.
+17KYK004	Tabii Luke. Merak etme.

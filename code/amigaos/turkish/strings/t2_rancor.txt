@@ -1,0 +1,29 @@
+# Jedi Academy, Turkish subtitles: t2_rancor.
+12PRO001	Usta Katarn, Rosh Penin'in Nar Kreeta yakınlarında kayboluşuyla ilgili soruşturmasını sürdürdüğünü ve bu görevde size yardım edebileceğini bildirdi.
+12KYK001	Biliyor musun, normalde tehlikeye dalan ben olurum, gemiyi de Jan uçurur. Ama bu da olur. Şu mahkumları bul ve alınmaları için buraya getir.
+12JAK001	Kilitli.
+12JAK002	Burası epey sıkı kilitlenmiş.
+12JAK003	Bu da neyin nesi?
+12JAK004	İşte hücreler. Ama onları nasıl açacağım?
+12JAK005	İşte hücreler.
+12JAK006	Bir tür arena olmalı...
+12PR1001	Çabuk! Rancor gelmeden bizi buradan çıkar!
+12JAK007	Rancor mu?!
+12PR1002	Sağ ol, kıl payı kurtulduk! Dinle, mahkumlarla dolu üç hücre bloğu daha var. Onları kurtarmalıyız!
+12JAK008	Tamam, onları ben çıkarırım. Koridorun sonundaki erişim tünelini kullanın, orada sizi alacak biri olacak.
+12PR1003	Yol temiz mi?
+12JAK009	Evet.
+12PR1004	Bu anahtar kartı bir muhafızdan aldım.
+12JAK010	Emin değilim, burada bekle.
+12JAK011	Tamam, artık yol temiz.
+12KYK002	Jaden, durum ne?
+12JAK012	Yaşlılar erişim tüneline doğru gidiyor, ama kurtarmam gereken başka mahkumlar da var!
+12KYK003	Tamam, geldikçe onları alırım. Dikkatli ol, Jaden.
+12JAK013	Burası baştan sona bir bahis salonu olarak kurulmuş.
+12JAK014	Arena girişine gidin!
+12PR1005	Rancor!
+12PR2001	Dikkat!
+12PR1006	Kaçın!
+12PR2002	İmdat!
+12JAK015	Kyle, ben Jaden. Hepsi bu kadar.
+12KYK004	Erişim tüneline dön. Seni orada alacağım.

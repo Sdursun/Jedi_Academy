@@ -1,0 +1,19 @@
+# Jedi Academy, Turkish subtitles: academy6.
+26LUK001	Ragnos'un Müritleri'ne son verme zamanı geldi. Tavion'un asada Güç enerjisini tek bir amaç için depoladığına inanıyorum: Marka Ragnos'u diriltmek.
+26JAK001	Bu mümkün mü?
+26LUK002	Güç pek çok sır barındırır. Bir bedene yeterince yoğun Güç enerjisi aşılanırsa, hücreler yenilenip kişiyi hayata döndürebilir.
+26JAK002	Onları durdurmalıyız!
+26KYK001	Sorma. Demek Korriban'a gidiyoruz, ha? Pek tatil yeri sayılmaz.
+26JAK003	Korriban mı? Hiç duymadım.
+26KYK002	Bir sürü Sith lordunun gömüldüğü yer.
+26LUK003	Ragnos dirilirse neler yapabileceğini kestirmek imkânsız. Onu durdurmak için tüm gücümüz gerekecek.
+26KYK003	Ama hemen Korriban'a gitmiyoruz. Az önce Rosh'tan bir imdat sinyali aldım.
+26JAK004	Rosh mu? Nerede?
+26KYK004	Taspir III'te esir tutuluyor. İmparatorluk kontrolünde bir gezegen, tam bir cennet.
+26JAK005	Mesajı dışarı nasıl ulaştırmış?
+26KYK005	Bilmiyorum. Ama onu orada bırakamayız.
+26JAK006	Rosh hâlâ Karanlık Taraf'ta olabilir. Bu bir tuzak olabilir.
+26KYK006	Olabilir. Ama değilse orada ölmesine göz yummaya niyetim yok.
+26JAK007	Kyle, peki ya Ragnos? Korriban'a gitmemiz lazım.
+26KYK007	Şansımız varsa, havai fişekler başlamadan diğerlerine yetişiriz. Bana yardım etmek istemiyorsan...
+26JAK008	Hayır. Geliyorum.

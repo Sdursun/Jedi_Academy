@@ -1,0 +1,68 @@
+# Jedi Academy, Turkish subtitles: kor2.
+# Light Side ending
+29JAK001	Tavion! Bu iş burada biter!
+29TAA001	Ah, Kyle'ın 'iyi' öğrencisi. Çok geç kaldın. Yakında Marka Ragnos geri dönecek ve Jedi'ları yok edecek. Sith yeniden hüküm sürecek!
+29JAK002	Hayal görüyorsun. Kyle bana senden her şeyi anlattı. Seni yendikten sonra nasıl sürünerek kaçtığını.
+29TAA002	Sus, velet!
+29TAA003	Kyle Katarn'ın yenilgisini tamamlayacağım. Benim zaferim, Rosh'un yozlaşması ve şimdi de senin ölümün onu Karanlık Taraf'a sürükleyecek.
+29JAK003	Asla!
+29TAA004	Katarn'ın önünde yaptığım gibi... sinmeyeceğim.
+29MAR001	Beni kimse durduramaz!
+29JAK004	Güç adına!
+29TAA005	Marka Ragnos!
+29MAR002	Sıradan bir Jedi çocuğu dönüşümü bozamayacak!
+29JAK005	Jedi ŞÖVALYESİ, Ragnos.
+29MAR003	Önümde diz çökeceksin, Jedi.
+29MAR004	Hayır!!! Bu imkansız!!! Geri döneceğim, Jedi! Bir gün geri dönüp hepinizi yok edeceğim!
+29JAK006	Bitti. Ragnos dirilmeyecek. Asa yok edildi.
+29KYK001	Ya Tavion?
+29JAK007	Öldü. Ragnos onu ele geçirmişti. Bedeni o yozlaşmaya dayanamadı. Asayı yok edip Ragnos bedeninden çıkınca geriye hiçbir şey kalmadı.
+29LUK001	Jaden, umduğumuzdan çok daha fazlasını yaptın. Gerçek bir Jedi oldun.
+29JAK008	Teşekkür ederim, Usta Skywalker. Ama Kyle olmadan bunu başaramazdım.
+29KYK002	Bana duygusallaşma şimdi, evlat. Hadi, gidelim buradan.
+29LUK002	Yeni Cumhuriyet'ten haber aldım. Ragnos'un Müritleri'ni destekleyen İmparatorluk güçleri yenildi, geri kalan tarikat üyeleri de toplandı. Görünüşe göre asa yok edilince güçlerini kaybetmişler.
+29JAK009	Umarım onları son görüşümüzdür.
+29KYK003	Öğrendiğim bir şey varsa, o da asla 'asla' dememek.
+29LUK003	Rosh, umarım bu yaşadıkların sana bir gün seni büyük bir Jedi yapabilecek sabrı ve alçakgönüllülüğü öğretmiştir.
+29ROP001	Evet, Usta Skywalker, teşekkür ederim.
+29LUK004	Jaden, cesurca savaştın, Karanlık Taraf'a direndin ve bir Jedi'yi kesin ölümden kurtardın. Jedi Düzeni'nin değerli bir üyesi olacaksın.
+29KYK004	Bunu hak ettin, Jaden. Eğittiğim en iyi öğrencisin ve harika bir Jedi'sın.
+29JAK010	İkinize de teşekkürler.
+29KYK005	Dışarıda hâlâ dertlerle dolu koca bir galaksi var. Yeni bir göreve hazır mısın?
+29JAK011	Şansa bakın ki, hazırım.
+# Dark Side ending
+29JAK012	Tavion! Asayı bana ver.
+29TAA006	Ah, Kyle'ın 'iyi' öğrencisi. Yoksa değil mi? İçinde Karanlık Taraf'ı hissediyorum. Dirilişe tanık olmaya mı geldin?
+29JAK013	Hayır, seni öldürmeye geldim. Eski Ustamın yapamadığı şeyi.
+29TAA007	Ragnos yeniden doğunca Jedi'lar silinip gidecek, o galaksiyi yönetirken biz de ona hizmet edeceğiz.
+29JAK014	Artık kimseye 'hizmet' etmeyeceğim. Asayı ve gücünü kendime alacağım. Şimdi ver onu bana.
+29TAA008	Küstah velet, seni öldürmekten zevk alacağım!
+29TAA009	Katarn'ın önünde yaptığım gibi... sinmeyeceğim. Bitir şunu. Öldür beni!
+29KYK006	Jaden, dur!
+29JAK015	Yoluma çıkma, Kyle.
+29KYK007	Jaden, öfkeli olduğunu biliyorum ama Karanlık Taraf'tan vazgeçmek için hâlâ geç değil. Tavion ve tarikatı durduruldu, bunu burada bitirebiliriz!
+29JAK016	Ah, hayır... bu daha başlangıç.
+29KYK008	Jaden, Karanlık Taraf'ın cazibesi güçlüdür ama sonunda seni yok eder! Direnmelisin! Rosh direndi, sen de direnebilirsin!
+29JAK017	Rosh zayıftı! Karanlık Taraf'ın gerçek gücünü kavramaktan çok korkuyordu!
+29KYK009	Bunu yapmana izin veremem, Jaden...
+29JAK018	O zaman durdur beni, Usta.
+29LUK005	Kyle! Burada ne oldu?
+MR_29KYK010	Jaden... Karanlık Taraf'a geçti. Ve asayı da aldı.
+MS_29KYK010	Jaden... Karanlık Taraf'a geçti. Ve asayı da aldı.
+29LUK006	Ya Rosh?
+MR_29KYK012	Öldü. Jaden onu öldürdü. Rosh'a ihanete uğramış hissetti, öfkesi de kontrol edemeyeceği kadar güçlüydü.
+MS_29KYK012	Öldü. Jaden onu öldürdü. Rosh'a ihanete uğramış hissetti, öfkesi de kontrol edemeyeceği kadar güçlüydü.
+MR_29LUK007	Onu... yanlış değerlendirmişim. Üzgünüm, Kyle.
+MS_29LUK007	Onu... yanlış değerlendirmişim. Üzgünüm, Kyle.
+29KYK014	İki öğrencimi de kaybettim, Luke. Belki de Akademi'de ders vermemeliyim. Zaten ben de kusursuz bir Jedi değildim.
+29LUK009	Hayır, Kyle. Yoda da Ben de harika öğretmenlerdi, ama onlar bile öğrenci kaybetti.
+MR_29LUK010	İçinde hâlâ iyilik hissedebiliyorum.
+MS_29LUK010	İçinde hâlâ iyilik hissedebiliyorum.
+29LUK012	Her zaman umut vardır, Kyle, bunu unutma.
+29KYK015	Haklı olabilirsin.
+29KYK016	Neyse, en azından Tavion ve tarikatı durduruldu. Ragnos geri dönmeyecek.
+29LUK013	Ama asa çok güçlü. Jaden'ı bulup onu yok etmeliyiz.
+29KYK017	Ben ilgilenirim. Jaden benim öğrencim, benim sorumluluğum. Bir süre Akademi'den izin alıyorum. Jaden'ı bulursam sana haber veririm.
+29LUK014	Dikkatli ol. Yardım edebileceğim bir şey olursa...
+29KYK018	Haber veririm.
+29LUK015	Güç seninle olsun, Kyle.

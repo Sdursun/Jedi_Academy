@@ -1,0 +1,10 @@
+# Jedi Academy, Turkish subtitles: taspir1.
+26KYK008	Ben arka taraftan gireceğim. İki taraftan girersek onu mutlaka buluruz.
+26JAK009	Burası çok sıcak!
+26JAK010	Dikkatli olsam iyi olur...
+26JAK011	Yüzmeye gireceğimi sanmıyorum...
+26JAK012	Kontrolleri devre dışı bırakmışlar. Köprüyü geri çekmenin başka bir yolu olmalı.
+26JAK013	Manuel kilit açma mekanizmaları. Pratik değil, ama akıllıca.
+26KYK009	Jaden, tesisin öbür tarafına az önce indim. İçeri giriyorum.
+26KYK010	Burada çok direnişle karşılaşıyorum!
+26KYK011	Bana mı öyle geliyor, yoksa burası gerçekten çok mu sıcak?

@@ -1,0 +1,14 @@
+# Jedi Academy, Turkish subtitles: t1_rail.
+05KYK001	Coronet'te hâlâ birkaç tanıdığım var; birkaç yerel kantinaya uğrayıp neler çıkacak bakarız. Bu sözde tarikat faaliyetini bildiren bazı kişilerle de görüşeceğiz.
+05KYK002	Sonra Jan, Weequay'in tam orta yerine bir yumruk-
+05ME1001	...beni duyan var mı? Saldırı altındayız! Biri tramvayı havaya uçurmaya çalışıyor!
+05KYK003	Mesaj aşağıdaki yük tramvayından geliyor!
+05KYK004	Sen tramvaya bak! Ben bu gemilerin icabına bakarım!
+05KYK005	Öne doğru ilerle ve her vagonu temizle. Düşmanı hep önünde tut ki yanlarını dert etmek zorunda kalma!
+05JAK001	Kyle, tramvayda bir bomba var!
+05KYK006	Çabuk etkisiz hale getir! Kalabalık bir bölgeye girmek üzeresin!
+05JAK002	O kadar da kötü değildi.
+05JAK003	Tamam, görev tamamlandı.
+05KYK007	Kötü haber, Jaden! Tramvay hızlanıyor. Sanırım onu istasyona çarptıracaklar! Kontrol odasına gidip o treni durdurmalısın!
+05JAK005	Kıl payı kurtuldum...
+05KYK008	Harika iş, Jaden! O gemileri indirdim, sanırım artık tehlikeyi atlattık.

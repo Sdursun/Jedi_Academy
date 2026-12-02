@@ -1,0 +1,4 @@
+# made from the game's own files (turkishfont.py, turkishstrings.py)
+fonts/
+*.png
+*.pk3

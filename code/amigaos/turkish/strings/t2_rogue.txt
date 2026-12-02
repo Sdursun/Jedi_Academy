@@ -1,0 +1,10 @@
+# Jedi Academy, Turkish subtitles: t2_rogue.
+14KYK001	Selam, Jaden. Bunu hiç zorlanmadan halledebilirsin. Racto gibi küçük çaplı haydutlar genelde bir ışın kılıcı görünce epey korkar!
+14LAR001	Buraya öylece dalıp beni gözaltına alabileceğini mi sandın, Jedi?
+14LAR002	Buraya nasıl çıktın? Neyse. Bela arıyorsan doğru yere geldin, Jedi.
+14LAR003	Bu da bir Jedi'a izinsiz girmenin ne demek olduğunu...
+14JAK001	Şimdi, şu suikastçı droidlerden konuşalım.
+14LAR004	Iıı... tamam.
+14JAK002	Fabrikan nerede?
+14LAR005	Nar Shaddaa'da saklı. Bana zarar vermezsen yerini söylerim.
+14JAK003	Benimle geliyorsun.

@@ -1,0 +1,14 @@
+# Jedi Academy, Turkish subtitles: t3_rift.
+23LUK001	Eğer gerçekten o mezardan Güç çalmaya çalışıyorlarsa, Tavion orada olabilir. Dikkatli ol ve onu bulursan yardım çağır.
+23JAK001	Burası inanılmaz!
+23JAK002	Sanki sonsuza kadar uzanıyor.
+23JAK003	Sanırım oraya atlayabilirim.
+23JAK004	Bu yol doğru geliyor...
+23JAK005	O taraftan gidemem.
+23JAK006	Oraya nasıl geçeceğim ben?
+23JAK007	Buradan nasıl çıkacağım?
+23JAK008	Oraya nasıl çıkacağım?
+23JAK009	Harika, boynumu kırmadan oraya nasıl ineceğim...?
+23JAK010	Mezarı yeniden mühürlemeliyim, böylece kimse onu rahatsız edemez.
+23JAK011	Bu işe yarayabilir...
+23JAK012	Bu iş görür. Huzur içinde yat.

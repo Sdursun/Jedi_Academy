@@ -1,0 +1,7 @@
+# Jedi Academy, Turkish subtitles: tier1.
+1	Galaksinin her yerinden sayısız yardım talebi alıyoruz. Akademi'de yaparak öğrenmeye inandığımız için her seviyeden öğrenci bu taleplere yardım ediyor. Ancak sen bir Acemi olduğun için, sana ders vermesi ve güvenliğini sağlaması amacıyla görevlerinin çoğunda Kyle seninle gelecek.
+3	Endişe verici bir haberim var. Kyle'la ben düşen mekikle ilgilenirken, biri odama girip kayıtlarıma sızmış. Artoo ne arıyor olabileceklerini çözmeye çalışıyor.
+4	İş ciddileşiyor. Galaksinin dört bir yanında Ragnos'un Müritleri adında bir Sith tarikatının ortaya çıktığına dair çok sayıda rapor alıyoruz.
+2	Mekiğin düşüşünü inceliyoruz ve sebebi lazer hasarı ya da mekanik bir arıza gibi görünmüyor. Sanki bir şey motorları... parçalamış gibi.
+5	Güzel iş, Jaden. Bence eğitimin bir sonraki aşamasına hazırsın, ama istersen kabul edebileceğin bir görev daha var. Unutma, her görev Jedi olmak hakkında daha fazlasını öğrenmek için bir fırsattır.
+6	Bir şey çıktı. Akademi'ye dönmen gerekiyor.

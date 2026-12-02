@@ -1,0 +1,24 @@
+# Jedi Academy, Turkish subtitles: kor1.
+28JE1001	Jaden, başardın! Rosh'u buldun mu?
+28JAK001	Yaralı ama güvende. Kyle onunla ilgileniyor. Tavion'dan bir iz var mı?
+28JE1002	Henüz yok. Ragnos'un mezarını bulmaya çalışıyoruz. Usta Skywalker'ın grubu onu aramak için vadinin başka bir yerine indi.
+28JAK002	Ben gitsem iyi olacak.
+28JE1003	Dikkatli ol, burası Karanlık Taraf kullanıcılarıyla kaynıyor.
+28JE1004	Jaden? Ne oldu sana-
+28JAK003	Çekil yolumdan. Asa benim olacak.
+28JE1005	Hayır... İçinde Karanlık Taraf'ı hissediyorum, Jaden... Geçmene izin veremem.
+28JAK004	İstesen de istemesen de geçeceğim.
+28JAK005	Bu odadan nasıl çıkacağım?
+28JAK006	Burası Sith özentileriyle kaynıyor!
+28JAK007	Oraya nasıl çıkacağım?
+28JAK008	Dikkatli olmazsam ben de buraya gömülürüm!
+MR_28JE2006	Durdurun onu!
+MS_28JE2007	Durdurun onu!
+28JE2008	Jaden, öfkeni bırak!
+28JE2009	Neden, Jaden?!
+28JE2010	Kyle nerede?
+28JE2011	Rosh nerede?
+28JE2012	Jaden, seni durdurmak zorundayım.
+28CU1001	Jedi'nin vadiye ulaşmasına izin vermeyin!
+28CU1002	Durdurun şu Jedi'yi!
+28CU1003	Jedi'yi durdurun!

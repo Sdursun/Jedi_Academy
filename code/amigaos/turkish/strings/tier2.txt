@@ -1,0 +1,7 @@
+# Jedi Academy, Turkish subtitles: tier2.
+7	Usta Skywalker ve Usta Katarn Akademi'den ayrıldı. Size olası görevlerden oluşan bir liste sunmam istendi.
+8	Usta Skywalker ve Usta Katarn görevlerinden henüz dönmedi.
+9	Selam, Jaden. Luke Dagobah'ta bir şey buldu mu bilmiyorum, ama Rosh'un yakalandığını öğrendim. Onu nereye götürdüklerini bulmaya çalıştım, ama o lanet Sith tarikatçıları izlerini çok iyi gizliyor.
+10	Jaden, Ragnos'un Müritleri'nden bazılarının Dagobah'ta olduğunu öğrendim. Oradaki mağaradan Karanlık Güç enerjisini çekmişler.
+11	Luke, Ragnos'un Müritleri'nin izini sürmek için bir plan hazırlıyor ama bu biraz zaman alabilir. İstersen bir görev daha alabilirsin. Yoksa kabul salonunda buluşalım.
+12	Luke, tarikat liderlerini bulma planını sunmaya hazır. Kabul salonuna gel.

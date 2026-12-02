@@ -1,0 +1,21 @@
+# Jedi Academy, Turkish subtitles: tiervictory.
+T1_SURPRISE	İyi iş, Jaden. Kyle droidu tek başına kurtardığını söyledi. Jawa'lara olanlar çok yazık... Artoo droidun hafıza bankalarını tarayıp ne bilgi çıkacağına bakacak.
+T1_FATAL	Kusura bakma, Bakura'ya bir türlü gelemedim. Ama sen kendi başının çaresine bakmışsın gibi görünüyor.
+T1_SOUR	Kyle, Mos Eisley'de olanları bana anlattı. İyi ki Chewie oradaymış, ama sen yine de iyi iş çıkardın. Görünüşe göre bu tarikat ve İmparatorluk sandığımızdan daha sıkı iş birliği yapıyor olabilir...
+T1_DANGER	Tüccarlara olanlar çok yazık. Anlaşılan o kum kazıcıları hepsini yakalamış. Pis yaratıklar. Sağ salim döndüğüne sevindim. Gezegeni tehlikeli olarak işaretlemeleri için Coruscant'a haber vereceğiz.
+T1_RAIL_01	Tramvayda harika iş çıkardınız. İyi ki tam zamanında geldiniz. O tramvay şehirde patlasaydı, binlerce insanı öldürebilirdi.
+T1_RAIL_02	Görünüşe göre yerliler bu grubu tarikatla karıştırmış. Ancak liman işçilerinden biri, birinin Ragnos'un Müritleri'nden gelen bir tür ödemeden bahsettiğine kulak misafiri olmuş.
+T1_RAIL_03	Demek saldırının arkasında tarikat var. Coronet'te terör estirmekle ne kazanabilirler ki?
+T1_RAIL_04	Belki de başka bir şey için sadece bir oyalamacaydı.
+T1_RAIL_05	Olabilir... ne olursa olsun, durum hiç iyi görünmüyor...
+T2_TRIP	Eh, tam bir maceraydı. Bu tarikatçılar izlerini gizlemeyi gerçekten iyi biliyor.
+T2_RANCOR	Güzel iş, Jaden! Yaşlılar kasabaya geri döndü. O sümüklü Hutt'ın bütün tutsaklarının kaçtığını öğrendiğindeki yüzünü görmek isterdim.
+T2_WEDGE	Harika iş, Jaden, Luke senin hakkında haklıymış! Cumhuriyet platformu savunmak için asker gönderiyor. Senin sayende Kalıntılar, Ragnos'un Müritleri'ne yakın zamanda malzeme sağlayamayacak!
+T2_DPRED	Bu gizli Kalıntılar operasyonunu Cumhuriyet'e bildirdik, yakında orayı temizlemeye gelirler. Rax'in işe yarar bir bilgisi olmaması yazık. Kendini idare edişinle gurur duyuyorum Jaden, aferin.
+T2_ROGUE	Racto'dan aldığın bilgilere dayanarak, Yeni Cumhuriyet ajanları Nar Shaddaa'daki droid fabrikasına baskın yapıp orayı kapattı. İyi iş, Jaden!
+T3_BYSS	Kıl payı kurtulduk. Byss'le ilgili bilgiyi Luke'a ilettim. Bu arada, iyi iş.
+T3_STAMP	Jaden. Bu tarikatçıların o mutant rancoru şehre salmayı, ardından çıkan kargaşadan faydalanıp erzak, kredi ve ele geçirebilecekleri her şeyi çalmayı planladıklarını düşünüyoruz. İyi iş.
+T3_RIFT	Demek Tavion'la karşılaşmadın. Bu hem iyi... hem kötü. En azından tarikatçıları durdurdun. Ama bunu sonsuza dek sürdüremeyiz. Tavion'u kesin olarak durdurmalıyız!
+T3_HEVIL	Darth Vader birçok Noghri'yi suikastçı ve koruma olarak kullanırdı. Bence Vader, Noghri'lere gizleme aygıtını koruyan Yalaralıları yok etmelerini emretti. Aygıt yok edildiğine göre artık kimse onu ele geçiremez. Geriye kalan Noghri'ler toplanıp evlerine gönderildi.
+T3_HEVIL_ALT	İmparatorluk kendi amaçları için kullanamadan o aygıtı yok edebilmemiz iyi oldu. Ama Yalara'nın masum halkını kurtaramamış olmamız beni üzüyor.
+T3_BOUNTY	Demek Boba Fett'le karşılaştın. Etkilendim! Ben de bir keresinde Coruscant'ta ona rastlamıştım, canımı zor kurtardım. Düşman olarak istemeyeceğin biri, ama... sanırım artık ortak bir noktamız var.

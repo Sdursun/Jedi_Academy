@@ -1,0 +1,65 @@
+# Jedi Academy, Turkish subtitles: taspir2.
+27JAK001	Sen!
+27ALO001	Demek minicik Jedi arkadaşını kurtarmaya geldi... ne kadar tatlı.
+27JAK002	Rosh nerede?
+27ALO002	Kurtarılmak istediğini de nereden çıkardın? Tavion onu Karanlık Taraf'a çekti. İşte. Bu. Kadar.
+27JAK003	Nerede o?
+27ALO003	Ooo, biri epey sinirleniyor, değil mi? Jedi eğitimini unuttun mu yoksa?
+27JAK004	Bak... Alora. Neden Tavion'a hizmet ediyorsun? Bize katılıp ona karşı savaşmak için hâlâ geç değil-
+27ALO004	(güler)
+27JAK005	Rosh'u buradan götürüyorum. Kendine bir iyilik yap ve nerede olduğunu söyle.
+27ALO005	Ah, buralarda bir yerde. Sanırım gidip onu arayacağım...
+27ALO006	Ooo, ama amma da inatçısın, Jedi.
+27ALO007	Bütün Jedi'lar Rosh kadar zayıf mı, yoksa sadece Katarn'ın şımarık veletleri mi?
+27ALO008	Belki sen de Tavion'a hizmet etmeyi öğrenirsin...
+27ALO009	Bize katılırsan sahip olacağın gücü bir düşün...
+27JAK006	Rosh!
+27ROP001	Jaden...
+27JAK007	Pek de esir gibi durmuyorsun, Rosh. Bunu sen mi kurdun, yoksa Tavion'un fikri miydi?
+27ROP002	Hayır, Jaden, bekle! Yanılmışım! Lütfen! Beni Akademi'ye geri götür. Yardıma... ihtiyacım var.
+27ROP003	Jaden, uzak dur.
+27ROP004	Lütfen... bana zarar verme.
+27JAK008	Beni öldürmeye çalıştın! Şimdi de beni bir tuzağa çektin!
+27ROP005	Jaden, ben... korkmuştum. Bana inanmalısın. Arkadaşız, hatırladın mı? Alora dönmeden çıkalım buradan.
+27JAK009	Bana yine ihanet etmeyeceğini nereden bileyim? Hep beni geçmeye çalışıyorsun. Bunun da başka bir oyun olmadığını nereden bileyim?
+27KYK001	Jaden! Yapma!
+27ALO010	İşini bitir, Jedi!
+27ROP006	Dur, ne dediğini bir dinle! Sen... sen öfkelisin! Ona teslim olma, o Karanlık Taraf'a götürür, değil mi?
+27KYK002	Karanlık Taraf'a sadece korktuğu için düştü. Ölmekten korktuğu için. Kılıcını indir.
+27ALO011	Vur onu! Öfkene teslim ol.
+27KYK003	Jaden, sen bundan daha iyisin! Öfkene teslim olma! Rosh doğruyu söylüyor!
+27JAK010	Özür dilerim, Rosh, haklısın. Neredeyse öfkeme yenik düşüyordum. Çıkalım buradan.
+27ROP007	Teşekkür ederim, Jaden.
+27ALO012	Siz Jedi'lar sıkıcı derecede tahmin edilebilirsiniz. Tavion seni kazanırsak bir müttefik ediniriz diye düşünmüştü.
+27ALO013	Ama madem bize katılmayacaksın, onun hatasını temizlemek bana düşüyor.
+27JAK011	Geri çekil, Alora. Hoth'ta bana rakip olamamıştın, üstelik artık bir Jedi Şövalyesiyim.
+27ALO014	Tavion bana da çok şey öğretti, seni kendini beğenmiş aptal!
+27ROP008	Aaahhhhhh!
+27JAK012	Rosh!
+27ROP009	Ahhh....
+27KYK004	Rosh!
+27ROP010	İyi... olacağım...
+27KYK005	Lanet olsun! Onu bir bakta tankına yetiştirmeliyim. Sen Korriban'a git, Luke'a ve diğerlerine yardım et. Elimden geldiğince çabuk geleceğim.
+27KYK006	Jaden. Karanlık Taraf'la mücadeleni hissettim. Doğru seçimi yaptığına sevindim.
+27JAK013	Teşekkürler... ama doğru seçimin ne olduğunu bana Rosh gösterdi. Uyanınca bunu ona söyle.
+27KYK007	Söylerim. Şimdi git.
+27ROP011	Jaden, hayır. Öfkeni bırak.
+27JAK014	Neden bırakayım? Karanlık Taraf'ın ne kadar güçlü olduğunu sen kendin söyledin.
+27ROP012	Yanılmışım.
+27JAK015	Hayır, zayıftın.
+27ROP013	Jaden... hayır.
+27ALO015	Aferin, Jedi. Artık bizden birisin.
+27JAK016	Hayır!
+27ALO016	Bize katıl. Marka Ragnos Ustamız olunca Jedi'ları yenip galaksiyi yöneteceğiz.
+27JAK017	Size katılmak mı? Neden bir ustayı başka bir ustayla değiştireyim? Ragnos'un Asası, Tavion gibi zayıf birinin elinde bırakılamayacak kadar güçlü. Birine ait olacaksa, o da BENİM.
+27ALO017	Ah, öyle mi düşünüyorsun?
+27JAK018	Sense hiçbir işe yaramazsın. Seni Hoth'ta öldürmeliydim.
+27ALO018	İkinci bir şansın olmayacak. Tavion o zamandan beri bana çok şey öğretti!
+27ROP014	K-Ky...le...
+27KYK008	Rosh!
+27ROP015	Üz...gü...nüm. Jaden... döndü. İki... öğren...cini de... kaybettin.
+27KYK009	Hayır. Sen bir Jedi'sın.
+27ROP016	Teşekkür... ederim...
+MR_27KYK010	Ama Jaden'ı yine de kaybettim. Nereye gitti?
+MS_27KYK010	Ama Jaden'ı yine de kaybettim. Nereye gitti?
+27KYK012	Olamaz! Korriban'a gitmeliyim!

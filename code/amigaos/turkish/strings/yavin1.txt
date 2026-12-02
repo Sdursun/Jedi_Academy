@@ -1,0 +1,22 @@
+# Jedi Academy, Turkish subtitles: yavin1 (the shuttle and the crash).
+# One line per subtitle: reference, a tab, the text. UTF-8; turkishstrings.py
+# turns it into ISO-8859-9 for the game. Lines starting with # are notes.
+01PIL001	Birkaç dakika içinde Akademi'ye varmış olacağız.
+01ROP001	...bu harika olurdu.
+01ROP002	Heyecanlı değil misin? Jedi olacağız! Güç'ün yollarını öğreneceğiz, ışın kılıcı yapacağız...
+01ROP003	Gerçi seninki zaten var. Ben şu aptal eğitim kılıçlarından birini alacağım, sonra da...
+01JAK001	Ben o konuda endişelenmezdim.
+01ROP004	Elimde değil. İyi bir izlenim bırakmak istiyorum...
+01JAK002	Gerçekten gergin görünüyorsun.
+01ROP005	Sen değil misin? Gerçi neden olasın ki? Zaten bir ışın kılıcın var, muhtemelen benden çok öndesin... Bu arada ben Rosh.
+01ROP006	Şey... senin adın ne?
+01JAK003	Jaden.
+01ROP007	Peki, o ışın kılıcını nereden buldun?
+01JAK004	Aslında biraz uzun bir hikaye. Bir gün kendimi...
+01PIL002	Sıkı tutunun!
+01LUK001	Akademi'den Yavin Runner II'ye. Beni duyuyor musunuz?
+01PIL003	Gayet net. Akademi'nin birkaç kilometre batısına acil iniş yaptık.
+01LUK002	Herkes iyi mi?
+01PIL004	Sanırım öyle.
+01LUK003	Güzel, sizi almak için bir mekik göndereceğiz. Öğrencileri yakındaki Massassi Tapınağı'na götürebilir misiniz?
+01PIL005	Anlaşıldı, Akademi. Orada buluşuruz.

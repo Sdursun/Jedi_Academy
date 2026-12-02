@@ -1,0 +1,26 @@
+# Jedi Academy, Turkish subtitles: t2_wedge.
+13WEA001	Yardımın için teşekkürler, Jaden. Luke harika bir Jedi olacağını söylüyor. Hadi Kril'dor'a gidip şu maden platformunu yok edelim!
+13WEA002	Bu tesis zayıf korunuyor. Sanırım onu bulacağımızı beklemiyorlardı. Hedefleme bilgisayarım işaretçilerine kilitlenecek. Onları kilit yapısal noktalara yerleştir, sonra oradan hızla çık. Ben de lazerlerim ateş saçarak geleceğim. Her şey plana göre giderse, neye uğradıklarını anlamadan savunmalarını çökertmiş olacağız.
+13WEA003	Tamam, Jaden. Kalkan jeneratöründen başla, yoksa bu kısa bir görev olur!
+13WEA004	Sonra iletişim dizisini yok et ki yardım çağıramasınlar!
+13WEA005	Sıradaki işaretçiyi güç jeneratörüne yerleştir ki şu turbolazerleri devre dışı bırakabilelim!
+13WEA006	Hangara bir işaretçi koy ki hava desteği kaldıramasınlar.
+13WEA007	Jaden, bir grup asker depolama tanklarını sabote etmek için oraya ilerliyor. Onları durdur, yoksa bu görev boşa gider!
+13WEA008	Garnizona yönel. Bu, direnişlerini zayıflatır!
+13WEA009	Sırada komuta merkezi var, Jaden! Bu son hedef.
+13WEA010	Çabuk ol Jaden, geliyorum!
+13WEA011	Harika gidiyorsun, Jaden.
+13WEA012	Bu çok kolay!
+13WEA013	Bir dalış daha yapıyorum.
+13WEA014	Sadece üç tane kaldı.
+13WEA015	Sadece iki tane kaldı.
+13WEA016	Bir tane kaldı.
+13WEA017	Tamamdır, gemine dön Jaden, buradan gidiyoruz!
+13WEA018	Jaden, mevzine doğru askerler geliyor!
+13WEA019	Soluna dikkat.
+13WEA020	Sağına dikkat.
+13WEA021	Jaden, şu topu yok et!
+13WEA022	Jaden, burada yoğun ateş altındayım!
+13JAK001	Ateşinize dikkat edin, General!
+13JAK002	Destek ateşine ihtiyacım var!
+13JAK003	Anlaşıldı, General.

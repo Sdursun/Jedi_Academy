@@ -1,0 +1,16 @@
+# Jedi Academy, Turkish subtitles: academy3.
+10LUK001	Demek Dagobah'ı biliyorlar. Usta Yoda, varlığının gezegenin güçlü Karanlık Taraf aurası tarafından gizleneceğini bildiği için orada saklanmıştı. Eğer onu bulurlarsa...
+10KYK001	Hoth'ta bir şey buldun mu?
+10JAK005	Hiçbir şey. Oradaki Güç enerjisini çoktan almış olmalılar.
+10LUK002	Tıpkı diğerlerinin bildirdiği gibi. Bespin, Endor, Coruscant, her yerde...
+10LUK003	Kyle, ya Byss?
+10KYK002	Rosh dönmedi. Çoktan dönmesi gerekiyordu ve ondan hiç haber alamadık.
+10LUK004	Hâlâ hayatta olduğunu hissediyorum...
+10KYK003	Onu aramak için Byss'e gidiyorum. Beni uzaktaki bazı İmparatorluk karakollarına sokabilecek birilerini tanıyorum. Ne bulabileceğime bakarım.
+10LUK005	Pekala.
+10JAK006	Ya ben? Yardım etmek istiyorum. Rosh benim arkadaşım.
+10KYK004	Burada kalıp eğitimini tamamlayarak yardım edebilirsin.
+10LUK006	Kyle haklı. Senin üstlenmen gereken görevler hâlâ var ve en umut vadeden öğrencilerimizden birinin eğitimini ihmal edemeyiz.
+10JAK007	Umut vadeden mi?
+10LUK007	Evet. Hoth'taki kahramanlığın sayesinde seni Çırak rütbesine yükseltiyoruz.
+10JAK008	Teşekkür ederim Usta Skywalker. Usta... şey, Kyle.

@@ -1,0 +1,49 @@
+# Jedi Academy, Turkish subtitles: vjun3.
+19KYK001	Neler oluyor, Jaden?
+19JAK001	Başa çıkamayacağım bir şey yok.
+19KYK002	Güzel. Ben biraz başım belaya girdi, ama çekirdeğin tepesine az kaldı.
+19JAK002	Burada Karanlık Taraf çok güçlü.
+19JAK003	İmparatorluk'un adamları şimdi neden burada acaba?
+19KYK003	Jaden, şatoya yeni girdim. Görünüşe göre aşağıdaki her şeyi halletmişsin. Şimdi neredesin?
+19JAK004	Bir hangardayım.
+19KYK004	Tamam, yakında sana yetişirim.
+19JAK005	Hımm... biri Vader'ı pek sevmiyormuş.
+19ROP001	Varlığını hissediyorum, Jaden.
+19JAK006	Rosh? Burada ne arıyorsun?
+19ROP002	Beni Ragnos'un Müritleri getirdi. Önce beni öldüreceklerini sandım, ama onlar hakkında yanılmışım.
+19ROP003	Karanlık Taraf'ta ne kadar güç olduğunun farkında mısın? Kyle bizi geri tutuyordu, Jaden. O gücü hissetmelisin. Hayal edebileceğin her şeyin ötesinde!
+19JAK007	Rosh, ne diyorsun sen?! Sen bir Jedi'sin.
+19ROP004	H... hayır, ben...
+19VIK001	Bu kadar laf yeter!
+19DAK001	Rosh! Şu cılız Jedi'ı yok et de görevimizi tamamlayalım!
+19ROP005	Evet... bize katılamayacak kadar zayıfsan Jaden, yolumuza çıkmana izin veremeyiz.
+19VIK002	Bu Jedi bizim dengimiz değil.
+MR_19DAK002	Haklısın kardeşim. Onu yenmek kolay olacak.
+MS_19DAK002	Haklısın kardeşim. Onu yenmek kolay olacak.
+19VIK003	Nasıl gidiyor kardeşim?
+19DAK004	Çok iyi. Bu Jedi hiç zorlamıyor.
+MR_19DAK005	Ona birlikte saldıralım mı?
+MS_19DAK005	Ona birlikte saldıralım mı?
+19VIK004	Evet kardeşim.
+19DAK007	Hayıııır! Bunu ödeyeceksin, Jedi.
+19VIK005	Hayıııır! Bunu ödeyeceksin, Jedi.
+19ROP006	Zayıfsın!
+19ROP007	Jaden...?
+19ROP008	Bizi durduramazsın!
+19ROP009	Kyle seni geri tutuyor.
+19ROP010	Karanlık Taraf'a gel!
+19ROP011	Kyle... ben...
+19TAA001	Cık cık, yeni çırağımı bu kadar kolay bırakacağımı mı sandın?
+19KYK005	Tavion!
+19TAA002	Fırsatın varken beni öldürmeliydin, Katarn. O acınası Jedi merhametin bir zayıflık ve sana hayatına... ve Akademi'ndeki öğrencilerin hayatına mal olacak.
+19TAA003	Ama senin başına bir şey gelmeyecek, sevgili Rosh. Gel.
+19ROP012	Evet, Tavion.
+19JAK008	Rosh, hayır!
+19TAA004	Aptal! Senin o önemsiz dostluğun Karanlık Taraf'ın gücüyle boy ölçüşemez!
+19KYK006	Demek iş buraya vardı, Tavion? Galaksiler arası bir parazit gibi Güç'ün kırıntılarını mı çalıyorsun?
+19TAA005	Kendini beğenmiş acımanı kendine sakla, Katarn! Hayatımı bağışladığında beni utandırmış olabilirsin, ama o, BUNU bulmadan önceydi...
+19TAA006	Artık... yeni bir Ustam var. Seni ve bütün Jedi'ları yok edecek gücü bana vaat etti!
+19KYK007	Ragnos mu? Ölü bir Sith Lordu sana ne verebilir ki?
+19TAA007	Hep istediğim her şeyi... gerçi sen bunu görecek kadar yaşamayacaksın!
+19KYK008	Bunu... daha fazla... tutamam.
+19JAK009	Dayan.

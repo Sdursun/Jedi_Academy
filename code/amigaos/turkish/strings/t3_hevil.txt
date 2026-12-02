@@ -1,0 +1,9 @@
+# Jedi Academy, Turkish subtitles: t3_hevil.
+22LUK001	O gizleme cihazı yanlış ellere düşmeyecek kadar güçlü, tarikat olsun ya da olmasın. Onu yok etmek daha iyi olabilir.
+22JAK001	Görünüşe göre evde kimse yok. En tepeye çıkıp o gizleme cihazını devre dışı bıraksam iyi olacak.
+22JAK002	İmparatorluk askerleri! Artık o şeyi yok etmem şart.
+22JAK003	Belki önce onu kapatmalıyım, böylece patlama bütün kuleyi götürmez.
+22JAK004	Noghri mi? Buraya nasıl geldiler?
+22JAK005	Tamam, güç kesildi.
+22JAK006	Belki şu boruları kesersem...
+22JAK007	Belki şu eski patlayıcı paketlerini kullanabilirim...

@@ -1,0 +1,26 @@
+# Jedi Academy, Turkish subtitles: t1_sour.
+07KYK001	Bu iş çirkinleşebilir, o yüzden seninle geleceğim. Galaksinin en berbat ayak takımından bazılarını Tatooine'de bulursun.
+07KYK002	Vay canına, Millennium Falcon!
+07KYK003	Han? Chewie? Kimse var mı?
+07KYK004	Sanırım dışarıdalar.
+07KYK005	Luke'un bilgisi doğruymuş. Bunlar kesinlikle serbest çalışan kargo gemileri.
+07KYK006	İçimde kötü bir his var. Dinle. Burada kal ve hangarın girişini koru. Biri girmeye ya da çıkmaya çalışırsa onu durdur. Ben Krayt Kantinası'na gidip etrafı soruşturacağım. Orada birkaç tanıdığım var.
+07JAK001	Jedi mi? Ben mi? Hayır, henüz değil. Kyle Katarn'ın öğrencilerinden biriyim.
+07JAK002	Yerlilerle konuşuyor. Her yerde ortaya çıkan bir tarikatı araştırıyoruz. Sen Chewbacca olmalısın. Senin burada ne işin var?
+07JAK003	Leia Organa mı? Vay... önemli bir iş olmalı.
+07JAK004	Gemilere ulaşamıyoruz! Her yer kilitlenmiş!
+07JAK005	İyi fikir, içeride o kadar kolay hedef olmayız!
+07JAK006	Kilitli. Belki şu adamlardan birinde anahtar kart vardır.
+07JAK007	Daha fazla siper lazım! Gemimize dönelim!
+07JAK008	Bu adamları oyalayabilirsen çekici ışınları ben kapatırım!
+07JAK009	Tamam, Raven's Claw'unki bitti, sıra Falcon'da.
+07JAK010	Tamam, Falcon'unki bitti, sıra Raven's Claw'da.
+07JAK011	Çekici ışınlar kapandı Chewbacca, geliyorum.
+07KYK007	Bir şey mi kaçırdım?
+07KYK008	Ben de seni gördüğüme sevindim, Chewie!
+07KYK009	Galiba bu paralı askerler burada olmamızı istemedi.
+07KYK010	Heh, bir Wookiee'den gelince bu büyük iltifat.
+07JAK012	Sağ ol... galiba.
+07KYK011	Bu paralı askerler ucuz değil; bu tarikatta birinin bolca kredisi olmalı. Ya da daha kötüsü, arkasında Kalıntılar var. Dinle, Luke'a dönüp ona neler olduğunu anlatmalıyız. Leia'ya tarikattan sen bahsedebilir misin?
+07JAK013	Tam o anda gelmeseydi başım epey belaya girecekti.
+07KYK012	Evet, ama Chewie'nin anlattığına bakılırsa sen de kendini iyi savunmuşsun. Aferin.

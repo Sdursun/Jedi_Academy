@@ -1,0 +1,15 @@
+# Jedi Academy, Turkish subtitles: academy5.
+19KYK009	Kurtulduktan sonra her yere baktık, ama Tavion Rosh'u çoktan alıp kaçmıştı.
+19LUK001	Artık bu tarikatın başında kimin olduğunu biliyoruz. Ama bu, neden bu kadar çok Karanlık Güç kullanıcısı olduğunu açıklamıyor.
+19KYK010	Desann'dan kalan Reborn'lardan bazıları onunlaydı. Tarikatçılara gelince, Jaden'ın bir teorisi var.
+19JAK010	Asa Güç'ü depolayabiliyorsa, belki geri de salabilir. Tavion onu müritlerini güçlendirmek için kullanıyor olabilir.
+19LUK002	Müritleri Güç'ün Karanlık Tarafı'yla yozlaştırmak... bu çok şeyi açıklar. Asaya iyice bakabildiniz mi?
+19KYK011	Evet, bahse girerim Ragnos'a aitti. Tavion'u durduracaksak onunla ne yapmayı planladığını çözmemiz gerek.
+19LUK003	Katılıyorum.
+19LUK004	Kaybettiğinin yerine yeni bir ışın kılıcı yapman gerekecek. Biz Tavion'un bir sonraki hamlesini çözmeye çalışırken, Akademi'de daha etkin bir rol üstlenmeni istiyorum.
+19JAK011	Efendim?
+19LUK005	Jaden, Vjun'da son derece iyi iş çıkardın. Üç Karanlık Jedi'la yüzleşip onları yenmek cesaret ve beceri ister. Gösterdiğin çaba için, bir Jedi Şövalyesi olarak saflarımıza katılmaya hazır olduğunu düşünüyorum.
+19KYK012	Tebrikler.
+19JAK012	Evet, Usta Skywalker. İkinize de teşekkürler.
+19KYK013	Jaden, savaştan sonra içinde kaynayan öfkeyi hissettim. Artık bir Jedi Şövalyesi olabilirsin ama Karanlık Taraf'a karşı hâlâ dikkatli olmalısın.
+19JAK013	Evet, Kyle. Seni hayal kırıklığına uğratmamaya çalışacağım.

@@ -1,0 +1,19 @@
+# Jedi Academy, Turkish subtitles: vjun1.
+17KYK005	Harika, görünüşe göre evde biri var. Luke da ne yerler seçiyor ama. O kanyona inip şatoya gizlice girmeye çalışacağız.
+17KYK006	Harika, görünüşe göre evde biri var. Luke da ne yerler seçiyor ama. Şu şatonun dibine ineceğiz.
+17KYK007	Ahh! Bu yağmur asit gibi! Çabuk bir sığınak bul!
+17KYK008	Bir siperden diğerine koşmamız gerekecek. Güç'le kendini korumayı (Protect) öğrendin. Yağmur sana değmesin diye onu kullan.
+17KYK009	Bir siperden diğerine koşmamız gerekecek. Elinden geldiğince yağmurdan uzak dur.
+17KYK010	Görünüşe göre karşılama heyeti geldi.
+17KYK011	Bunlar da ne böyle?
+17KYK012	Böyle berbat ortamlar için tasarlanmış bir tür asker olmalı.
+17KYK013	Bence bu garnizondan uzak duralım. Hedefimiz şato.
+17KYK014	Siper al!
+17KYK015	Galiba artık bizi bekliyorlar...
+17KYK016	Pekala. Önce o turbolazere ulaşıp bombardıman uçağını indirmemiz lazım.
+17KYK017	Tamam, turbolazer bu kapının öbür tarafında olmalı.
+17KYK018	Kilitli!
+17KYK019	Geride bir kontrol odası vardı. Burada bekle, açarsam bana haber ver.
+17JAK001	Tamamdır Kyle, içeri giriyorum.
+17KYK020	Hemen geliyorum.
+17KYK021	Harika atış! Şimdi şatoya gidelim.

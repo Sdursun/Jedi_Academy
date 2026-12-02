@@ -1,0 +1,12 @@
+# Jedi Academy, Turkish subtitles: t1_inter.
+03ROP001	Eğitimin nasıl gidiyor? Beni birkaç ufak işe yolladılar, o kadar, heyecanlı bir şey yok.
+03JE1001	Bende de aynısı. Sanırım eğitim böyle işliyor.
+03ROP002	Bir tek bana öyle oluyor sanıyordum.
+03ROP003	Hiç Usta'nın seni geri tuttuğunu düşündün mü? Hani, fazla güçlenmeyesin diye?
+03JE1002	Neden böyle söylüyorsun?
+03ROP004	Şey... Kyle yeteneklerimi pek geliştiriyor gibi değil. Onunla birkaç göreve çıktım ama gerçekten önemli işlerin hiçbirini bana bırakmıyor.
+03JE1003	Belki seni gözlemliyordur, görevlerini nasıl hallettiğine bakıyordur. Ben olsam dert etmezdim.
+03ROP005	Pek emin değilim. Sen ne düşünüyorsun Jaden?
+03JAK001	Şey, ben...
+03KYK001	Yeniden sahaya dönmeye hazır mısın? Bir şeyi mi böldüm?
+03ROP006	Yok, hiç de değil. Hazırım, gidelim!

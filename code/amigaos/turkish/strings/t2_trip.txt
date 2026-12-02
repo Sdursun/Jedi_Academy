@@ -1,0 +1,18 @@
+# Jedi Academy, Turkish subtitles: t2_trip.
+15PRO001	Bana söylendiğine göre, sizin eğitim seviyenizdeki bir öğrenci bu görevde hiç zorlanmamalı.
+15JAK001	Kıl payı!
+15JAK002	Yuuhuu!
+15JAK003	Hoop!
+15JAK004	Dikkatli olsam iyi olur.
+15JAK005	Görünüşe bakılırsa biri burada olmamı istemiyor.
+15JAK006	Hey!
+15JAK007	Bu adamlar pes etmiyor!
+15ME1001	Jedi sen misin?
+15JAK008	Evet. Ragnos'un Müritleri hakkında bildiğin her şeyi anlat. Ama lütfen çabuk ol, geride biraz başım belaya girdi ve peşimden geliyor olabilir.
+15ME1002	İçeri girelim, orası daha güvenli.
+15ME1003	Tarikat... mutlaka...
+15JAK009	Sith tükürüğü! Buradan çıkmalıyım!
+15JAK010	Galiba o taraftan geri dönemeyeceğim.
+15JAK011	Keskin nişancılar. Harika! Keskin nişancılardan nefret ederim!
+15JAK012	Aşağısı epey uzun...
+15JAK013	Çıkmaz yol...

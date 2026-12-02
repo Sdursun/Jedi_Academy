@@ -1,0 +1,45 @@
+# Jedi Academy, Turkish subtitles: yavin2.
+02KYK001	Ehem. Burası Akademi'deki pek çok eğitim alanından biri. İkinizi ayrı parkurlara koyacağım. Hazır olduğunda, Jaden, şu kapıdan geç.
+02KYK002	Rosh, beni takip et.
+02KYK003	Bu parkur seni temel Güç yeteneklerinle tanıştıracak. Bunlar her Güç kullanıcısının sahip olduğu güçler. Eğitimin ilerledikçe yeni yetenekler öğreneceksin. Hem Aydınlık hem de Karanlık Taraf sana açık olacak. Unutma, yetenekler özünde iyi ya da kötü değildir. Önemli olan onları nasıl kullandığın. Her Jedi doğal olarak Güç'ün farklı alanlarında daha güçlüdür ve neye odaklanacağına sen karar vereceksin.
+02KYK004	Pekala, başlayalım. Bir sonraki alanda birkaç eğitim dronu bulacaksın. Işın kılıcı kullanmayı öğrenmene yardım edecekler. Hazır mısın?
+02ROP001	Hazırım!
+02JAK001	Hazırım.
+02KYK005	İşte dronlar geliyor!
+02ROP002	Bitti!
+02KYK006	İyi iş, Rosh.
+02KYK007	Sen de iyiydin, Jaden.
+02KYK008	Işın kılıcınız paha biçilmez bir araçtır. Kapalıyken bile tehlikeli bir durumu yatıştırabilir. Bu konuda bana güvenin. Eğitiminiz sürdükçe yeni dövüş stilleri öğreneceksiniz. Dövüş sırasında stil değiştirmek rakibinizi şaşırtıp üstünlüğü ele geçirmenizi sağlayabilir.
+02KYK009	Bundan sonra her alanda telsizle konuşacağız. Devam edelim.
+02KYK010	Tamam, Jaden. Vadinin üzerinden atlamak için Güç'ü kullanman gerekiyor. Sorun olmamalı. Düşersen köprüye geri atla ve tekrar dene.
+02KYK011	Buradan çıkıp bir sonraki alana geçmek için Güç İtmesi'ni (Push) kullanman gerekecek.
+02KYK012	Unutma: güçlerinden etkilenebilecek nesneleri algılayabilirsin. Etrafı incele, bakalım göze çarpan bir şey var mı...
+02ROP003	Hey Jaden! Ben parkuru bitirene kadar bu seni oyalar!
+02KYK013	Neden bu kadar geciktin, Jaden?
+02JAK002	Bir şey yok.
+02KYK014	Emin misin?
+02JAK003	Bir şey yoktu dedim.
+02KYK015	Bir sonraki alana geçmek için odanın bir yerindeki bir kolu Güç'le çekmen (Pull) gerekiyor. Ama kola elinle ulaşamazsın. Çevreni dikkatle incelemeyi unutma. Bir görevdeyken kilitli bir kapı bulursan, sorumlu kişiyi ara. Anahtar genelde ondadır.
+02KYK016	Sorunların çözümü her zaman ortada olmaz. Odadan çıkmanın bir yolunu bulabilmek için Güç Algını (Sense) kullan.
+02KYK017	Bitirmek üzeresin. Bir sonraki alanda hızlı hareket etmen gerekecek. Güç'le hızlanarak (Speed) hem bedenen hem zihnen hızlanabilir, karar vermek için kendine daha çok zaman kazanabilirsin.
+02ROP004	Eee, kazandım mı?
+02KYK018	Bu bir yarış değildi.
+02ROP005	Özür dilerim. Ben...
+02KYK019	Özür dilemen gereken kişi ben değilim.
+02JAK004	Önemli değil. Bunun bir yarış olmadığını sen kendin söyledin.
+02ROP006	Hey, sadece şakaydı! Bunun böyle olacağını düşünmemiştim-
+02KYK020	O droid Luke'un eğitim ayarına kurulu olsaydı Jaden'ı öldürürdü. Ne düşünüyordun?
+02ROP007	Jaden, çok özür dilerim. İnanamıyorum, ben... yani niyetim...
+02JAK005	Boş ver, Rosh.
+02KYK021	Jaden, kızmakta haklısın, ama inan bana, o duyguyu beslemek istemezsin.
+02JAK006	Anlıyorum, Usta Katarn.
+02JAK007	Özrün kabul edildi, Rosh.
+02KYK022	Güzel, bu iş halloldu. Ve unutma, bana Kyle de.
+02JAK008	Evet Us-... Kyle.
+02ROP008	Tabii, Kyle!
+02KYK023	Tamam, ikiniz de öğrendiklerinizi kullanmaya hazırsınız. Bakalım gerçek dünyada nasıl olacaksınız.
+02LUK001	Kyle. Tapınakta bulduğumuz giysideki o tuhaf işareti araştırdım. Neredeyse beş bin yıl önce ölmüş bir Sith Lordu olan Marka Ragnos'un sembolü.
+02KYK024	Beş bin yıl mı, ciddi misin? Dur, tabii ki ciddisin...
+02LUK002	Öğrencilerini eğitirken, Ragnos'la bağlantılı bir grup hakkında bilgi bulmaya bak.
+02KYK025	Tabii Luke.
+02KYK026	Jedi olma yolculuğu tek bir adımla başlar. Ki belirtmem gerekir, o adımı sen henüz atmadın. Kıpırda, Jaden.

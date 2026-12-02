@@ -1,0 +1,9 @@
+# Jedi Academy, Turkish subtitles: t3_stamp.
+25JAK001	Evet, kaptanın tarikatçıları gördüğü yer burası... Pek de öyle görünmüyor-
+25JAK002	Bu hiç iyi değil!
+25JAK003	Belki şu yakıt tankları onu yavaşlatır!
+25JAK004	Ben ona ne yaptım ki?!
+25JAK005	Onu durduramıyorum!
+25JAK006	Belki onu şu konteynerlerle kapının arasında sıkıştırabilirim...
+25JAK007	Bu da olur.
+25KYK001	Bu sefer tetikte ol. Tanaab'da Ragnos'un Müritleri varsa, muhtemelen sadece oradan geçmiyorlardır.

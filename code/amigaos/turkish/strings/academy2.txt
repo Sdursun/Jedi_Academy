@@ -1,0 +1,21 @@
+# Jedi Academy, Turkish subtitles: academy2.
+09LUK001	Sizi buraya... rahatsız edici bir haberi iletmek için çağırdım. Biri kişisel kayıtlarıma sızdı ve Güç'le güçlü bir bağ hissettiğim yerlerle ilgili çok hassas bilgilere ulaştı. Cloud City, Hoth ve Byss gibi yerler.
+09ROP001	Bundan ne çıkarabilirler ki, bir gezi rotasından başka?
+09KYK001	Çok kötü bir şey.
+09LUK002	Jaden'ın gördüğü asanın, Massassi Tapınağı'ndaki kalıntı Güç enerjisini emmek için bir şekilde kullanıldığına inanıyorum.
+09JE1001	Güç'ü emmek mi? Bunu nasıl yapabilir ki biri?
+09LUK003	Emin değilim. Ama Jedi Holocron'undan, geçmişte Güç enerjisini emip depolayabilen aygıtlar yapıldığını öğrendim.
+09KYK002	Jaden'ın gördüğü o kişiler, o asayla Güç enerjisi toplamanın bir yolunu bulmuş olabilir.
+09LUK004	Bu da gerçekten tehlikeli olabilir.
+09JAK001	Peki ne yapacağız?
+09LUK005	Kayıtlarımdaki tüm yerleri araştırmamız gerekecek. Buna siz öğrencilerin hepsi de dahil. Corran, sen Wayland'e gidiyorsun. Kyle, senin Jedi Vadisi'ne bakmanı istiyorum...
+09ROP002	Sonunda biraz gerçek macera!
+09JAK002	Neden Güç enerjisi çalıyor olsunlar ki?
+09ROP003	Bilmem. Çok fazla dert ediyorsun Jaden. Bahse girerim bu tarikatçılar bir Jedi'ın karşısında duramaz.
+09JAK003	Ama biz daha Jedi değiliz. Sadece öğrenciyiz.
+09KYK003	'Sadece' öğrenci olabilirsiniz, ama ikiniz de yolu yarılamışsınız. Acele etmeyin.
+09LUK006	Jaden, seni Obi-Wan Kenobi'yi gördüğüm Hoth'a gönderiyorum. Orada oldukça güçlü bir aura olduğunu düşünüyorum.
+09LUK007	Rosh, seni Byss gezegeninin kalıntılarına gönderiyorum. Çok uzak bir yer, tarikatın oraya gittiğini sanmıyorum. Fazla kalma; İmparatorluk Kalıntıları hâlâ o bölgede faaliyette olabilir.
+09ROP004	Sorun değil.
+09LUK008	O halde hepiniz tamam. Güç hepinizle olsun.
+09ROP005	Bol şans. Yardıma ihtiyacın olursa beni çağır.
