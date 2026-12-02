@@ -780,11 +780,11 @@ static void Player_RestoreFromPrevLevel(gentity_t *ent, SavedGameJustLoaded_e eS
 			}
 			ent->client->ps.saber[1].name=0;
 			//NOTE: if sscanf can get a "(null)" out of strings that had NULL string pointers plugged into the original string
-			if ( saber0Name[0] && Q_stricmp( "(null)", saber0Name ) != 0 )
+			if ( saber0Name[0] && Q_stricmp( "(null)", saber0Name ) != 0 && Q_stricmp( "null", saber0Name ) != 0 )
 			{
 				ent->client->ps.saber[0].name = G_NewString( saber0Name );
 			}
-			if ( saber1Name[0] && Q_stricmp( "(null)", saber1Name ) != 0 )
+			if ( saber1Name[0] && Q_stricmp( "(null)", saber1Name ) != 0 && Q_stricmp( "null", saber1Name ) != 0 )
 			{//have a second saber
 				ent->client->ps.saber[1].name = G_NewString( saber1Name );
 				ent->client->ps.dualSabers = qtrue;

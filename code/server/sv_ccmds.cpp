@@ -147,7 +147,7 @@ void SV_Player_EndOfLevelSave(void)
 						pState->forcePowerRegenRate,
 						pState->forcePowerRegenAmount,
 						//saber 1 data
-						pState->saber[0].name,
+						pState->saber[0].name ? pState->saber[0].name : "(null)",
 						pState->saber[0].blade[0].active,
 						pState->saber[0].blade[1].active,
 						pState->saber[0].blade[2].active,
@@ -165,7 +165,9 @@ void SV_Player_EndOfLevelSave(void)
 						pState->saber[0].blade[6].color,
 						pState->saber[0].blade[7].color,
 						//saber 2 data
-						pState->saber[1].name,
+						/* "(null)" by hand: libnix prints a NULL string as "null", which the
+						   reader (Player_RestoreFromPrevLevel) took for a second saber */
+						pState->saber[1].name ? pState->saber[1].name : "(null)",
 						pState->saber[1].blade[0].active,
 						pState->saber[1].blade[1].active,
 						pState->saber[1].blade[2].active,
