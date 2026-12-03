@@ -562,12 +562,193 @@ void CM_TraceThroughPatch( traceWork_t *tw, cPatch_t *patch ) {
 }
 
 
+#ifdef __amigaos__
+/*
+AmigaOS port: CM_TraceThroughBrush in two parts, the sides loop without
+floating point compares. Measured on the A1200 (Emu68) with a benchmark of
+random box brushes and traces:
+- most calls end at the bounds test (89 % in jatfight), but the function
+  saved and restored six FPU registers (fmovem) around it, which made such
+  a call cost about 280 ns. The bounds test now runs in CM_TraceThroughBrush, which needs no
+  FPU registers saved, and the sides in CM_AmigaTraceThroughBrushSides:
+  about 130 ns. (Comparing the bounds as integers was slower than fcmp.)
+- in the sides loop an fcmp + fbcc costs about 20 ns and a taken branch
+  about 28 ns (tests/emubench.c), and the original took four of them for a
+  side the trace does not cross, the usual case. d1 and d2 are single
+  floats: their bits as integers order the same way, so d > 0 is bits > 0
+  (-0 has the sign bit set), and with d1 > 0, d2 >= d1 and d2 >= 0.125 are
+  integer compares of the bits as well. The flags are computed without
+  branches, so a side that is not crossed costs the loop branch only;
+  the sides that are crossed take the original code. About 13 % less time
+  for a call that reaches the sides.
+The results are the same: checked against the original on the A1200 (both
+run on every call, 1.9 million calls, no difference). Build cm_trace.cpp
+with CM_AMIGA_BENCH to time both on the game's own traces: the first 20000
+box traces after 20000 are recorded and replayed five times with each
+(jatfight: original 3000 ms, Amiga 2545 ms, the same results).
+*/
+static inline int CM_AmigaFloatBits( float f )
+{
+	int i;
+	__asm__( "fmove.s %1,%0" : "=d" ( i ) : "f" ( f ) );
+	return i;
+}
+
+#define CM_AMIGA_SURFACE_CLIP_EPSILON_BITS	0x3e000000	// 0.125f
+
+static __attribute__((noinline)) void CM_AmigaTraceThroughBrushSides( traceWork_t *tw, cbrush_t *brush )
+{
+	int				i;
+	cplane_t		*plane, *clipplane;
+	float			dist;
+	float			enterFrac, leaveFrac;
+	float			d1, d2;
+	int				getout, startout;
+	float			f;
+	cbrushside_t	*side, *leadside;
+
+	enterFrac = -1.0;
+	leaveFrac = 1.0;
+	clipplane = NULL;
+
+	c_brush_traces++;
+
+	getout = 0;
+	startout = 0;
+
+	leadside = NULL;
+
+	for ( i = 0 ; i < brush->numsides ; i++ ) {
+		side = brush->sides + i;
+		plane = side->plane;
+
+		// adjust the plane distance apropriately for mins/maxs
+		dist = plane->dist - DotProduct( tw->offsets[ plane->signbits ], plane->normal );
+
+		// start and end read from memory for every side: kept in FPU
+		// registers they leave too few for the sums, and gcc moves those
+		// through data registers, which is slow on Emu68
+		const float	*se = tw->start;
+		__asm__( "" : "+a" ( se ) );
+		d1 = DotProduct( se, plane->normal ) - dist;
+		d2 = DotProduct( se + 3, plane->normal ) - dist;
+
+		const int b1 = CM_AmigaFloatBits( d1 );
+		const int b2 = CM_AmigaFloatBits( d2 );
+		const int out1 = b1 > 0;	// d1 > 0
+		const int out2 = b2 > 0;	// d2 > 0
+
+		getout |= out2;		// endpoint is not in solid
+		startout |= out1;
+
+		// if it doesn't cross the plane, the plane isn't relevent (the empty
+		// asm keeps gcc from splitting the flags into branches again)
+		int	touches = out1 | out2;
+		__asm__( "" : "+d" ( touches ) );
+		if ( __builtin_expect( !touches, 1 ) ) {
+			continue;
+		}
+
+		// if completely in front of face, no intersection with the entire brush
+		// (needs d1 > 0, so it is only tested here)
+		int	front = out1 & ( ( b2 >= CM_AMIGA_SURFACE_CLIP_EPSILON_BITS ) | ( b2 >= b1 ) );
+		__asm__( "" : "+d" ( front ) );
+		if ( front ) {
+			return;
+		}
+
+		// crosses face
+		if (d1 > d2) {	// enter
+			f = (d1-SURFACE_CLIP_EPSILON) / (d1-d2);
+			if ( f < 0 ) {
+				f = 0;
+			}
+			if (f > enterFrac) {
+				enterFrac = f;
+				clipplane = plane;
+				leadside = side;
+			}
+		} else {	// leave
+			f = (d1+SURFACE_CLIP_EPSILON) / (d1-d2);
+			if ( f > 1 ) {
+				f = 1;
+			}
+			if (f < leaveFrac) {
+				leaveFrac = f;
+			}
+		}
+	}
+
+	//
+	// all planes have been checked, and the trace was not
+	// completely outside the brush
+	//
+	if (!startout) {	// original point was inside brush
+		tw->trace.startsolid = qtrue;
+		tw->trace.contents |= brush->contents;	//note, we always want to know the contents of something we're inside of
+		if (!getout)
+		{	//endpoint was inside brush
+			tw->trace.allsolid = qtrue;
+			tw->trace.fraction = 0;
+		}
+		return;
+	}
+
+	if (enterFrac < leaveFrac) {
+		if (enterFrac > -1 && enterFrac < tw->trace.fraction) {
+			if (enterFrac < 0) {
+				enterFrac = 0;
+			}
+			tw->trace.fraction = enterFrac;
+			tw->trace.plane = *clipplane;
+			tw->trace.surfaceFlags = cmg.shaders[leadside->shaderNum].surfaceFlags;
+			tw->trace.contents = brush->contents;
+		}
+	}
+}
+
+static inline __attribute__((always_inline)) void CM_AmigaTraceThroughBrush( traceWork_t *tw, cbrush_t *brush )
+{
+	if ( !brush->numsides ) {
+		return;
+	}
+
+	// I'm not sure if test is strictly correct.  Are all
+	// bboxes axis aligned?  Do I care?  It seems to work
+	// good enough...
+	if ( tw->bounds[0][0] > brush->bounds[1][0]
+		|| tw->bounds[0][1] > brush->bounds[1][1]
+		|| tw->bounds[0][2] > brush->bounds[1][2]
+		|| tw->bounds[1][0] < brush->bounds[0][0]
+		|| tw->bounds[1][1] < brush->bounds[0][1]
+		|| tw->bounds[1][2] < brush->bounds[0][2]
+		) {
+		return;
+	}
+
+	CM_AmigaTraceThroughBrushSides( tw, brush );
+}
+#endif
+
 /*
 ================
 CM_TraceThroughBrush
 ================
 */
 void CM_TraceThroughBrush( traceWork_t *tw, cbrush_t *brush ) {
+#ifdef __amigaos__
+#if defined( CM_AMIGA_BENCH )
+	extern int cmAmigaBenchOriginal, cmAmigaBenchCalls;
+	cmAmigaBenchCalls++;
+	if ( !cmAmigaBenchOriginal ) {
+		CM_AmigaTraceThroughBrush( tw, brush );
+		return;
+	}
+#else
+	CM_AmigaTraceThroughBrush( tw, brush );
+	return;
+#endif
+#endif
 	int			i;
 	cplane_t	*plane, *clipplane;
 	float		dist;
@@ -955,6 +1136,37 @@ void CM_CalcExtents(const vec3_t start, const vec3_t end, const traceWork_t *tw,
 CM_BoxTrace
 ==================
 */
+#ifdef CM_AMIGA_BENCH
+// records the game's first CM_BENCH_N box traces, then replays them with the
+// original CM_TraceThroughBrush and the Amiga one and prints the times
+#define CM_BENCH_N	20000
+int cmAmigaBenchOriginal, cmAmigaBenchCalls;
+static struct { vec3_t start, end, mins, maxs; clipHandle_t model; int mask; } cmBench[CM_BENCH_N];
+static int cmBenchCount, cmBenchDone, cmBenchSkip = 20000;	// skip loading and the start
+extern int c_brush_traces;
+static void CM_AmigaBenchRun( void )
+{
+	int		mode, rep, k;
+	cmBenchDone = 1;
+	for ( mode = 0 ; mode < 6 ; mode++ ) {
+		unsigned int	sum = 0;
+		const int		calls0 = cmAmigaBenchCalls, pass0 = c_brush_traces;
+		const int		t0 = Sys_Milliseconds();
+		cmAmigaBenchOriginal = !( mode & 1 );
+		for ( rep = 0 ; rep < 5 ; rep++ ) {
+			for ( k = 0 ; k < CM_BENCH_N ; k++ ) {
+				trace_t	tr;
+				CM_BoxTrace( &tr, cmBench[k].start, cmBench[k].end, cmBench[k].mins, cmBench[k].maxs, cmBench[k].model, cmBench[k].mask );
+				sum = sum * 31 + *(unsigned int *)&tr.fraction + tr.contents + tr.surfaceFlags + tr.startsolid * 7 + tr.allsolid * 13;
+			}
+		}
+		Com_Printf( "CMBENCH %s %d ms, %d brush calls, %d past bounds, sum %08x\n", cmAmigaBenchOriginal ? "original" : "amiga   ",
+			Sys_Milliseconds() - t0, cmAmigaBenchCalls - calls0, c_brush_traces - pass0, sum );
+	}
+	cmAmigaBenchOriginal = 0;
+}
+#endif
+
 void CM_BoxTrace( trace_t *results, const vec3_t start, const vec3_t end,
 						  const vec3_t mins, const vec3_t maxs,
 						  clipHandle_t model, int brushmask) {
@@ -963,6 +1175,20 @@ void CM_BoxTrace( trace_t *results, const vec3_t start, const vec3_t end,
 	vec3_t		offset;
 	cmodel_t	*cmod;
 	clipMap_t	*local = 0;
+
+#ifdef CM_AMIGA_BENCH
+	if ( !cmBenchDone && --cmBenchSkip < 0 ) {
+		cmBench[cmBenchCount].model = model;
+		cmBench[cmBenchCount].mask = brushmask;
+		VectorCopy( start, cmBench[cmBenchCount].start );
+		VectorCopy( end, cmBench[cmBenchCount].end );
+		if ( mins ) VectorCopy( mins, cmBench[cmBenchCount].mins ); else VectorClear( cmBench[cmBenchCount].mins );
+		if ( maxs ) VectorCopy( maxs, cmBench[cmBenchCount].maxs ); else VectorClear( cmBench[cmBenchCount].maxs );
+		if ( ++cmBenchCount == CM_BENCH_N ) {
+			CM_AmigaBenchRun();
+		}
+	}
+#endif
 
 	cmod = CM_ClipHandleToModel( model, &local );
 
