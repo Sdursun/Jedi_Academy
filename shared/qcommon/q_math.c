@@ -1337,11 +1337,22 @@ void VectorRotate( const vec3_t in, matrix3_t matrix, vec3_t out )
 	out[2] = DotProduct( in, matrix[2] );
 }
 
+#ifdef __amigaos__
+// AmigaOS port: sinf and cosf of one angle with one argument reduction
+// (code/amigaos/amiga_libfix.c)
+void Amiga_SinCosf( float x, float *sn, float *cs );
+#endif
+
 void AngleVectors( const vec3_t angles, vec3_t forward, vec3_t right, vec3_t up) {
 	float		angle;
 	static float		sr, sp, sy, cr, cp, cy;
 	// static to help MS compiler fp bugs
 
+#ifdef __amigaos__
+	Amiga_SinCosf( angles[YAW] * (M_PI*2 / 360), &sy, &cy );
+	Amiga_SinCosf( angles[PITCH] * (M_PI*2 / 360), &sp, &cp );
+	Amiga_SinCosf( angles[ROLL] * (M_PI*2 / 360), &sr, &cr );
+#else
 	angle = angles[YAW] * (M_PI*2 / 360);
 	sy = sinf(angle);
 	cy = cosf(angle);
@@ -1351,6 +1362,7 @@ void AngleVectors( const vec3_t angles, vec3_t forward, vec3_t right, vec3_t up)
 	angle = angles[ROLL] * (M_PI*2 / 360);
 	sr = sinf(angle);
 	cr = cosf(angle);
+#endif
 
 	if (forward)
 	{

@@ -109,14 +109,134 @@ double rint(double x)
  * into a call to sqrtf, i.e. into infinite recursion.
  */
 float sqrtf(float x)          { return (float)__builtin_sqrt((double)x); }
-float sinf(float x)           { return (float)sin(x); }
-float cosf(float x)           { return (float)cos(x); }
 float tanf(float x)           { return (float)tan(x); }
 float asinf(float x)          { return (float)asin(x); }
 float acosf(float x)          { return (float)acos(x); }
 float atanf(float x)          { return (float)atan(x); }
 float atan2f(float y, float x){ return (float)atan2(y, x); }
-float floorf(float x)         { return (float)floor(x); }
+
+/*
+ * sinf, cosf and floorf on the FPU. Through sin/cos/floor each call went to
+ * mathieeedoubtrans.library (the 68040 has no fsin), and they are called a
+ * lot: AngleVectors (6 per call: entities, bone matrices, particles, Pmove),
+ * the scrolling texture coordinates (floorf): together ~2.5% of the frame
+ * on the A1200 (pcsample, 0.1.133).
+ *
+ * The argument is reduced by multiples of pi/2 in double (fdlibm's two-part
+ * pi/2), and sin/cos of the rest, |r| < pi/2, come from their Taylor series
+ * to r^15 / r^16: off by less than 1e-11, far below a float's precision.
+ * The quotient goes to an integer with a plain fmove.l, which rounds by the
+ * FPCR (libnix leaves it at round toward zero; to nearest works as well: it
+ * only makes |r| smaller). Arguments too large for that, and NaN, take the
+ * library path as before.
+ */
+static inline long Amiga_FtoL(double d)
+{
+	long i;
+
+	__asm__("fmove.l %1,%0" : "=d" (i) : "f" (d));
+	return i;
+}
+
+static double Amiga_SinPoly(double r, double z)
+{
+	return r + r * z * (-1.0 / 6 + z * (1.0 / 120 + z * (-1.0 / 5040 + z * (1.0 / 362880
+		+ z * (-1.0 / 39916800 + z * (1.0 / 6227020800.0 + z * (-1.0 / 1307674368000.0)))))));
+}
+
+static double Amiga_CosPoly(double z)
+{
+	return 1.0 + z * (-1.0 / 2 + z * (1.0 / 24 + z * (-1.0 / 720 + z * (1.0 / 40320
+		+ z * (-1.0 / 3628800 + z * (1.0 / 479001600.0 + z * (-1.0 / 87178291200.0
+		+ z * (1.0 / 20922789888000.0))))))));
+}
+
+#define AMIGA_PIO2_HI 1.57079632673412561417e+00
+#define AMIGA_PIO2_LO 6.07710050650619224932e-11
+
+/* sin and cos of d with one reduction (|d| < 1e9) */
+static void Amiga_SinCos(double d, double *sn, double *cs)
+{
+	const long k = Amiga_FtoL(d * 0.63661977236758134);	// 2/pi
+	const double r = (d - (double)k * AMIGA_PIO2_HI) - (double)k * AMIGA_PIO2_LO;
+	const double z = r * r;
+	const int q = k & 3;
+	static const double sign[4] = { 1.0, 1.0, -1.0, -1.0 };
+	double v[2];
+
+	// quadrant q: sin = (s, c, -s, -c)[q], cos = (c, -s, -c, s)[q]; picked
+	// through memory, not with branches (205 ns instead of 285 on the A1200)
+	v[0] = Amiga_SinPoly(r, z);
+	v[1] = Amiga_CosPoly(z);
+	*sn = v[q & 1] * sign[q];
+	*cs = v[(q & 1) ^ 1] * sign[(q + 1) & 3];
+}
+
+float sinf(float x)
+{
+	const double d = x;
+	long k;
+	double r, z;
+
+	if (!(__builtin_fabs(d) < 1.0e9))
+		return (float)sin(d);
+	k = Amiga_FtoL(d * 0.63661977236758134);	// 2/pi
+	r = (d - (double)k * AMIGA_PIO2_HI) - (double)k * AMIGA_PIO2_LO;
+	z = r * r;
+	switch (k & 3) {
+	case 0:  return (float)Amiga_SinPoly(r, z);
+	case 1:  return (float)Amiga_CosPoly(z);
+	case 2:  return (float)-Amiga_SinPoly(r, z);
+	default: return (float)-Amiga_CosPoly(z);
+	}
+}
+
+float cosf(float x)
+{
+	const double d = x;
+	long k;
+	double r, z;
+
+	if (!(__builtin_fabs(d) < 1.0e9))
+		return (float)cos(d);
+	k = Amiga_FtoL(d * 0.63661977236758134);
+	r = (d - (double)k * AMIGA_PIO2_HI) - (double)k * AMIGA_PIO2_LO;
+	z = r * r;
+	switch (k & 3) {
+	case 0:  return (float)Amiga_CosPoly(z);
+	case 1:  return (float)-Amiga_SinPoly(r, z);
+	case 2:  return (float)-Amiga_CosPoly(z);
+	default: return (float)Amiga_SinPoly(r, z);
+	}
+}
+
+/* For shared/qcommon/q_math.c's AngleVectors: sinf and cosf of one angle. */
+void Amiga_SinCosf(float x, float *sn, float *cs)
+{
+	double s, c;
+
+	if (!(__builtin_fabs((double)x) < 1.0e9)) {
+		*sn = (float)sin(x);
+		*cs = (float)cos(x);
+		return;
+	}
+	Amiga_SinCos(x, &s, &c);
+	*sn = (float)s;
+	*cs = (float)c;
+}
+
+// From 2^23 on every float is an integer (and NaN/inf go back unchanged).
+float floorf(float x)
+{
+	float f;
+
+	if (!(__builtin_fabs(x) < 8388608.0f))
+		return x;
+	f = (float)Amiga_FtoL(x);	// toward zero or to nearest: off by at most one
+	if (f > x)
+		f -= 1.0f;
+	return f == x ? x : f;		// keeps -0.0
+}
 float ceilf(float x)          { return (float)ceil(x); }
 float rintf(float x)          { return (float)rint(x); }
 float fabsf(float x)          { return x < 0 ? -x : x; }
@@ -207,8 +327,20 @@ double _Complex cexp(double _Complex z)
 
 float _Complex cexpf(float _Complex z)
 {
-	double e = exp((double)__real__ z);
+	double e;
 	float _Complex r;
+
+	// gcc's sincos: no exp(0), one reduction (the sprites and RB_SurfaceEntity
+	// rotate by an angle this way)
+	if (__real__ z == 0.0f && __builtin_fabs((double)__imag__ z) < 1.0e9) {
+		double sn, cs;
+
+		Amiga_SinCos(__imag__ z, &sn, &cs);
+		__real__ r = (float)cs;
+		__imag__ r = (float)sn;
+		return r;
+	}
+	e = exp((double)__real__ z);
 
 	__real__ r = (float)(e * cos((double)__imag__ z));
 	__imag__ r = (float)(e * sin((double)__imag__ z));
