@@ -117,12 +117,53 @@ int CM_PointLeafnum_r( const vec3_t p, int num, clipMap_t *local ) {
 	return -1 - num;
 }
 
+#ifdef __amigaos__
+/*
+AmigaOS port: the leaf of a point, remembered. cgame's CG_DrawMiscEnts asks
+SV_inPVS about every static model (trees, rocks) from the view origin in
+every frame, and SV_inPVS walks the BSP down for both points: ~1% of the
+frame on the A1200 (pcsample, 0.1.134), for points that do not move. A
+direct-mapped cache keyed by the exact bits of the point; cm_amigaLeafGen
+(cm_load.cpp) empties it when a map is loaded or cleared.
+*/
+#define CM_AMIGA_LEAFCACHE	8192
+
+typedef struct {
+	int		p[3];		// the bits of the floats
+	int		leaf;
+	int		gen;
+} cmAmigaLeaf_t;
+
+static cmAmigaLeaf_t	cm_amigaLeafCache[CM_AMIGA_LEAFCACHE];
+int						cm_amigaLeafGen = 1;
+
+int CM_PointLeafnum( const vec3_t p ) {
+	if ( !cmg.numNodes ) {	// map not loaded
+		return 0;
+	}
+
+	const int *bits = (const int *)p;
+	unsigned int h = (unsigned int)bits[0] * 73856093u ^ (unsigned int)bits[1] * 19349663u ^ (unsigned int)bits[2] * 83492791u;
+	cmAmigaLeaf_t *e = &cm_amigaLeafCache[( h ^ ( h >> 10 ) ^ ( h >> 20 ) ) & ( CM_AMIGA_LEAFCACHE - 1 )];
+
+	if ( e->gen == cm_amigaLeafGen && e->p[0] == bits[0] && e->p[1] == bits[1] && e->p[2] == bits[2] ) {
+		return e->leaf;
+	}
+	e->p[0] = bits[0];
+	e->p[1] = bits[1];
+	e->p[2] = bits[2];
+	e->leaf = CM_PointLeafnum_r( p, 0, &cmg );
+	e->gen = cm_amigaLeafGen;
+	return e->leaf;
+}
+#else
 int CM_PointLeafnum( const vec3_t p ) {
 	if ( !cmg.numNodes ) {	// map not loaded
 		return 0;
 	}
 	return CM_PointLeafnum_r (p, 0, &cmg);
 }
+#endif
 
 
 /*

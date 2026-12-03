@@ -838,6 +838,10 @@ static void CM_LoadMap_Actual( const char *name, qboolean clientload, int *check
 //
 void CM_LoadMap( const char *name, qboolean clientload, int *checksum, qboolean subBSP )
 {
+#ifdef __amigaos__
+	extern int cm_amigaLeafGen;
+	cm_amigaLeafGen++;	// cm_test.cpp's leaf cache
+#endif
 	if (subBSP)
 	{
 		Com_DPrintf("^5CM_LoadMap->CMLoadSubBSP(%s, %i)\n", name, qfalse);
@@ -885,6 +889,10 @@ void CM_ClearMap( void )
 {
 	int		i;
 
+#ifdef __amigaos__
+	extern int cm_amigaLeafGen;
+	cm_amigaLeafGen++;	// cm_test.cpp's leaf cache
+#endif
 	CM_OrOfAllContentsFlagsInMap = CONTENTS_BODY;
 
 	memset( &cmg, 0, sizeof( cmg ) );
