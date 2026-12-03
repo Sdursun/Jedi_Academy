@@ -1043,6 +1043,133 @@ void RB_CalcRotateTexCoords( float degsPerSecond, float *st )
 */
 vec3_t lightOrigin = { -960, 1980, 96 };		// FIXME: track dynamically
 
+#ifdef __amigaos__
+/*
+AmigaOS port: the vertex lighting of models, written for Emu68's JIT
+(tests/emubench on the A1200: a taken conditional branch ~28 ns, an FPU
+compare and branch ~20 ns, gcc's (long)f with its FPCR switching up to
+~78 ns, a float multiply ~2 ns; values going between FPU and data registers
+in a dependent chain also cost). RB_CalcDiffuseColor took ~135 ns a vertex,
+this one ~90 (the same loop in a test program).
+- a float goes to int with a plain fmove.l: libnix leaves the FPCR rounding
+  toward zero, which makes it the same as the cast. RB_AmigaRoundsToZero
+  checks that once per call; in another mode the original code runs;
+- clamping to 255 and choosing ambientLightInt for a vertex facing away are
+  masks, not branches; floats stay in FPU registers;
+- Q_rsqrt is inline (the same operations).
+*/
+static inline qboolean RB_AmigaRoundsToZero( void )
+{
+	unsigned int fpcr;
+
+	__asm__ __volatile__( "fmove.l %%fpcr,%0" : "=d" ( fpcr ) );
+	return ( fpcr & 0x30 ) == 0x10 ? qtrue : qfalse;
+}
+
+static inline int RB_AmigaFtoi( float f )
+{
+	int i;
+
+	__asm__( "fmove.l %1,%0" : "=d" ( i ) : "f" ( f ) );
+	return i;
+}
+
+// min( i, 255 ): a compare and a mask (scc) instead of a branch
+static inline int RB_AmigaClamp255( int i )
+{
+	const int m = -( i > 255 );
+	return ( i & ~m ) | ( 255 & m );
+}
+
+// the bits of a float; through asm, so that gcc keeps using the float in an FPU register
+static inline int RB_AmigaFloatBits( float f )
+{
+	int i;
+
+	__asm__( "fmove.s %1,%0" : "=d" ( i ) : "f" ( f ) );
+	return i;
+}
+
+static inline float RB_AmigaRsqrt( float number )
+{
+	byteAlias_t	t;
+	float		x2, y;
+
+	x2 = number * 0.5F;
+	t.f = number;
+	t.i = 0x5f3759df - ( t.i >> 1 );
+	y = t.f;
+	y = y * ( 1.5F - ( x2 * y * y ) );
+	return y;
+}
+
+/*
+RB_CalcSpecularAlpha for a model: its light direction is the same for every
+vertex. The light direction and the view origin are read from memory in the
+loop: kept in registers they left gcc too few FPU registers, and it moved
+floats through data registers (a test program: 208 ns a vertex before,
+186 with them in registers, 132 like this).
+*/
+static void RB_AmigaCalcSpecularAlpha( unsigned char *alphas, const float *L )
+{
+	const float		*O = backEnd.ori.viewOrigin;
+	const float		*v = tess.xyz[0];
+	const float		*n = tess.normal[0];
+	const int		numVertexes = tess.numVertexes;
+	int				i;
+
+	alphas += 3;
+	for ( i = 0; i < numVertexes; i++, v += 4, n += 4, alphas += 4 ) {
+		float	d, l, rx, ry, rz, vx, vy, vz, ilength;
+
+		vx = O[0] - v[0];
+		vy = O[1] - v[1];
+		vz = O[2] - v[2];
+		ilength = RB_AmigaRsqrt( vx * vx + vy * vy + vz * vz );
+
+		d = 2 * ( n[0] * L[0] + n[1] * L[1] + n[2] * L[2] );
+		rx = n[0] * d - L[0];
+		ry = n[1] * d - L[1];
+		rz = n[2] * d - L[2];
+
+		l = rx * vx + ry * vy + rz * vz;
+		l *= ilength;
+		l = ( l + fabsf( l ) ) * 0.5f;		// l < 0: 0
+		l = l * l;
+		l = l * l;
+		*alphas = RB_AmigaClamp255( RB_AmigaFtoi( l * 255 ) );
+	}
+}
+
+static void RB_AmigaCalcDiffuseColor( unsigned char *colors )
+{
+	const trRefEntity_t	*ent = backEnd.currentEntity;
+	const unsigned int	ambientLightInt = ent->ambientLightInt;
+	const float			ar = ent->ambientLight[0], ag = ent->ambientLight[1], ab = ent->ambientLight[2];
+	const float			dr = ent->directedLight[0], dg = ent->directedLight[1], db = ent->directedLight[2];
+	const float			lx = ent->lightDir[0], ly = ent->lightDir[1], lz = ent->lightDir[2];
+	const float			*normal = tess.normal[0];
+	unsigned int		*out = (unsigned int *)colors;
+	const int			numVertexes = tess.numVertexes;
+	int					i;
+
+	for ( i = 0; i < numVertexes; i++, normal += 4, out++ )
+	{
+		const float		incoming = normal[0] * lx + normal[1] * ly + normal[2] * lz;
+		int				r, g, b;
+		unsigned int	lit, mask;
+
+		r = RB_AmigaClamp255( RB_AmigaFtoi( ar + incoming * dr ) );
+		g = RB_AmigaClamp255( RB_AmigaFtoi( ag + incoming * dg ) );
+		b = RB_AmigaClamp255( RB_AmigaFtoi( ab + incoming * db ) );
+		lit = ( (unsigned int)( r & 255 ) << 24 ) | ( ( g & 255 ) << 16 ) | ( ( b & 255 ) << 8 ) | 255;
+		mask = -(unsigned int)( RB_AmigaFloatBits( incoming ) > 0 );	// incoming > 0
+		*out = ( lit & mask ) | ( ambientLightInt & ~mask );
+	}
+}
+
+#endif
+
 void RB_CalcSpecularAlpha( unsigned char *alphas ) {
 	int			i;
 	float		*v, *normal;
@@ -1051,6 +1178,16 @@ void RB_CalcSpecularAlpha( unsigned char *alphas ) {
 	int			b;
 	vec3_t		lightDir;
 	int			numVertexes;
+
+#ifdef __amigaos__
+	if ( backEnd.currentEntity &&
+		( backEnd.currentEntity->e.hModel || backEnd.currentEntity->e.ghoul2 ) &&
+		RB_AmigaRoundsToZero() )
+	{
+		RB_AmigaCalcSpecularAlpha( alphas, backEnd.currentEntity->lightDir );
+		return;
+	}
+#endif
 
 	v = tess.xyz[0];
 	normal = tess.normal[0];
@@ -1103,6 +1240,7 @@ void RB_CalcSpecularAlpha( unsigned char *alphas ) {
 **
 ** The basic vertex lighting calc
 */
+
 void RB_CalcDiffuseColor( unsigned char *colors )
 {
 	int				i, j;
@@ -1114,6 +1252,13 @@ void RB_CalcDiffuseColor( unsigned char *colors )
 	vec3_t			lightDir;
 	vec3_t			directedLight;
 	int				numVertexes;
+
+#ifdef __amigaos__
+	if ( RB_AmigaRoundsToZero() ) {
+		RB_AmigaCalcDiffuseColor( colors );
+		return;
+	}
+#endif
 
 	ent = backEnd.currentEntity;
 	ambientLightInt = ent->ambientLightInt;
