@@ -1007,6 +1007,25 @@ static void RB_AmigaSurfaceTriangles( srfTriangles_t *srf )
 	for ( numLightmaps = 0 ; numLightmaps < MAXLIGHTMAPS && shader->lightmapIndex[numLightmaps] >= 0 ; numLightmaps++ ) {
 	}
 
+	/*
+	0.1.123: ComputeFinalVertexColor for LIGHTMAP_BY_VERTEX surfaces (about
+	two thirds of this function's time in jatai2) with what it reads per
+	vertex read once per surface (r_fullbright, the styles, their colours)
+	and the clamp in integers: Com_Clamp( 0, 255, r >> 8 ) converted the sum
+	to float, compared it with fcmp/fbcc and converted back with gcc's FPCR
+	sequence, three times per vertex. The sums are at most 4 * 255 * 255 >> 8
+	= 1016, exact as floats, so the result is the same: min( sum >> 8, 255 ).
+	*/
+	int					numStyles = 0;
+	const byte			*styleColor[MAXLIGHTMAPS];
+	const bool			fullbright = byVertex && r_fullbright->integer;
+	if ( byVertex ) {
+		while ( numStyles < MAXLIGHTMAPS && shader->styles[numStyles] < LS_UNUSED ) {
+			styleColor[numStyles] = styleColors[shader->styles[numStyles]];
+			numStyles++;
+		}
+	}
+
 	const drawVert_t	*dv = srf->verts;
 	uint32_t			*xyz = (uint32_t *)tess.xyz[baseVertex];
 	uint32_t			*normal = (uint32_t *)tess.normal[baseVertex];
@@ -1037,7 +1056,27 @@ static void RB_AmigaSurfaceTriangles( srfTriangles_t *srf )
 		texCoords += NUM_TEX_COORDS * 2;
 
 		if ( byVertex ) {
-			*color = ComputeFinalVertexColor( (const byte *)dv->color );
+			const byte *c = dv->color[0];
+			if ( fullbright ) {
+				*color = 0xffffff00u | c[3];
+			} else {
+				uint32_t r = 0, g = 0, b = 0;
+				for ( int k = 0 ; k < numStyles ; k++ ) {
+					const byte *s = styleColor[k];
+					r += (uint32_t)c[k * 4 + 0] * s[0];
+					g += (uint32_t)c[k * 4 + 1] * s[1];
+					b += (uint32_t)c[k * 4 + 2] * s[2];
+				}
+				r >>= 8;
+				g >>= 8;
+				b >>= 8;
+				// min( x, 255 ) without branches
+				uint32_t m;
+				m = -(uint32_t)( r > 255 ); r = ( r & ~m ) | ( 255 & m );
+				m = -(uint32_t)( g > 255 ); g = ( g & ~m ) | ( 255 & m );
+				m = -(uint32_t)( b > 255 ); b = ( b & ~m ) | ( 255 & m );
+				*color = ( r << 24 ) | ( g << 16 ) | ( b << 8 ) | c[3];
+			}
 		} else {
 			memcpy( color, dv->color[0], 4 );
 		}
