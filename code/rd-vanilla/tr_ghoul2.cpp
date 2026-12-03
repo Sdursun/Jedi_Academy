@@ -132,6 +132,9 @@ struct SBoneCalc
 
 class CBoneCache;
 void G2_TransformBone(int index,CBoneCache &CB);
+#ifdef __amigaos__
+static void G2_AmigaUnsquash( CBoneCache &BC, mdxaBone_t &bone, int child, const mdxaSkel_t *skel );
+#endif
 
 class CBoneCache
 {
@@ -178,6 +181,9 @@ class CBoneCache
 		}
 		mdxaSkelOffsets_t *offsets = (mdxaSkelOffsets_t *)((byte *)header + sizeof(mdxaHeader_t));
 		mdxaSkel_t *skel = (mdxaSkel_t *)((byte *)header + sizeof(mdxaHeader_t) + offsets->offsets[index]);
+#ifdef __amigaos__
+		G2_AmigaUnsquash( *this, mSmoothBones[index].boneMatrix, index, skel );
+#else
 		mdxaBone_t tempMatrix;
 		Multiply_3x4Matrix(&tempMatrix,&mSmoothBones[index].boneMatrix, &skel->BasePoseMat);
 		float maxl;
@@ -190,6 +196,7 @@ class CBoneCache
 		VectorScale(&tempMatrix.matrix[1][0],maxl,&tempMatrix.matrix[1][0]);
 		VectorScale(&tempMatrix.matrix[2][0],maxl,&tempMatrix.matrix[2][0]);
 		Multiply_3x4Matrix(&mSmoothBones[index].boneMatrix,&tempMatrix,&skel->BasePoseMatInv);
+#endif
 		// Added by BTO (VV) - I hope this is right.
 		mSmoothBones[index].touch=mCurrentTouch;
 #ifdef _DEBUG
@@ -1336,7 +1343,8 @@ void G2_RagGetAnimMatrix(CGhoul2Info &ghoul2, const int boneNum, mdxaBone_t &mat
 #ifdef __amigaos__
 /*
 AmigaOS port: G2_TransformBone's unsquash (r_ghoul2unsquash, on by default),
-run for every bone of every model drawn. The same arithmetic as
+run for every bone of every model drawn, and the same step in
+CBoneCache::SmoothLow (render smoothing, every bone drawn). The same arithmetic as
 Multiply_3x4Matrix, VectorNormalize, VectorScale and VectorLength, but
 inline (with this compiler each call pushes its arguments word by word) and
 with VectorLength of the base pose, which only depends on the bone and the
@@ -1371,7 +1379,7 @@ static inline void G2_AmigaNormalizeScale( float *v, const float scale )
 	v[2] = v[2]*scale;
 }
 
-static void G2_AmigaUnsquash( CBoneCache &BC, int child, const mdxaSkel_t *skel )
+static void G2_AmigaUnsquash( CBoneCache &BC, mdxaBone_t &bone, int child, const mdxaSkel_t *skel )
 {
 	if ( BC.mAmigaUnsquashHeader != BC.header ) {
 		const mdxaSkelOffsets_t *offsets = (const mdxaSkelOffsets_t *)( (const byte *)BC.header + sizeof( mdxaHeader_t ) );
@@ -1383,11 +1391,11 @@ static void G2_AmigaUnsquash( CBoneCache &BC, int child, const mdxaSkel_t *skel 
 	}
 	const float	maxl = BC.mAmigaUnsquashLen[child];
 	mdxaBone_t	tempMatrix;
-	G2_AmigaMultiply_3x4Matrix( &tempMatrix, &BC.mFinalBones[child].boneMatrix, &skel->BasePoseMat );
+	G2_AmigaMultiply_3x4Matrix( &tempMatrix, &bone, &skel->BasePoseMat );
 	G2_AmigaNormalizeScale( &tempMatrix.matrix[0][0], maxl );
 	G2_AmigaNormalizeScale( &tempMatrix.matrix[1][0], maxl );
 	G2_AmigaNormalizeScale( &tempMatrix.matrix[2][0], maxl );
-	G2_AmigaMultiply_3x4Matrix( &BC.mFinalBones[child].boneMatrix, &tempMatrix, &skel->BasePoseMatInv );
+	G2_AmigaMultiply_3x4Matrix( &bone, &tempMatrix, &skel->BasePoseMatInv );
 }
 #endif
 
@@ -1883,7 +1891,7 @@ void G2_TransformBone (int child,CBoneCache &BC)
 	}
 #ifdef __amigaos__
 	if ( r_Ghoul2UnSqash->integer ) {
-		G2_AmigaUnsquash( BC, child, skel );
+		G2_AmigaUnsquash( BC, BC.mFinalBones[child].boneMatrix, child, skel );
 	} else
 #endif
 	if (r_Ghoul2UnSqash->integer)
@@ -3062,11 +3070,42 @@ being stored as floats. Faster on the 68k because
 - the vertex is read once into locals: with -fno-strict-aliasing gcc
   reloads it after every store into tess;
 - the loop walks pointers and copies the texture coordinates as integers,
-  which leaves gcc enough registers to keep everything out of the stack.
+  which leaves gcc enough registers to keep everything out of the stack;
+- vertices with one weight and with two weights (93 % of the vertices of
+  the player models, in runs of about four) each have their own loop, so a
+  vertex costs one taken branch instead of two: on Emu68 a taken branch is
+  about 28 ns (tests/emubench.c), the not taken ones about 2 ns. 167 -> 131
+  ns per vertex on the A1200, with the vertices of three player models.
 The rest is floating point (about 33 operations for a vertex with one
 weight, 52 with two). Compiling it for the 68020's fmul.x instead of the
 68040's fsmul (rounded to single) made it slower on Emu68, not faster.
 */
+#define RB_AMIGA_SKIN_VERTEX_START \
+	const float	*r = m[packed & 31]; \
+	const float	vx = v->vertCoords[0], vy = v->vertCoords[1], vz = v->vertCoords[2]; \
+	float		x, y, z; \
+	{ \
+		const float	nx = v->normal[0], ny = v->normal[1], nz = v->normal[2]; \
+		float		*n = out + ( tess.normal[0] - tess.xyz[0] ); \
+		n[0] = r[0] * nx + r[1] * ny + r[2] * nz; \
+		n[1] = r[4] * nx + r[5] * ny + r[6] * nz; \
+		n[2] = r[8] * nx + r[9] * ny + r[10] * nz; \
+	} \
+	x = r[0] * vx + r[1] * vy + r[2] * vz + r[3]; \
+	y = r[4] * vx + r[5] * vy + r[6] * vz + r[7]; \
+	z = r[8] * vx + r[9] * vy + r[10] * vz + r[11];
+
+#define RB_AMIGA_SKIN_VERTEX_END \
+	out[0] = x; \
+	out[1] = y; \
+	out[2] = z; \
+	tc[0] = st[0]; \
+	tc[1] = st[1]; \
+	v++; \
+	out += 4; \
+	tc += 2 * NUM_TEX_COORDS; \
+	st += 2;
+
 static void RB_AmigaSkinSurface( CBoneCache *bones, const mdxmVertex_t *v, const int *piBoneReferences,
 	int numBoneRefs, const mdxmVertexTexCoord_t *pTexCoords, int baseVertex, const int numVerts )
 {
@@ -3084,46 +3123,69 @@ static void RB_AmigaSkinSurface( CBoneCache *bones, const mdxmVertex_t *v, const
 	float				*out = tess.xyz[baseVertex];
 	unsigned int		*tc = (unsigned int *)tess.texCoords[baseVertex][0];
 	const unsigned int	*st = (const unsigned int *)pTexCoords;
+	unsigned int		packed;
 
-	for ( ; v < vEnd; v++, out += 4, tc += 2 * NUM_TEX_COORDS, st += 2 )
+	if ( v >= vEnd ) {
+		return;
+	}
+	packed = v->uiNmWeightsAndBoneIndexes;	// bits 31-30: number of weights - 1
+	for ( ;; )
 	{
-		const unsigned int	packed = v->uiNmWeightsAndBoneIndexes;
-		const float			*r = m[packed & 31];
-		const float			vx = v->vertCoords[0], vy = v->vertCoords[1], vz = v->vertCoords[2];
-		float				x, y, z;
-
+		if ( packed < 0x40000000 )
 		{
-			const float	nx = v->normal[0], ny = v->normal[1], nz = v->normal[2];
-			float		*n = out + ( tess.normal[0] - tess.xyz[0] );
-			n[0] = r[0] * nx + r[1] * ny + r[2] * nz;
-			n[1] = r[4] * nx + r[5] * ny + r[6] * nz;
-			n[2] = r[8] * nx + r[9] * ny + r[10] * nz;
-		}
-		x = r[0] * vx + r[1] * vy + r[2] * vz + r[3];
-		y = r[4] * vx + r[5] * vy + r[6] * vz + r[7];
-		z = r[8] * vx + r[9] * vy + r[10] * vz + r[11];
-
-		if ( packed >= 0x40000000 )
-		{
-			const int	numWeights = ( packed >> 30 ) + 1;
-			float		w = fG2_BONEWEIGHT_RECIPROCAL_MULT *
-							(int)( v->BoneWeightings[0] | ( ( packed >> iG2_BONEWEIGHT_TOPBITS_SHIFT ) & iG2_BONEWEIGHT_TOPBITS_AND ) );
-
-			if ( numWeights == 2 )
+			// one weight
+			for ( ;; )
 			{
-				const float	*r2 = m[( packed >> 5 ) & 31];
-				float		t2;
-				t2 = r2[0] * vx + r2[1] * vy + r2[2] * vz + r2[3];
-				x = w * ( x - t2 ) + t2;
-				t2 = r2[4] * vx + r2[5] * vy + r2[6] * vz + r2[7];
-				y = w * ( y - t2 ) + t2;
-				t2 = r2[8] * vx + r2[9] * vy + r2[10] * vz + r2[11];
-				z = w * ( z - t2 ) + t2;
+				RB_AMIGA_SKIN_VERTEX_START
+				RB_AMIGA_SKIN_VERTEX_END
+				if ( __builtin_expect( v >= vEnd, 0 ) ) {
+					return;
+				}
+				packed = v->uiNmWeightsAndBoneIndexes;
+				if ( __builtin_expect( packed >= 0x40000000, 0 ) ) {
+					break;
+				}
 			}
-			else
+		}
+		if ( packed - 0x40000000 < 0x40000000 )
+		{
+			// two weights
+			for ( ;; )
 			{
-				float	total = w;
-				int		k;
+				RB_AMIGA_SKIN_VERTEX_START
+				{
+					const float	w = fG2_BONEWEIGHT_RECIPROCAL_MULT *
+									(int)( v->BoneWeightings[0] | ( ( packed >> iG2_BONEWEIGHT_TOPBITS_SHIFT ) & iG2_BONEWEIGHT_TOPBITS_AND ) );
+					const float	*r2 = m[( packed >> 5 ) & 31];
+					float		t2;
+					t2 = r2[0] * vx + r2[1] * vy + r2[2] * vz + r2[3];
+					x = w * ( x - t2 ) + t2;
+					t2 = r2[4] * vx + r2[5] * vy + r2[6] * vz + r2[7];
+					y = w * ( y - t2 ) + t2;
+					t2 = r2[8] * vx + r2[9] * vy + r2[10] * vz + r2[11];
+					z = w * ( z - t2 ) + t2;
+				}
+				RB_AMIGA_SKIN_VERTEX_END
+				if ( __builtin_expect( v >= vEnd, 0 ) ) {
+					return;
+				}
+				packed = v->uiNmWeightsAndBoneIndexes;
+				if ( __builtin_expect( packed - 0x40000000 >= 0x40000000, 0 ) ) {
+					break;
+				}
+			}
+			continue;
+		}
+		if ( packed >= 0x80000000 )
+		{
+			// three or four weights, one vertex
+			RB_AMIGA_SKIN_VERTEX_START
+			{
+				const int	numWeights = ( packed >> 30 ) + 1;
+				float		w = fG2_BONEWEIGHT_RECIPROCAL_MULT *
+								(int)( v->BoneWeightings[0] | ( ( packed >> iG2_BONEWEIGHT_TOPBITS_SHIFT ) & iG2_BONEWEIGHT_TOPBITS_AND ) );
+				float		total = w;
+				int			k;
 
 				x = w * x;
 				y = w * y;
@@ -3145,15 +3207,17 @@ static void RB_AmigaSkinSurface( CBoneCache *bones, const mdxmVertex_t *v, const
 					z += w * ( b[8] * vx + b[9] * vy + b[10] * vz + b[11] );
 				}
 			}
+			RB_AMIGA_SKIN_VERTEX_END
+			if ( v >= vEnd ) {
+				return;
+			}
+			packed = v->uiNmWeightsAndBoneIndexes;
 		}
-
-		out[0] = x;
-		out[1] = y;
-		out[2] = z;
-		tc[0] = st[0];
-		tc[1] = st[1];
 	}
 }
+
+#undef RB_AMIGA_SKIN_VERTEX_START
+#undef RB_AMIGA_SKIN_VERTEX_END
 
 #endif
 
