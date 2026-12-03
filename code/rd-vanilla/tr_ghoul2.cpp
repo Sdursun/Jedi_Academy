@@ -1460,6 +1460,28 @@ static void G2_AmigaUnsquash( CBoneCache &BC, mdxaBone_t &bone, int child, const
 }
 #endif
 
+#ifdef __amigaos__
+/*
+0.1.120: G2_TransformBone's common path without loops and calls that this
+compiler makes expensive: the 12-float lerps written out (each dbf loop
+iteration is a taken branch, ~28 ns on Emu68, plus a JIT block), the bone
+decompression without the extra UnCompressBone call (arguments pushed word
+by word), and the parent multiply inline. Same operations in the same order.
+*/
+#define G2_AMIGA_LERP1( o, a, b, la, lb, j ) ( o )[j] = ( ( la ) * ( a )[j] ) + ( ( lb ) * ( b )[j] )
+static inline void G2_AmigaLerp12( float *o, const float *a, const float *b, const float la, const float lb )
+{
+	G2_AMIGA_LERP1( o, a, b, la, lb, 0 ); G2_AMIGA_LERP1( o, a, b, la, lb, 1 ); G2_AMIGA_LERP1( o, a, b, la, lb, 2 ); G2_AMIGA_LERP1( o, a, b, la, lb, 3 );
+	G2_AMIGA_LERP1( o, a, b, la, lb, 4 ); G2_AMIGA_LERP1( o, a, b, la, lb, 5 ); G2_AMIGA_LERP1( o, a, b, la, lb, 6 ); G2_AMIGA_LERP1( o, a, b, la, lb, 7 );
+	G2_AMIGA_LERP1( o, a, b, la, lb, 8 ); G2_AMIGA_LERP1( o, a, b, la, lb, 9 ); G2_AMIGA_LERP1( o, a, b, la, lb, 10 ); G2_AMIGA_LERP1( o, a, b, la, lb, 11 );
+}
+static inline void G2_AmigaUnCompressBone( float mat[3][4], int iBoneIndex, const mdxaHeader_t *pMDXAHeader, int iFrame )
+{
+	const mdxaCompQuatBone_t *pCompBonePool = (const mdxaCompQuatBone_t *)( (const byte *)pMDXAHeader + pMDXAHeader->ofsCompBonePool );
+	MC_UnCompressQuat( mat, pCompBonePool[ G2_GetBonePoolIndex( pMDXAHeader, iFrame, iBoneIndex ) ].Comp );
+}
+#endif
+
 // transform each individual bone's information - making sure to use any override information provided, both for angles and for animations, as
 // well as multiplying each bone's matrix by it's parents matrix
 void G2_TransformBone (int child,CBoneCache &BC)
@@ -1625,6 +1647,11 @@ void G2_TransformBone (int child,CBoneCache &BC)
 
 // 		MC_UnCompress(tbone[3].matrix,compBonePointer[bFrame->boneIndexes[child]].Comp);
 // 		MC_UnCompress(tbone[4].matrix,compBonePointer[boldFrame->boneIndexes[child]].Comp);
+#ifdef __amigaos__
+		G2_AmigaUnCompressBone(tbone[3].matrix, child, BC.header, TB.blendFrame);
+		G2_AmigaUnCompressBone(tbone[4].matrix, child, BC.header, TB.blendOldFrame);
+		G2_AmigaLerp12((float *)&tbone[5], (const float *)&tbone[3], (const float *)&tbone[4], backlerp, frontlerp);
+#else
 		UnCompressBone(tbone[3].matrix, child, BC.header, TB.blendFrame);
 		UnCompressBone(tbone[4].matrix, child, BC.header, TB.blendOldFrame);
 
@@ -1633,6 +1660,7 @@ void G2_TransformBone (int child,CBoneCache &BC)
   			((float *)&tbone[5])[j] = (backlerp * ((float *)&tbone[3])[j])
 				+ (frontlerp * ((float *)&tbone[4])[j]);
 		}
+#endif
 	}
 
   	//
@@ -1641,17 +1669,25 @@ void G2_TransformBone (int child,CBoneCache &BC)
   	if (!TB.backlerp)
   	{
 // 		MC_UnCompress(tbone[2].matrix,compBonePointer[aoldFrame->boneIndexes[child]].Comp);
+#ifdef __amigaos__
+		G2_AmigaUnCompressBone(tbone[2].matrix, child, BC.header, TB.currentFrame);
+#else
 		UnCompressBone(tbone[2].matrix, child, BC.header, TB.currentFrame);
+#endif
 
 		// blend in the other frame if we need to
 		if (TB.blendMode)
 		{
 			float blendFrontlerp = 1.0 - TB.blendLerp;
+#ifdef __amigaos__
+			G2_AmigaLerp12((float *)&tbone[2], (const float *)&tbone[2], (const float *)&tbone[5], TB.blendLerp, blendFrontlerp);
+#else
 	  		for ( j = 0 ; j < 12 ; j++ )
 			{
   				((float *)&tbone[2])[j] = (TB.blendLerp * ((float *)&tbone[2])[j])
 					+ (blendFrontlerp * ((float *)&tbone[5])[j]);
 			}
+#endif
 		}
 
   		if (!child)
@@ -1665,6 +1701,11 @@ void G2_TransformBone (int child,CBoneCache &BC)
 		float frontlerp = 1.0 - TB.backlerp;
 // 		MC_UnCompress(tbone[0].matrix,compBonePointer[aFrame->boneIndexes[child]].Comp);
 //		MC_UnCompress(tbone[1].matrix,compBonePointer[aoldFrame->boneIndexes[child]].Comp);
+#ifdef __amigaos__
+		G2_AmigaUnCompressBone(tbone[0].matrix, child, BC.header, TB.newFrame);
+		G2_AmigaUnCompressBone(tbone[1].matrix, child, BC.header, TB.currentFrame);
+		G2_AmigaLerp12((float *)&tbone[2], (const float *)&tbone[0], (const float *)&tbone[1], TB.backlerp, frontlerp);
+#else
 		UnCompressBone(tbone[0].matrix, child, BC.header, TB.newFrame);
 		UnCompressBone(tbone[1].matrix, child, BC.header, TB.currentFrame);
 
@@ -1673,16 +1714,21 @@ void G2_TransformBone (int child,CBoneCache &BC)
   			((float *)&tbone[2])[j] = (TB.backlerp * ((float *)&tbone[0])[j])
 				+ (frontlerp * ((float *)&tbone[1])[j]);
 		}
+#endif
 
 		// blend in the other frame if we need to
 		if (TB.blendMode)
 		{
 			float blendFrontlerp = 1.0 - TB.blendLerp;
+#ifdef __amigaos__
+			G2_AmigaLerp12((float *)&tbone[2], (const float *)&tbone[2], (const float *)&tbone[5], TB.blendLerp, blendFrontlerp);
+#else
 	  		for ( j = 0 ; j < 12 ; j++ )
 			{
   				((float *)&tbone[2])[j] = (TB.blendLerp * ((float *)&tbone[2])[j])
 					+ (blendFrontlerp * ((float *)&tbone[5])[j]);
 			}
+#endif
 		}
 
   		if (!child)
@@ -1933,7 +1979,11 @@ void G2_TransformBone (int child,CBoneCache &BC)
 	// now transform the matrix by it's parent, asumming we have a parent, and we aren't overriding the angles absolutely
 	if (child)
 	{
+#ifdef __amigaos__
+		G2_AmigaMultiply_3x4Matrix(&BC.mFinalBones[child].boneMatrix, &BC.mFinalBones[parent].boneMatrix, &tbone[2]);
+#else
 		Multiply_3x4Matrix(&BC.mFinalBones[child].boneMatrix, &BC.mFinalBones[parent].boneMatrix, &tbone[2]);
+#endif
 	}
 
 	// now multiply our resulting bone by an override matrix should we need to
