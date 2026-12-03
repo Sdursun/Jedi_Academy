@@ -14,7 +14,7 @@ top = int(sys.argv[3]) if len(sys.argv) > 3 else 40
 syms = []
 for line in open(nmfile):
     p = line.split()
-    if len(p) == 3 and p[1] in 'tTwW':
+    if len(p) >= 3 and p[1] in 'tTwW':  # 4 columns (with the object file) for static functions
         syms.append((int(p[0], 16), p[2]))
 syms.sort()
 addrs = [a for a, _ in syms]

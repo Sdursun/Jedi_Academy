@@ -2,11 +2,12 @@
  * pcsample: where a running program spends its time, by sampling its
  * program counter (for the server's v3dv and for a game).
  *
- *   pcsample <CLI number> <samples> <interval us> <file> [RAW | STACK | TAG=<hex address>]
+ *   pcsample <CLI number> <samples> <interval us> <file> [RAW | STACK[=<n>] | TAG=<hex address>]
  *
  * STACK adds to each sample the hunk 0 offsets of the code addresses found
  * in the next 3 KB of the stack (up to 24): mostly the callers, for
- * tools/pcprof.py's inclusive view.
+ * tools/pcprof.py's inclusive view. STACK=<n> looks at the next 16 KB and
+ * writes up to n of them, for deep recursion (CM_TraceThroughTree).
  *
  * A task of priority 20 wakes every <interval> microseconds (timer.device)
  * and looks at the target, which then is not running (one CPU). If the
@@ -36,6 +37,7 @@
 
 #define MAX_HUNKS 32
 #define STACK_LONGS 768
+#define DEEP_STACK_LONGS 4096
 
 static ULONG hunk_start[MAX_HUNKS], hunk_end[MAX_HUNKS];
 static int hunks;
@@ -59,11 +61,13 @@ int main(int argc, char **argv) {
 	FILE *out;
 	long n, samples, interval, i, ready = 0, waiting = 0, other = 0, outside = 0, word = 32;
 	int raw = argc > 5 && strcmp(argv[5], "RAW") == 0;
-	int stack = argc > 5 && strcmp(argv[5], "STACK") == 0;
+	int stack = argc > 5 && strncmp(argv[5], "STACK", 5) == 0 && (argv[5][5] == 0 || argv[5][5] == '=');
+	int maxFound = stack && argv[5][5] == '=' ? atoi(argv[5] + 6) : 24;
+	long stackLongs = maxFound > 24 ? DEEP_STACK_LONGS : STACK_LONGS;
 	volatile ULONG *tag = argc > 5 && strncmp(argv[5], "TAG=", 4) == 0 ? (volatile ULONG *) strtoul(argv[5] + 4, NULL, 16) : NULL;
 	char value[16];
 	if (argc < 5) {
-		printf("pcsample <CLI number> <samples> <interval us> <file> [RAW | STACK | TAG=<hex>]\n");
+		printf("pcsample <CLI number> <samples> <interval us> <file> [RAW | STACK[=<n>] | TAG=<hex>]\n");
 		return 20;
 	}
 	if (GetVar((STRPTR) "PCSAMPLE_OFFSET", (STRPTR) value, sizeof(value), 0) > 0) word = atol(value);
@@ -92,7 +96,7 @@ int main(int argc, char **argv) {
 	if (!port || !tr || OpenDevice((STRPTR) TIMERNAME, UNIT_MICROHZ, (struct IORequest *) tr, 0)) return 20;
 	SetTaskPri(FindTask(NULL), 20);
 	for (i = 0; i < samples; ++i) {
-		static ULONG copy[STACK_LONGS]; ULONG state, tagValue = 0;
+		static ULONG copy[DEEP_STACK_LONGS]; ULONG state, tagValue = 0;
 		int k;
 		tr->tr_node.io_Command = TR_ADDREQUEST;
 		tr->tr_time.tv_secs = 0;
@@ -100,7 +104,7 @@ int main(int argc, char **argv) {
 		DoIO((struct IORequest *) tr);
 		Disable();
 		state = target->pr_Task.tc_State;
-		if (state == TS_READY) memcpy(copy, target->pr_Task.tc_SPReg, stack ? sizeof(copy) : 64 * sizeof(ULONG));
+		if (state == TS_READY) memcpy(copy, target->pr_Task.tc_SPReg, (stack ? stackLongs : 64) * sizeof(ULONG));
 		if (tag) tagValue = *tag;
 		Enable();
 		if (state == TS_WAIT) {
@@ -150,7 +154,7 @@ int main(int argc, char **argv) {
 				/* by words: exec keeps the SR, a word, after the PC */
 				const UWORD *q = (const UWORD *) (p + 4);
 				int found = 0;
-				while (q < (const UWORD *) (copy + STACK_LONGS) - 1 && found < 24) {
+				while (q < (const UWORD *) (copy + stackLongs) - 1 && found < maxFound) {
 					ULONG v = ((ULONG) q[0] << 16) | q[1];
 					if (!(v & 1) && hunk_of(v, &offset) == 0) {
 						fprintf(out, " %lx", offset);
