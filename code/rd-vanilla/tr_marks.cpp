@@ -253,6 +253,30 @@ void R_AddMarkFragments(int numClipPoints, vec3_t clipPoints[2][MAX_VERTS_ON_POL
 	(*returnedFragments)++;
 }
 
+#ifdef __amigaos__
+/* the outcode for R_MarkFragments (see there): fcmp and fScc (sets a byte
+   to 0 or -1), no branches. gcc made the C version, (p[0] < mins[0]) | ...,
+   a chain of fbcc, and taken branches are the expensive part on Emu68. */
+static inline byte R_AmigaOutcode( const float *p, const float *mins, const float *maxs )
+{
+	int lt0, gt0, lt1, gt1, lt2, gt2;
+	__asm__ ( "fmove.s (%6),%%fp0\n\t"
+		"fcmp.s (%7),%%fp0\n\tfslt %0\n\t"
+		"fcmp.s (%8),%%fp0\n\tfsgt %1\n\t"
+		"fmove.s 4(%6),%%fp0\n\t"
+		"fcmp.s 4(%7),%%fp0\n\tfslt %2\n\t"
+		"fcmp.s 4(%8),%%fp0\n\tfsgt %3\n\t"
+		"fmove.s 8(%6),%%fp0\n\t"
+		"fcmp.s 8(%7),%%fp0\n\tfslt %4\n\t"
+		"fcmp.s 8(%8),%%fp0\n\tfsgt %5"
+		: "=&d" ( lt0 ), "=&d" ( gt0 ), "=&d" ( lt1 ), "=&d" ( gt1 ), "=&d" ( lt2 ), "=&d" ( gt2 )
+		: "a" ( p ), "a" ( mins ), "a" ( maxs ),
+		  "m" ( *(const float (*)[3])p ), "m" ( *(const float (*)[3])mins ), "m" ( *(const float (*)[3])maxs )
+		: "fp0", "cc" );
+	return (byte)( ( lt0 & 1 ) | ( gt0 & 2 ) | ( lt1 & 4 ) | ( gt1 & 8 ) | ( lt2 & 16 ) | ( gt2 & 32 ) );
+}
+#endif
+
 /*
 =================
 R_MarkFragments
@@ -341,6 +365,28 @@ int R_MarkFragments( int numPoints, const vec3_t *points, const vec3_t projectio
 	|| ( (a)[1] > clipMaxs[1] && (b)[1] > clipMaxs[1] && (c)[1] > clipMaxs[1] ) \
 	|| ( (a)[2] < clipMins[2] && (b)[2] < clipMins[2] && (c)[2] < clipMins[2] ) \
 	|| ( (a)[2] > clipMaxs[2] && (b)[2] > clipMaxs[2] && (c)[2] > clipMaxs[2] ) )
+	/* 0.1.126: the same test with one outcode per vertex (a bit for each
+	   side of the box the vertex is beyond), worked out once per vertex
+	   instead of for each triangle it belongs to: AMIGA_OUTSIDE( a, b, c )
+	   is ( oc[a] & oc[b] & oc[c] ) != 0. The per-triangle test was most of
+	   R_MarkFragments' time (fcmp + fbcc, ~20 ns each on Emu68, up to 18 per
+	   triangle). Surfaces with more vertices than the buffer use
+	   AMIGA_OUTSIDE. */
+	static byte	amigaOutcodes[MAX_GRID_SIZE * MAX_GRID_SIZE + 4096];
+#define AMIGA_OUTCODE(p) R_AmigaOutcode( p, clipMins, clipMaxs )
+	/* 0.1.126: the surface's own bounds (worked out from its vertices at
+	   load time) first. Outside the box on one axis: every triangle would be
+	   left out, the surface is skipped. Inside it: no triangle can be left
+	   out, no test. Only in between the outcodes are worked out. In jatai2
+	   the outcodes for whole surfaces cost as much as the per-triangle test
+	   they replaced. Returns 0 outside, 1 inside, 2 in between. */
+#define AMIGA_BOUNDS_CLASS(b0, b1) \
+	( ( (b1)[0] < clipMins[0] || (b0)[0] > clipMaxs[0] \
+	 || (b1)[1] < clipMins[1] || (b0)[1] > clipMaxs[1] \
+	 || (b1)[2] < clipMins[2] || (b0)[2] > clipMaxs[2] ) ? 0 \
+	: ( (b0)[0] >= clipMins[0] && (b1)[0] <= clipMaxs[0] \
+	 && (b0)[1] >= clipMins[1] && (b1)[1] <= clipMaxs[1] \
+	 && (b0)[2] >= clipMins[2] && (b1)[2] <= clipMaxs[2] ) ? 1 : 2 )
 #endif
 
 	numsurfaces = 0;
@@ -355,6 +401,20 @@ int R_MarkFragments( int numPoints, const vec3_t *points, const vec3_t projectio
 
 		if (*surfaces[i] == SF_GRID) {
 			const srfGridMesh_t	* const cv = (srfGridMesh_t *) surfaces[i];
+#ifdef __amigaos__
+			const int boundsClass = AMIGA_BOUNDS_CLASS( cv->meshBounds[0], cv->meshBounds[1] );
+			if ( boundsClass == 0 ) {
+				continue;
+			}
+			const bool testCells = boundsClass == 2;
+			const bool useOutcodes = testCells && cv->width * cv->height <= (int)sizeof( amigaOutcodes );
+			if ( useOutcodes ) {
+				const drawVert_t *dv = cv->verts;
+				for ( k = 0 ; k < cv->width * cv->height ; k++, dv++ ) {
+					amigaOutcodes[k] = AMIGA_OUTCODE( dv->xyz );
+				}
+			}
+#endif
 			for ( m = 0 ; m < cv->height - 1 ; m++ ) {
 				for ( n = 0 ; n < cv->width - 1 ; n++ ) {
 					// We triangulate the grid and chop all triangles within
@@ -382,7 +442,13 @@ int R_MarkFragments( int numPoints, const vec3_t *points, const vec3_t projectio
 
 					const drawVert_t * const dv = cv->verts + m * cv->width + n;
 #ifdef __amigaos__
-					if ( AMIGA_OUTSIDE( dv[0].xyz, dv[1].xyz, dv[cv->width].xyz )
+					if ( useOutcodes ) {
+						const byte * const oc = amigaOutcodes + m * cv->width + n;
+						const int bc = oc[1] & oc[cv->width];
+						if ( ( oc[0] & bc ) && ( bc & oc[cv->width+1] ) ) {
+							continue;
+						}
+					} else if ( testCells && AMIGA_OUTSIDE( dv[0].xyz, dv[1].xyz, dv[cv->width].xyz )
 						&& AMIGA_OUTSIDE( dv[1].xyz, dv[cv->width].xyz, dv[cv->width+1].xyz ) ) {
 						continue;
 					}
@@ -474,6 +540,20 @@ int R_MarkFragments( int numPoints, const vec3_t *points, const vec3_t projectio
 		else if (*surfaces[i] == SF_TRIANGLES)
 		{
 			const srfTriangles_t * const surf = ( srfTriangles_t * ) surfaces[i];
+#ifdef __amigaos__
+			const int boundsClass = AMIGA_BOUNDS_CLASS( surf->bounds[0], surf->bounds[1] );
+			if ( boundsClass == 0 ) {
+				continue;
+			}
+			const bool testTris = boundsClass == 2;
+			const bool useOutcodes = testTris && surf->numVerts <= (int)sizeof( amigaOutcodes );
+			if ( useOutcodes ) {
+				const drawVert_t *dv = surf->verts;
+				for ( k = 0 ; k < surf->numVerts ; k++, dv++ ) {
+					amigaOutcodes[k] = AMIGA_OUTCODE( dv->xyz );
+				}
+			}
+#endif
 
 			for ( k = 0 ; k < surf->numIndexes ; k += 3 )
 			{
@@ -481,7 +561,11 @@ int R_MarkFragments( int numPoints, const vec3_t *points, const vec3_t projectio
 				int i2=surf->indexes[k+1];
 				int i3=surf->indexes[k+2];
 #ifdef __amigaos__
-				if ( AMIGA_OUTSIDE( surf->verts[i1].xyz, surf->verts[i2].xyz, surf->verts[i3].xyz ) ) {
+				if ( useOutcodes ) {
+					if ( amigaOutcodes[i1] & amigaOutcodes[i2] & amigaOutcodes[i3] ) {
+						continue;
+					}
+				} else if ( testTris && AMIGA_OUTSIDE( surf->verts[i1].xyz, surf->verts[i2].xyz, surf->verts[i3].xyz ) ) {
 					continue;
 				}
 #endif
@@ -519,6 +603,8 @@ int R_MarkFragments( int numPoints, const vec3_t *points, const vec3_t projectio
 	}
 #ifdef __amigaos__
 #undef AMIGA_OUTSIDE
+#undef AMIGA_OUTCODE
+#undef AMIGA_BOUNDS_CLASS
 #endif
 	return returnedFragments;
 }
