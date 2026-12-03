@@ -31,6 +31,36 @@ portable_samplepair_t paintbuffer[PAINTBUFFER_SIZE];
 int 	*snd_p, snd_linear_count, snd_vol;
 short	*snd_out;
 
+#ifdef __amigaos__
+/*
+AmigaOS port (0.1.122): the same clipping with the pointers in registers
+and one rarely taken branch per sample. gcc made the loop below jump out of
+line for every sample that does not clip (several taken branches per
+sample, ~28 ns each on Emu68) and reloaded snd_p/snd_out after each store.
+(unsigned)(val + 0x8000) > 0xffff is val outside -32768..32767; then
+(val >> 31) ^ 0x7fff is 0x7fff for too large and -32768 for too small.
+*/
+void S_WriteLinearBlastStereo16 (void)
+{
+	const int	*p = snd_p;
+	const int	*end = snd_p + snd_linear_count;
+	short		*out = snd_out;
+
+	while ( p < end )
+	{
+		int l = p[0] >> 8;
+		int r = p[1] >> 8;
+		if ( __builtin_expect( (unsigned)( l + 0x8000 ) > 0xffff, 0 ) )
+			l = ( l >> 31 ) ^ 0x7fff;
+		if ( __builtin_expect( (unsigned)( r + 0x8000 ) > 0xffff, 0 ) )
+			r = ( r >> 31 ) ^ 0x7fff;
+		out[0] = l;
+		out[1] = r;
+		p += 2;
+		out += 2;
+	}
+}
+#else
 void S_WriteLinearBlastStereo16 (void)
 {
 	int		i;
@@ -55,6 +85,7 @@ void S_WriteLinearBlastStereo16 (void)
 			snd_out[i+1] = val;
 	}
 }
+#endif
 
 void S_TransferStereo16 (unsigned long *pbuf, int endtime)
 {
