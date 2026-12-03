@@ -699,7 +699,7 @@ $(OBJDIR)/$(EXE): $(ENGINE) $(OS) $(LIB) $(rd_REN) $(game_REN) amiga_build.c
 	@if [ -d ../../../JA_Pistorm ]; then cp $@ ../../../JA_Pistorm/$(EXE) && echo "*** copied to JA_Pistorm/$(EXE) ***"; fi
 
 # Standalone checks of the toolchain, to run on the Amiga.
-tests: $(OBJDIR)/mathtest $(OBJDIR)/cxxtest $(OBJDIR)/timetest $(OBJDIR)/gladdtest $(OBJDIR)/stdiotest
+tests: $(OBJDIR)/mathtest $(OBJDIR)/cxxtest $(OBJDIR)/timetest $(OBJDIR)/gladdtest $(OBJDIR)/stdiotest $(OBJDIR)/dltest
 
 $(OBJDIR)/mathtest: tests/mathtest.c $(OBJDIR)/os/code/amigaos/amiga_libfix.o
 	@mkdir -p $(dir $@)
@@ -724,6 +724,11 @@ $(OBJDIR)/stdiotest: tests/stdiotest.c amiga_time.cpp
 $(OBJDIR)/gladdtest: tests/gladdtest.c
 	@mkdir -p $(dir $@)
 	$(CC) $(OS_CFLAGS) -o $@ $^ $(LIBS)
+
+# MiniGL display list against vertex arrays (time and image).
+$(OBJDIR)/dltest: tests/dltest.c
+	@mkdir -p $(dir $@)
+	$(CC) $(OS_CFLAGS) -o $@ $< $(LIBS)
 
 # What a linked executable must not contain (soft-float code, libnix's float
 # functions) and must contain (the modules' entry points): "./build.sh check".
