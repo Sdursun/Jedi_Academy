@@ -373,6 +373,80 @@ int G2_GetSurfaceIndex(CGhoul2Info *ghlInfo, const char *surfaceName)
 	return G2_IsSurfaceLegal(ghlInfo->currentModel, surfaceName, &flags);
 }
 
+#ifdef __amigaos__
+/*
+AmigaOS port: G2_IsSurfaceRendered by surface index. The original looks each
+ancestor of the surface up by its name twice -- G2_IsSurfaceLegal over all the
+model's surfaces and G2_FindSurface over the override list, both with
+Q_stricmp -- although the hierarchy walk already has its index and flags.
+cgame asks this for the hand surfaces of every saber blade in every frame
+(G_GetRootSurfNameWithVariant): ~1% of the frame on the A1200 (pcsample,
+0.1.131). The same answer as long as a model's surface names are distinct,
+which a model's surface hierarchy needs anyway (surfaces are found by name).
+*/
+static const mdxmSurface_t *G2_AmigaFindSurfaceByIndex( CGhoul2Info *ghlInfo, surfaceInfo_v &slist, int hierIndex, int *surfIndex )
+{
+	for ( int i = slist.size() - 1; i >= 0; i-- )
+	{
+		if ( slist[i].surface != 10000 && slist[i].surface != -1 )
+		{
+			const mdxmSurface_t *surf = (mdxmSurface_t *)G2_FindSurface( ghlInfo->currentModel, slist[i].surface, 0 );
+			if ( surf->thisSurfaceIndex == hierIndex )
+			{
+				*surfIndex = i;
+				return surf;
+			}
+		}
+	}
+	*surfIndex = -1;
+	return 0;
+}
+
+int G2_IsSurfaceRendered(CGhoul2Info *ghlInfo, const char *surfaceName, surfaceInfo_v &slist)
+{
+	uint32_t	flags = 0u;
+	int			surfIndex = 0;
+
+	if ( !ghlInfo->currentModel->mdxm )
+	{
+		return -1;
+	}
+	const int surfNum = G2_IsSurfaceLegal( ghlInfo->currentModel, surfaceName, &flags );
+	if ( surfNum == -1 )
+	{
+		return -1;
+	}
+	const mdxmHierarchyOffsets_t	*surfIndexes = (mdxmHierarchyOffsets_t *)((byte *)ghlInfo->currentModel->mdxm + sizeof(mdxmHeader_t));
+	const mdxmSurfHierarchy_t		*surfInfo = (mdxmSurfHierarchy_t *)((byte *)surfIndexes + surfIndexes->offsets[surfNum]);
+	int								parentNum = surfInfo->parentIndex;
+
+	// travel up the skeleton to see if any of its ancestors has 'no descendants' on
+	while ( parentNum != -1 )
+	{
+		const mdxmSurfHierarchy_t *parentSurfInfo = (mdxmSurfHierarchy_t *)((byte *)surfIndexes + surfIndexes->offsets[parentNum]);
+		uint32_t parentFlags = parentSurfInfo->flags;
+
+		if ( G2_AmigaFindSurfaceByIndex( ghlInfo, slist, parentNum, &surfIndex ) )
+		{
+			parentFlags = slist[surfIndex].offFlags;
+		}
+		if ( parentFlags & G2SURFACEFLAG_NODESCENDANTS )
+		{
+			flags |= G2SURFACEFLAG_OFF;
+			break;
+		}
+		parentNum = parentSurfInfo->parentIndex;
+	}
+	if ( flags == 0 )
+	{//it's not being overridden by a parent
+		if ( G2_AmigaFindSurfaceByIndex( ghlInfo, slist, surfNum, &surfIndex ) )
+		{
+			flags = slist[surfIndex].offFlags;
+		}
+	}
+	return flags;
+}
+#else
 int G2_IsSurfaceRendered(CGhoul2Info *ghlInfo, const char *surfaceName, surfaceInfo_v &slist)
 {
 	uint32_t				flags = 0u;//, surfFlags = 0;
@@ -441,3 +515,4 @@ int G2_IsSurfaceRendered(CGhoul2Info *ghlInfo, const char *surfaceName, surfaceI
 	return flags;
 
 }
+#endif
