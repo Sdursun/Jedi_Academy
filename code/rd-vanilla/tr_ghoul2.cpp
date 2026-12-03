@@ -1379,17 +1379,78 @@ static inline void G2_AmigaNormalizeScale( float *v, const float scale )
 	v[2] = v[2]*scale;
 }
 
+/*
+0.1.119: the shortcut below. Unsquash computes T = bone * P (P = base pose),
+scales the 3x3 rows of T to the length of P's first row, and multiplies by
+Pinv. When P is a rotation times one scale k (rows of length k, at right
+angles) and Pinv its inverse, |row r of T| = k * |row r of bone|, so row r
+of the result is row r of bone divided by its length, and the translation
+gets t[r] += (row r . P's translation) * (1 - 1/length). No matrix products.
+Every .gla of the game passes the test (rows equal and at right angles
+within 1.5e-7, P * Pinv = I within 1.3e-6); a bone that does not, from some
+other model, takes the full path. A1200 benchmark with the _humanoid poses:
+849 -> 400 ns per bone, results differ by at most 3e-7 (rotation) and
+1.1e-5 (translation of +-40).
+*/
+static qboolean G2_AmigaPoseIsRigid( const mdxaSkel_t *s )
+{
+	const float	(*P)[4] = s->BasePoseMat.matrix;
+	const float	(*Q)[4] = s->BasePoseMatInv.matrix;
+	const float	k = VectorLength( P[0] );
+	if ( !( k > 1e-3f ) ) {
+		return qfalse;
+	}
+	for ( int r = 0 ; r < 3 ; r++ ) {
+		if ( fabsf( VectorLength( P[r] ) - k ) > 1e-4f * k ) {
+			return qfalse;
+		}
+		for ( int c = r + 1 ; c < 3 ; c++ ) {
+			if ( fabsf( DotProduct( P[r], P[c] ) ) > 1e-4f * k * k ) {
+				return qfalse;
+			}
+		}
+		for ( int c = 0 ; c < 4 ; c++ ) {
+			float v = P[r][0] * Q[0][c] + P[r][1] * Q[1][c] + P[r][2] * Q[2][c];
+			if ( c == 3 ) {
+				if ( fabsf( v + P[r][3] ) > 1e-4f * ( 1.0f + fabsf( P[r][3] ) ) ) {
+					return qfalse;
+				}
+			} else if ( fabsf( v - ( r == c ? 1.0f : 0.0f ) ) > 1e-4f ) {
+				return qfalse;
+			}
+		}
+	}
+	return qtrue;
+}
+
 static void G2_AmigaUnsquash( CBoneCache &BC, mdxaBone_t &bone, int child, const mdxaSkel_t *skel )
 {
 	if ( BC.mAmigaUnsquashHeader != BC.header ) {
 		const mdxaSkelOffsets_t *offsets = (const mdxaSkelOffsets_t *)( (const byte *)BC.header + sizeof( mdxaHeader_t ) );
 		for ( int i = 0 ; i < BC.mNumBones ; i++ ) {
 			const mdxaSkel_t *s = (const mdxaSkel_t *)( (const byte *)BC.header + sizeof( mdxaHeader_t ) + offsets->offsets[i] );
-			BC.mAmigaUnsquashLen[i] = VectorLength( &s->BasePoseMat.matrix[0][0] );
+			// negative: the shortcut applies
+			BC.mAmigaUnsquashLen[i] = G2_AmigaPoseIsRigid( s ) ? -1.0f : VectorLength( &s->BasePoseMat.matrix[0][0] );
 		}
 		BC.mAmigaUnsquashHeader = BC.header;
 	}
 	const float	maxl = BC.mAmigaUnsquashLen[child];
+	if ( __builtin_expect( maxl < 0.0f, 1 ) ) {
+		const float tx = skel->BasePoseMat.matrix[0][3], ty = skel->BasePoseMat.matrix[1][3], tz = skel->BasePoseMat.matrix[2][3];
+		for ( int r = 0 ; r < 3 ; r++ ) {
+			float *m = bone.matrix[r];
+			const float a = m[0], b = m[1], c = m[2];
+			const float l = sqrtf( a*a + b*b + c*c );
+			if ( __builtin_expect( l != 0.0f, 1 ) ) {
+				const float s = 1.0f / l;
+				m[3] += ( a*tx + b*ty + c*tz ) * ( 1.0f - s );
+				m[0] = a * s;
+				m[1] = b * s;
+				m[2] = c * s;
+			}
+		}
+		return;
+	}
 	mdxaBone_t	tempMatrix;
 	G2_AmigaMultiply_3x4Matrix( &tempMatrix, &bone, &skel->BasePoseMat );
 	G2_AmigaNormalizeScale( &tempMatrix.matrix[0][0], maxl );
