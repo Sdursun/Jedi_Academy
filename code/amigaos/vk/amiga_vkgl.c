@@ -298,6 +298,7 @@ static struct {
 	vktex_t white;
 
 	unsigned int statDraws, statVertexes, statUploads, statStencil;
+	unsigned int statPipelineBinds, statSetBinds, statPushes, statStaticDraws, statBufferSwitches;
 	char deviceName[128];
 	char errorText[256];
 } vk;
@@ -1557,6 +1558,7 @@ static int PrepareDraw( int lines )
 	if ( pipeline != vk.curPipeline ) {
 		vkCmdBindPipeline( cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, pipeline );
 		vk.curPipeline = pipeline;
+		vk.statPipelineBinds++;
 	}
 	if ( vk.dynDirty ) {
 		SetDynamic( cmd );
@@ -1567,6 +1569,7 @@ static int PrepareDraw( int lines )
 		if ( set != vk.curSet[u] ) {
 			vkCmdBindDescriptorSets( cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, vk.layout, u, 1, &set, 0, NULL );
 			vk.curSet[u] = set;
+			vk.statSetBinds++;
 		}
 	}
 
@@ -1596,6 +1599,7 @@ static int PrepareDraw( int lines )
 		vkCmdPushConstants( cmd, vk.layout, VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT, 0, sizeof( le ), &le );
 		vk.curPush = push;
 		vk.pushValid = 1;
+		vk.statPushes++;
 	}
 	return 1;
 }
@@ -1697,6 +1701,7 @@ static void Submit( int vertexes, int indexes )
 		vkCmdBindVertexBuffers( vk.cmd[vk.slot], 0, 1, &vk.vertexBuffer[vk.slot], &zero );
 		vkCmdBindIndexBuffer( vk.cmd[vk.slot], vk.indexBuffer[vk.slot], 0, VK_INDEX_TYPE_UINT16 );
 		vk.staticBound = 0;
+		vk.statBufferSwitches++;
 	}
 	vkCmdDrawIndexed( vk.cmd[vk.slot], indexes, 1, vk.indexUsed, (int32_t)vk.vertexUsed, 0 );
 	vk.vertexUsed += vertexes;
@@ -1886,11 +1891,13 @@ void vk_glStaticDraw( int flags, const unsigned char *rgba, const float *tcmod, 
 		vkCmdBindVertexBuffers( cmd, 0, 1, &vk.staticBuffer, &zero );
 		vkCmdBindIndexBuffer( cmd, vk.index32Buffer[vk.slot], 0, VK_INDEX_TYPE_UINT32 );
 		vk.staticBound = 1;
+		vk.statBufferSwitches++;
 	}
 	vkAmigaCopyLE32( vk.index32Data[vk.slot] + vk.index32Used, indexes, (uint32_t)count );
 	vkCmdDrawIndexed( cmd, (uint32_t)count, 1, vk.index32Used, 0, 0 );
 	vk.index32Used += (uint32_t)count;
 	vk.statDraws++;
+	vk.statStaticDraws++;
 }
 
 void vk_glDrawArrays( GLenum mode, GLint first, GLsizei count )
@@ -2546,6 +2553,19 @@ void VKGL_SetBloom( float threshold, float intensity )
 {
 	vk.bloomThreshold = threshold < 0.0f ? 0.0f : threshold > 0.95f ? 0.95f : threshold;
 	vk.bloomIntensity = intensity < 0.0f ? 0.0f : intensity;
+}
+
+/* For r_amigaspeeds: what the frame recorded besides its draws (each a
+   command the server's Mesa turns into GPU state). */
+void VKGL_BindStats( unsigned int *pipelineBinds, unsigned int *setBinds, unsigned int *pushes,
+	unsigned int *staticDraws, unsigned int *bufferSwitches )
+{
+	*pipelineBinds = vk.statPipelineBinds;
+	*setBinds = vk.statSetBinds;
+	*pushes = vk.statPushes;
+	*staticDraws = vk.statStaticDraws;
+	*bufferSwitches = vk.statBufferSwitches;
+	vk.statPipelineBinds = vk.statSetBinds = vk.statPushes = vk.statStaticDraws = vk.statBufferSwitches = 0;
 }
 
 void VKGL_Stats( unsigned int *draws, unsigned int *vertexes, unsigned int *uploads, unsigned int *pipelines )

@@ -59,6 +59,8 @@ void VKGL_SwapBuffers( void );
 /* Counted since the last call: draws, vertexes, texture uploads; and the
    number of pipelines made so far. */
 void VKGL_Stats( unsigned int *draws, unsigned int *vertexes, unsigned int *uploads, unsigned int *pipelines );
+void VKGL_BindStats( unsigned int *pipelineBinds, unsigned int *setBinds, unsigned int *pushes,
+	unsigned int *staticDraws, unsigned int *bufferSwitches );
 
 #ifdef __cplusplus
 }

@@ -395,6 +395,13 @@ void WIN_Present(window_t *window)
 		draws, vertexes, uploads, pipelines & 0xffff);
 	if (pipelines >> 16)
 		Com_Printf("amiga: stencil draws %u\n", pipelines >> 16);
+	{
+		unsigned int pipelineBinds, setBinds, pushes, staticDraws, bufferSwitches;
+
+		VKGL_BindStats(&pipelineBinds, &setBinds, &pushes, &staticDraws, &bufferSwitches);
+		Com_Printf("amiga: binds pipeline %u texture %u push constants %u, static draws %u, buffer switches %u\n",
+			pipelineBinds, setBinds, pushes, staticDraws, bufferSwitches);
+	}
 
 	amiga_drawMicros = amiga_drawCalls = amiga_drawIndexes = amiga_soundMicros = 0;
 	amiga_speeds = r_amigaspeeds->integer;
