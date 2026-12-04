@@ -92,7 +92,7 @@ The recommended settings are in `base/amiga.cfg`: multitexture, compiled
 vertex arrays, full size textures, lightmaps and blob shadows.
 
 MiniGL has no stencil buffer, so shadow volumes (`cg_shadows 2`) are not
-available. **F8** saves a screenshot to `base/screenshots`.
+available.
 
 ### Vulkan (`jasp_vk`)
 
@@ -192,6 +192,10 @@ Going beyond that would need a faster CPU or GPU.
 
 - `jasp_vk` on the A1200 runs in a window only.
 - MiniGL has blob shadows only, no shadow volumes.
-- Amiga keyboards have no F12, so the screenshot key is F8. F9 to F12 save and
-  load the game.
+- Amiga keyboards stop at F10, so the PC's F11 and F12 keys move to F7 and F8.
+  The function keys are bound in `base/amiga.cfg`:
+  - **F5** turns the frame counter on and off;
+  - **F6** saves a screenshot to `base/screenshots`;
+  - **F7** opens the save menu;
+  - **F8** quick saves.
 - Do not run two MiniGL programs at the same time.

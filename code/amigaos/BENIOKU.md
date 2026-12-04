@@ -94,8 +94,7 @@ Dil oyunun menüsünden seçilir: *Setup > Options > Text > Türkçe*.
 dizileri, tam boy dokular, lightmap'ler ve blob gölgeler.
 
 MiniGL'de stencil tamponu olmadığı için gölge hacimleri (`cg_shadows 2`)
-kullanılamaz. Ekran görüntüsü **F8** ile alınır ve `base/screenshots` klasörüne
-kaydedilir.
+kullanılamaz.
 
 ### Vulkan (`jasp_vk`)
 
@@ -199,6 +198,10 @@ Kısacası A1200'de oyun 640x480 ve 800x600'de ~20 fps ile oynanıyor. Bunun
 
 - `jasp_vk` A1200'de yalnızca pencere içinde çalışır.
 - MiniGL'de gölge hacmi yok; yalnızca blob gölge var.
-- Amiga klavyesinde F12 olmadığı için ekran görüntüsü F8'e bağlandı. F9-F12
-  kayıt ve yükleme tuşlarıdır.
+- Amiga klavyesi F10'da bittiği için PC'deki F11 ve F12 tuşları F7 ve F8'e
+  taşındı. Fonksiyon tuşları `base/amiga.cfg` dosyasında atanır:
+  - **F5** kare sayacını açar ve kapatır;
+  - **F6** ekran görüntüsünü `base/screenshots` klasörüne kaydeder;
+  - **F7** kayıt menüsünü açar;
+  - **F8** hızlı kayıt yapar.
 - İki MiniGL programını aynı anda çalıştırmayın.
