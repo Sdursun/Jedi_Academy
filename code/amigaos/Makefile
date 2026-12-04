@@ -161,7 +161,7 @@ OBJDIR = objects_vk
 EXE = jasp_vk
 GL_INCLUDES = -DAMIGA_VULKAN -I$(VULKANSDK)/include
 LIBS = -L$(VULKANSDK)/lib -lvulkan -lm -Wl,-Map,$(OBJDIR)/$(EXE).map
-GLIMP_OBJS = code/amigaos/vk/amiga_vkglimp.o code/amigaos/vk/amiga_vkgl.o
+GLIMP_OBJS = code/amigaos/vk/amiga_vkglimp.o code/amigaos/vk/amiga_vkgl.o code/amigaos/vk/amiga_udptrace.o
 RDEXT_OBJS = code/amigaos/vk/amiga_vkrdext.o
 else
 GLIMP_OBJS = code/amigaos/amiga_glimp.o

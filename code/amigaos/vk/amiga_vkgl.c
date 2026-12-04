@@ -59,6 +59,7 @@
 
 #include "vk_gl.h"
 #include "amiga_vk.h"
+#include "amiga_udptrace.h"
 
 #include "gen/vk_gl_vert.h"
 #include "gen/vk_gl0_frag.h"
@@ -318,6 +319,12 @@ struct Library *CyberGfxBase;
 
 static int Fail( const char *what, VkResult r )
 {
+	if ( UdpTrace_Active() ) {
+		char line[200];
+
+		snprintf( line, sizeof( line ), "FAIL %.150s = %ld", what, (long)r );
+		UdpTrace_Send( line );
+	}
 	if ( !vk.errorText[0] ) {
 		sprintf( vk.errorText, "%s failed (%ld)", what, (long)r );
 	}
@@ -335,6 +342,10 @@ static void VKGL_Trace( const char *what )
 	BPTR f;
 
 	if ( !tracing ) {
+		return;
+	}
+	if ( UdpTrace_Active() ) {
+		UdpTrace_Send( what );
 		return;
 	}
 	f = Open( (CONST_STRPTR)"PROGDIR:jasp_vk.trace", MODE_READWRITE );
@@ -556,8 +567,13 @@ void vk_glRotatef( GLfloat angle, GLfloat x, GLfloat y, GLfloat z )
 static void ReadySlot( void )
 {
 	if ( !vk.slotReady ) {
+		VkResult r;
+
 		FRAMETRACE( "frame: wait for the slot" );
-		vkWaitForFences( vk.device, 1, &vk.fence[vk.slot], VK_TRUE, 30000000000ull );
+		r = vkWaitForFences( vk.device, 1, &vk.fence[vk.slot], VK_TRUE, 30000000000ull );
+		if ( r != VK_SUCCESS ) {
+			Fail( "ReadySlot vkWaitForFences", r );
+		}
 		vk.slotReady = 1;
 	}
 }
@@ -568,6 +584,7 @@ static void ReadySlot( void )
 static void FlushUploads( void )
 {
 	VkSubmitInfo submit = { VK_STRUCTURE_TYPE_SUBMIT_INFO };
+	VkResult r;
 
 	if ( !vk.uploading ) {
 		return;
@@ -575,9 +592,18 @@ static void FlushUploads( void )
 	vkEndCommandBuffer( vk.upCmd[vk.slot] );
 	submit.commandBufferCount = 1;
 	submit.pCommandBuffers = &vk.upCmd[vk.slot];
+	VKGL_Trace( "FlushUploads: submit" );
 	vkResetFences( vk.device, 1, &vk.upFence );
-	vkQueueSubmit( vk.queue, 1, &submit, vk.upFence );
-	vkWaitForFences( vk.device, 1, &vk.upFence, VK_TRUE, 30000000000ull );
+	r = vkQueueSubmit( vk.queue, 1, &submit, vk.upFence );
+	if ( r != VK_SUCCESS ) {
+		Fail( "FlushUploads vkQueueSubmit", r );
+	}
+	VKGL_Trace( "FlushUploads: wait" );
+	r = vkWaitForFences( vk.device, 1, &vk.upFence, VK_TRUE, 30000000000ull );
+	if ( r != VK_SUCCESS ) {
+		Fail( "FlushUploads vkWaitForFences", r );
+	}
+	VKGL_Trace( "FlushUploads: done" );
 	vk.uploading = 0;
 	vk.stagingUsed = 0;
 }
@@ -659,6 +685,7 @@ static void FreeTexture( vktex_t *t )
 	}
 	/* the GPU may still be drawing with it */
 	FlushUploads();
+	VKGL_Trace( "FreeTexture: vkDeviceWaitIdle" );
 	vkDeviceWaitIdle( vk.device );
 	vkDestroyImageView( vk.device, t->view, NULL );
 	vkDestroyImage( vk.device, t->image, NULL );
@@ -699,8 +726,23 @@ static int MakeTexture( vktex_t *t, int width, int height )
 	NEED( vkCreateImage( vk.device, &ii, NULL, &t->image ) );
 	memset( &req, 0, sizeof( req ) );
 	vkGetImageMemoryRequirements( vk.device, t->image, &req );
+	if ( UdpTrace_Active() ) {
+		char line[160];
+		const unsigned long *h = (const unsigned long *)&t->image;
+
+		snprintf( line, sizeof( line ), "image %dx%d levels %d: t %p handle %08lx:%08lx req size %lu align %lu", width, height,
+			levels, (void *)t, h[0], h[1], (unsigned long)req.size, (unsigned long)req.alignment );
+		UdpTrace_Send( line );
+	}
 	/* the server divides by the alignment when the memory is bound */
 	if ( !req.size || !req.alignment ) {
+		if ( UdpTrace_Active() ) {
+			char line[120];
+
+			snprintf( line, sizeof( line ), "zero requirements %dx%d: size %lu alignment %lu bits %lx", width, height,
+				(unsigned long)req.size, (unsigned long)req.alignment, (unsigned long)req.memoryTypeBits );
+			UdpTrace_Send( line );
+		}
 		vkDestroyImage( vk.device, t->image, NULL );
 		t->image = 0;
 		return Fail( "vkGetImageMemoryRequirements", VK_ERROR_UNKNOWN );
@@ -783,6 +825,13 @@ static void UploadPixels( vktex_t *t, int level, int x, int y, int width, int he
 	region.imageExtent.height = height;
 	region.imageExtent.depth = 1;
 	LevelBarrier( t, level, 1, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL );
+	if ( UdpTrace_Active() && tracing ) {
+		char line[100];
+
+		snprintf( line, sizeof( line ), "upload %dx%d level %d at %lu of %lu", width, height, level,
+			(unsigned long)vk.stagingUsed, (unsigned long)vk.stagingSize[vk.slot] );
+		UdpTrace_Send( line );
+	}
 	vkCmdCopyBufferToImage( vk.upCmd[vk.slot], vk.staging[vk.slot], t->image, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &region );
 	LevelBarrier( t, level, 1, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL );
 	vk.stagingUsed += ( bytes + 3 ) & ~3u;
@@ -797,8 +846,15 @@ static vktex_t *FindTexture( GLuint name, int create )
 	   product's top bit was set: the index was negative, the slot far
 	   outside the table, and the image made there was lost (its handle read
 	   back as 0, the server then failed in vkBindImageMemory). Measured with
-	   a test program on 2026-11-24; WinUAE shifts as a 68040 does. */
-	unsigned int i = ( ( name * 2654435761u ) >> 19 ) & ( TEX_SLOTS - 1 );
+	   a test program on 2026-11-24; WinUAE shifts as a 68040 does.
+	   And the mask was for show after all: a 32-bit value shifted right by
+	   19 has 13 bits, so gcc dropped the "& 8191" and the same
+	   "mulsl; moveq #19; lsrl" stayed in the code (found 2026-12-04: images
+	   lost with handle 0, then the A1200 locked up, the slot written
+	   outside the table). Now no shift at all: the low bits of the product.
+	   The renderer's numbers are consecutive and the multiplier is odd, so
+	   8192 consecutive numbers still take 8192 different slots. */
+	unsigned int i = ( name * 2654435761u ) & ( TEX_SLOTS - 1 );
 	vktex_t *spare = NULL;
 	int n;
 
@@ -1413,6 +1469,12 @@ void VKGL_SwapBuffers( void )
 	vkQueuePresentKHR( vk.queue, &pi );
 	FRAMETRACE( "frame: presented" );
 	traceFrames++;
+	if ( tracing && traceFrames % 30 == 0 && UdpTrace_Active() ) {
+		char beat[32];
+
+		sprintf( beat, "frame %d", traceFrames );
+		UdpTrace_Send( beat );
+	}
 
 	vk.inFrame = 0;
 	vk.slot = ( vk.slot + 1 ) % FRAMES;
@@ -2439,9 +2501,12 @@ void vk_glReadPixels( GLint x, GLint y, GLsizei width, GLsizei height, GLenum fo
 int VKGL_Open( void )
 {
 	int ok;
-	char value[8];
+	char value[32];
 
 	tracing = GetVar( (CONST_STRPTR)"JAVKTRACE", (STRPTR)value, sizeof( value ), 0 ) >= 0;
+	if ( tracing ) {
+		UdpTrace_Open( value );	/* an address: the trace goes over UDP, not to a file */
+	}
 	VKGL_Trace( "VulkanOpen" );
 	ok = VulkanOpen() ? 1 : 0;
 	VKGL_Trace( ok ? "VulkanOpen ok" : "VulkanOpen failed" );

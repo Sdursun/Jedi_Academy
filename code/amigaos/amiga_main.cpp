@@ -45,6 +45,9 @@
 #include "sys/sys_local.h"
 
 #include "amiga_glimp.h"
+#ifdef AMIGA_VULKAN
+#include "vk/amiga_udptrace.h"
+#endif
 
 #undef vsnprintf
 
@@ -255,6 +258,10 @@ void Sys_Print(const char *msg)
 
 	if (synclog)
 		SyncLog(msg);
+#ifdef AMIGA_VULKAN
+	if (UdpTrace_Active())
+		UdpTrace_Send(msg);
+#endif
 
 	if (!consoleoutput)
 		return;
