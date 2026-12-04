@@ -1238,6 +1238,23 @@ const char *SE_LoadLanguage( const char *psLanguage, SE_BOOL bLoadDebug /* = SE_
 											);
 
 		const char *p;
+#ifdef __amigaos__
+		// A foreign language loads the English files first, from the game's
+		//	own pk3s, and its own files after them: they then need hold only
+		//	the translated entries (the Turkish pk3 ships no text of the game).
+		//	A foreign file with LANG_ENGLISH lines still works as before.
+		if ( Q_stricmp( psLanguage, "english" ) )
+		{
+			std::string strEnglish = strResults;
+			while ( (p=SE_GetFoundFile (strEnglish)) != NULL && !psErrorMessage )
+			{
+				if ( !Q_stricmp( "english", TheStringPackage.ExtractLanguageFromPath( p ) ) )
+				{
+					psErrorMessage = SE_Load( p, bLoadDebug );
+				}
+			}
+		}
+#endif
 		while ( (p=SE_GetFoundFile (strResults)) != NULL && !psErrorMessage )
 		{
 			const char *psThisLang = TheStringPackage.ExtractLanguageFromPath( p );

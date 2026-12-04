@@ -17,6 +17,10 @@ There are two executables:
 
 `jasp` is the main version. `jasp_vk` is the same game with a Vulkan renderer.
 
+**The 0.2 package contains only `jasp` (MiniGL).** `jasp_vk` will come in a
+later release; what this file says about Vulkan is for that release. Without
+`jasp_vk`, JALauncher's *Version* cycle is disabled and it runs MiniGL.
+
 ## Requirements
 
 - AmigaOS 3.x.
@@ -56,9 +60,8 @@ The window has four groups:
   - **Version** picks what Start runs: *MiniGL (jasp)* or *Vulkan (jasp_vk)*.
   - **Profile** is *PiStorm (A1200)* or *WinUAE*. It fills in the graphics
     settings suited to that machine.
-  - With the A1200 profile, the Vulkan version is started in a window
-    (`+set r_fullscreen 0`).
-- **Graphics:** resolution (640x480 up to 1920x1080), shadows, texture filter,
+- **Graphics:** resolution (640x480 up to 1920x1080; 800x600 by default in
+  both versions, only 0.5 to 1 fps slower than 640x480 on the A1200), shadows, texture filter,
   detail textures, sky clouds, grass and dynamic lights.
 - **For WinUAE (Vulkan):** the Vulkan extras that are off by default because
   the A1200 cannot afford them: antialiasing, anisotropic filtering, bloom and
@@ -81,8 +84,18 @@ line stayed, it would undo the menu choice at every start.
 ## Turkish
 
 `base/zz_turkish.pk3` holds the Turkish subtitles, objectives, briefings and
-in-game text, plus fonts with Turkish letters. To use it, choose "Türkçe" in
-*Setup > Options > Text*.
+in-game text. To use it, choose "Türkçe" in *Setup > Options > Text*.
+
+- **Text.** Its files hold only the translations. The game first loads the
+  English text from your own `assets` files, then puts the Turkish text over
+  it. Lines that are not translated stay English.
+- **Letters.** Small patches (`.trpatch`) add Ğ İ Ş ğ ı ş to the fonts. They
+  do not contain the game's fonts. When the game loads a font, it builds the
+  new letters itself from pixels of the letters in your copy of that font.
+  A patch applies only to the font it was made for, which the game checks
+  with hashes of the font's files.
+
+The package contains no text, images or fonts of the game.
 
 ## Settings
 
@@ -96,9 +109,8 @@ available.
 
 ### Vulkan (`jasp_vk`)
 
-- On the A1200 it runs **in a window** (`r_fullscreen 0`). Fullscreen hung
-  with VulkanV3D.
-- In WinUAE, fullscreen works.
+- Runs fullscreen on the A1200 and in WinUAE. It needs a current VulkanV3D:
+  `vulkan.library` starts the server (`LIBS:v3dvk-server`) by itself.
 - Since 0.2, WinUAE starts with the same settings as the A1200: MSAA,
   anisotropic filtering, bloom and stencil are off. Both machines show the
   same picture and give the 68k the same work.
@@ -132,7 +144,8 @@ The first start builds the GPU pipelines and saves them in
 
 ### A1200 (PiStorm/Emu68, Raspberry Pi 4, V3D 4.2)
 
-MiniGL was measured in fullscreen, Vulkan in a window.
+MiniGL was measured in fullscreen, Vulkan in a window (before 0.2 it ran
+windowed only on the A1200; it now runs fullscreen too).
 
 | Version | Resolution | Quiet | Fight |
 |---|---|---|---|
@@ -190,7 +203,6 @@ Going beyond that would need a faster CPU or GPU.
 
 ## Known limits
 
-- `jasp_vk` on the A1200 runs in a window only.
 - MiniGL has blob shadows only, no shadow volumes.
 - Amiga keyboards stop at F10, so the PC's F11 and F12 keys move to F7 and F8.
   The function keys are bound in `base/amiga.cfg`:
@@ -199,3 +211,26 @@ Going beyond that would need a faster CPU or GPU.
   - **F7** opens the save menu;
   - **F8** quick saves.
 - Do not run two MiniGL programs at the same time.
+
+## License and source code
+
+Jedi Academy's engine and game code were released by Raven Software and
+Activision under the GNU General Public License version 2. This port is
+based on OpenJK (<https://github.com/JACoders/OpenJK>) and is distributed
+under the same license; the license text is in `LICENSE.txt`.
+
+The complete source code of this port, with the build scripts, is on
+<https://github.com/Sdursun/Jedi_Academy>.
+
+This package contains no data of the original game: no levels, models,
+textures, sounds, text or fonts. You need your own copy of Jedi Academy.
+Star Wars and Jedi Academy are trademarks of Lucasfilm Ltd. This port is
+not affiliated with or endorsed by Lucasfilm, Disney, Activision or Raven
+Software.
+
+## Feedback
+
+Please report bugs, crashes and suggestions on the project's GitHub page:
+<https://github.com/Sdursun/Jedi_Academy>. Open an issue there. Include
+your machine (A1200 with PiStorm/Emu68, or WinUAE), the version (`jasp` or
+`jasp_vk`) and the `base/qconsole.log` file, if there is one.

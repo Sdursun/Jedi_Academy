@@ -15,6 +15,10 @@ uyarlaması. Bu sürüm iki makine için hazırlandı:
 
 Ana sürüm `jasp`'tır. `jasp_vk` aynı oyundur; sadece çizimi Vulkan üzerinden yapar.
 
+**0.2 paketinde yalnızca `jasp` (MiniGL) var.** `jasp_vk` sonraki bir sürümde
+gelecek. Bu belgede Vulkan için yazılanlar o sürüm içindir. `jasp_vk` yokken
+JALauncher'daki *Version* seçimi kapalıdır ve MiniGL çalıştırılır.
+
 ## Gerekenler
 
 - AmigaOS 3.x.
@@ -54,9 +58,8 @@ Pencere dört gruptan oluşur:
     *Vulkan (jasp_vk)*.
   - **Profile:** *PiStorm (A1200)* ya da *WinUAE*. Seçilen makineye uygun
     grafik ayarlarını doldurur.
-  - A1200 profilinde Vulkan sürümü pencere içinde başlatılır
-    (`+set r_fullscreen 0`).
-- **Graphics:** çözünürlük (640x480'den 1920x1080'e), gölge, doku süzme,
+- **Graphics:** çözünürlük (640x480'den 1920x1080'e; iki sürümde de varsayılan
+  800x600, A1200'de 640x480'den yalnızca 0,5-1 fps yavaş), gölge, doku süzme,
   ayrıntı dokuları, gökyüzü bulutları, çimen ve dinamik ışık.
 - **For WinUAE (Vulkan):** A1200'e ağır gelen, bu yüzden varsayılan olarak
   kapalı tutulan Vulkan seçenekleri: kenar yumuşatma, anizotropik süzme, bloom
@@ -81,8 +84,17 @@ siler; o satır kalsaydı her açılışta menüdeki seçimi geri alırdı.
 
 `base/zz_turkish.pk3` şunları içerir:
 
-- Türkçe altyazılar, görevler, brifingler ve oyun içi yazılar.
-- Türkçe harfleri gösterebilen yazı tipleri.
+- Türkçe altyazılar, görevler, brifingler ve oyun içi yazılar. Dosyalarda
+  yalnızca çeviriler var. Oyun önce İngilizce metni sizin `assets`
+  dosyalarınızdan yükler, Türkçeyi onun üstüne koyar. Çevrilmemiş satırlar
+  İngilizce kalır.
+- Yazı tiplerine Ğ İ Ş ğ ı ş harflerini ekleyen küçük yamalar (`.trpatch`).
+  Yamalar oyunun yazı tiplerini içermez; oyun yazı tipini yüklerken yeni
+  harfleri, sizin yazı tipinizdeki harflerin pikselleriyle kendisi kurar.
+  Yama yalnızca yapıldığı yazı tipine uygulanır; bunu dosyaların özetiyle
+  (hash) denetler.
+
+Bu paket oyuna ait hiçbir metin, resim ya da yazı tipi içermez.
 
 Dil oyunun menüsünden seçilir: *Setup > Options > Text > Türkçe*.
 
@@ -98,9 +110,8 @@ kullanılamaz.
 
 ### Vulkan (`jasp_vk`)
 
-- A1200'de **pencere içinde** çalışır (`r_fullscreen 0`). Tam ekran kipi
-  VulkanV3D ile kilitleniyordu.
-- WinUAE'de tam ekran da çalışır.
+- A1200'de ve WinUAE'de tam ekran çalışır. Güncel VulkanV3D gerekir:
+  `vulkan.library` sunucuyu (`LIBS:v3dvk-server`) kendisi başlatır.
 - 0.2'den itibaren WinUAE'de de A1200'deki ayarlarla açılır: MSAA,
   anizotropik süzme, bloom ve stencil kapalıdır. İki makinede aynı görüntü ve
   aynı 68k yükü olur.
@@ -135,7 +146,8 @@ yüklenir; sonraki açılışlar bu dosyayı kullanır.
 
 ### A1200 (PiStorm/Emu68, Raspberry Pi 4, V3D 4.2)
 
-MiniGL tam ekranda, Vulkan pencerede ölçüldü.
+MiniGL tam ekranda, Vulkan pencerede ölçüldü (0.2'den önce A1200'de yalnızca
+pencerede çalışıyordu; artık tam ekran da çalışıyor).
 
 | Sürüm | Çözünürlük | Sakin | Dövüş |
 |---|---|---|---|
@@ -196,7 +208,6 @@ Kısacası A1200'de oyun 640x480 ve 800x600'de ~20 fps ile oynanıyor. Bunun
 
 ## Bilinen kısıtlar
 
-- `jasp_vk` A1200'de yalnızca pencere içinde çalışır.
 - MiniGL'de gölge hacmi yok; yalnızca blob gölge var.
 - Amiga klavyesi F10'da bittiği için PC'deki F11 ve F12 tuşları F7 ve F8'e
   taşındı. Fonksiyon tuşları `base/amiga.cfg` dosyasında atanır:
@@ -205,3 +216,29 @@ Kısacası A1200'de oyun 640x480 ve 800x600'de ~20 fps ile oynanıyor. Bunun
   - **F7** kayıt menüsünü açar;
   - **F8** hızlı kayıt yapar.
 - İki MiniGL programını aynı anda çalıştırmayın.
+
+## Lisans ve kaynak kod
+
+Jedi Academy'nin motor ve oyun kodunu Raven Software ve Activision, GNU
+General Public License sürüm 2 (GPL-2) ile yayımladı. Bu uyarlama OpenJK'ya
+(<https://github.com/JACoders/OpenJK>) dayanır ve aynı lisansla dağıtılır.
+Lisans metni `LICENSE.txt` dosyasındadır.
+
+Bu uyarlamanın derleme betikleriyle birlikte tam kaynak kodu
+<https://github.com/Sdursun/Jedi_Academy> adresindedir.
+
+Bu paket özgün oyunun hiçbir verisini içermez: bölüm, model, doku, ses,
+metin ya da yazı tipi yoktur. Kendi Jedi Academy kopyanız gerekir. Star Wars
+ve Jedi Academy, Lucasfilm Ltd.'nin ticari markalarıdır. Bu uyarlamanın
+Lucasfilm, Disney, Activision ya da Raven Software ile bir bağı yoktur ve
+onların onayını taşımaz.
+
+## Geri bildirim
+
+Hataları, çökmeleri ve önerileri projenin GitHub sayfasına bildirin:
+<https://github.com/Sdursun/Jedi_Academy>. Orada bir "issue" açın. Şunları
+da yazın:
+
+- makineniz: PiStorm/Emu68'li A1200 ya da WinUAE;
+- sürüm: `jasp` ya da `jasp_vk`;
+- varsa `base/qconsole.log` dosyası.

@@ -16,8 +16,11 @@ The new glyphs go into the empty rows at the bottom of the texture.
 
   turkishfont.py <base dir with assets1.pk3> <font name> <output dir>
 
-writes <output dir>/fonts/<font>.tga and .fontdat, for a pk3 that sorts
-after the game's (zz_turkish.pk3).
+writes <output dir>/fonts/<font>.trpatch for zz_turkish.pk3: not the font,
+only the new glyphs and which of the font's own pixels make them up (the
+game builds them when it loads the font, rd-common/tr_font.cpp), with
+hashes of the font's files so it applies only to the font it was made from.
+The pk3 carries nothing of the game.
 """
 
 import io
@@ -26,6 +29,7 @@ import struct
 import sys
 import zipfile
 
+import numpy as np
 from PIL import Image
 
 base, font, outdir = sys.argv[1:4]
@@ -220,6 +224,7 @@ for letter, mark, code in ((g[0x67], lc, 0xF0), (g[0x47], uc, 0xD0)):
     new[code] = with_above(letter, mark, gap=1)
 
 # into the free rows at the bottom of the texture
+orig = img.copy()
 used = 0
 for c in range(256):
     w, h, adv, off, bl, s, t, s2, t2 = struct.unpack_from('<hhhhiffff', dat, c * 28)
@@ -227,6 +232,7 @@ for c in range(256):
         used = max(used, round(t2 * H))
 x, y = 0, used + 2
 rowh = 0
+glyphs = []
 for c in sorted(new):
     n = new[c]
     if x + n['w'] > W:
@@ -236,15 +242,78 @@ for c in sorted(new):
         sys.exit('no room in the texture')
     img.paste(Image.new('RGBA', (n['w'], n['h']), (0, 0, 0, 0)), (x, y))
     paste_max(img, n['img'], x, y)
-    struct.pack_into('<hhhhiffff', dat, c * 28, n['w'], n['h'], n['adv'], n['off'], n['base'],
-                     x / W, y / H, (x + n['w']) / W, (y + n['h']) / H)
+    glyphs.append((c, n['w'], n['h'], n['adv'], n['off'], n['base'], x, y))
     print('0x%02X: %dx%d, base %d, at %d,%d' % (c, n['w'], n['h'], n['base'], x, y))
     x += n['w'] + 4
     rowh = max(rowh, n['h'])
 
+# The patch: no pixels of the game, only where to copy them from. Every
+# pixel of the new letters is a pixel of the font's own (the letters are
+# made of its letters and accents; the drawn marks use its ink colour), so
+# each run of them is copied from a run of equal pixels elsewhere in the
+# texture, outside the new glyphs' boxes.
+O = np.asarray(orig, dtype=np.uint8).copy()
+F = np.asarray(img, dtype=np.uint8)
+Ov = O.view('<u4')[:, :, 0]
+Fv = F.view('<u4')[:, :, 0]
+inbox = np.zeros((H, W), bool)
+for c, w, h, adv, off, bl, gx, gy in glyphs:
+    inbox[gy:gy + h, gx:gx + w] = True
+where = {}
+for (sy, sx) in zip(*np.nonzero((O[:, :, 3] > 0) & ~inbox)):
+    where.setdefault(int(Ov[sy, sx]), []).append((int(sx), int(sy)))
+copies = []
+for c, w, h, adv, off, bl, gx, gy in glyphs:
+    for dy in range(gy, gy + h):
+        dx = gx
+        while dx < gx + w:
+            v = int(Fv[dy, dx])
+            if not F[dy, dx, 3]:
+                dx += 1
+                continue
+            best = None
+            for sx, sy in where.get(v, ()):
+                n = 0
+                while (dx + n < gx + w and sx + n < W and F[dy, dx + n, 3]
+                       and Ov[sy, sx + n] == Fv[dy, dx + n] and not inbox[sy, sx + n]):
+                    n += 1
+                if not best or n > best[2]:
+                    best = (sx, sy, n)
+                    if dx + n >= gx + w or not F[dy, dx + n, 3]:
+                        break
+            if not best:
+                sys.exit('0x%02X: pixel %08X is not in the font' % (c, v))
+            copies.append((dx, dy, best[0], best[1], best[2]))
+            dx += best[2]
+
+# what the game will do with it, to check
+T = O.copy()
+for c, w, h, adv, off, bl, gx, gy in glyphs:
+    T[gy:gy + h, gx:gx + w] = 0
+for dx, dy, sx, sy, n in copies:
+    T[dy, dx:dx + n] = T[sy, sx:sx + n]
+if not np.array_equal(T, F):
+    sys.exit('the patch does not give the same texture')
+
+
+def fnv(b):
+    h = 2166136261
+    for x in b:
+        h = ((h ^ x) * 16777619) & 0xffffffff
+    return h
+
+
 os.makedirs(os.path.join(outdir, 'fonts'), exist_ok=True)
-img.save(os.path.join(outdir, 'fonts', font + '.tga'))
-open(os.path.join(outdir, 'fonts', font + '.fontdat'), 'wb').write(dat)
+with open(os.path.join(outdir, 'fonts', font + '.trpatch'), 'w', newline='\n') as f:
+    f.write('trpatch 1\n')
+    f.write('fontdat %08x image %08x %d %d\n' % (fnv(z.read('fonts/%s.fontdat' % font)),
+                                                fnv(O.tobytes()), W, H))
+    for gl in glyphs:
+        f.write('glyph %d %d %d %d %d %d %d %d\n' % gl)
+    for cp in copies:
+        f.write('copy %d %d %d %d %d\n' % cp)
+    f.write('end\n')
+print('%s: %d glyphs, %d copies' % (font, len(glyphs), len(copies)))
 
 # a preview, 4x
 prev = Image.new('RGBA', (sum(n['w'] + 4 for n in new.values()) * 4, 24 * 4), (40, 40, 40, 255))

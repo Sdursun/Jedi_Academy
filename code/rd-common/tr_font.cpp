@@ -988,6 +988,145 @@ qboolean Language_UsesSpaces(void)
 	return qtrue;
 }
 
+#ifdef __amigaos__
+// ======================================================================
+// Turkish letters for the game's own fonts, without any of the game's data:
+// fonts/<name>.trpatch (code/amigaos/tools/turkishfont.py, in zz_turkish.pk3)
+// says which pixels of the font's texture to copy where, to build Ğ İ Ş ğ ı ş
+// in free rows of the texture, and holds the glyphs that point at them. It
+// applies only to the font it was made from: the hashes of the .fontdat and
+// of the texture's pixels must match.
+//
+//   trpatch 1
+//   fontdat <hash> image <hash> <width> <height>
+//   glyph <code> <w> <h> <horizAdvance> <horizOffset> <baseline> <x> <y>
+//   copy <dst x> <dst y> <src x> <src y> <pixels>
+//   end
+//
+// The glyphs' boxes are cleared first; the copies come from the texture as
+// loaded (their sources are glyphs of the game, never inside the boxes).
+
+static unsigned FontPatch_Hash( const byte *p, int len )
+{
+	unsigned h = 2166136261u;		// FNV-1a
+	while ( len-- > 0 )
+	{
+		h ^= *p++;
+		h *= 16777619u;
+	}
+	return h;
+}
+
+// reads fonts/<name>.trpatch for "fonts/<name>.<anything>"; NULL if none
+static char *FontPatch_Read( const char *path )
+{
+	char name[MAX_QPATH];
+	COM_StripExtension( path, name, sizeof(name) );
+	Q_strcat( name, sizeof(name), ".trpatch" );
+	char *text = NULL;
+	if ( ri.FS_ReadFile( name, (void **)&text ) <= 0 || !text )
+	{
+		return NULL;
+	}
+	return text;
+}
+
+static const char *FontPatch_NextLine( const char *p )
+{
+	while ( *p && *p != '\n' )
+		p++;
+	return *p ? p + 1 : NULL;
+}
+
+static qboolean FontPatch_Header( const char *text, unsigned *dat, unsigned *img, int *w, int *h )
+{
+	const char *p = FontPatch_NextLine( text );
+	return (qboolean)( !strncmp( text, "trpatch 1", 9 ) && p &&
+		sscanf( p, "fontdat %x image %x %d %d", dat, img, w, h ) == 4 && *w > 0 && *h > 0 );
+}
+
+// the new glyphs, if the .fontdat is the one the patch was made from
+static void R_FontPatchGlyphs( const char *fontdat, const void *data, int len, glyphInfo_t *glyphs )
+{
+	char *text = FontPatch_Read( fontdat );
+	if ( !text )
+		return;
+	unsigned datHash, imgHash;
+	int W, H;
+	if ( !FontPatch_Header( text, &datHash, &imgHash, &W, &H ) )
+	{
+		ri.Printf( PRINT_WARNING, "%s: bad Turkish font patch\n", fontdat );
+	}
+	else if ( FontPatch_Hash( (const byte *)data, len ) != datHash )
+	{
+		ri.Printf( PRINT_WARNING, "%s is not the font the Turkish letters were made for\n", fontdat );
+	}
+	else
+	{
+		for ( const char *p = text; p; p = FontPatch_NextLine( p ) )
+		{
+			int c, w, h, adv, off, base, x, y;
+			if ( sscanf( p, "glyph %d %d %d %d %d %d %d %d", &c, &w, &h, &adv, &off, &base, &x, &y ) == 8
+				&& c >= 0 && c < GLYPH_COUNT )
+			{
+				glyphInfo_t *g = &glyphs[c];
+				g->width = w;
+				g->height = h;
+				g->horizAdvance = adv;
+				g->horizOffset = off;
+				g->baseline = base;
+				g->s = (float)x / W;
+				g->t = (float)y / H;
+				g->s2 = (float)( x + w ) / W;
+				g->t2 = (float)( y + h ) / H;
+			}
+		}
+	}
+	ri.FS_FreeFile( text );
+}
+
+// called by R_LoadImage for every image; changes only fonts with a patch
+void R_FontPatchImage( const char *name, byte *pic, int W, int H )
+{
+	if ( !pic || Q_stricmpn( name, "fonts/", 6 ) )
+		return;
+	char *text = FontPatch_Read( name );
+	if ( !text )
+		return;
+	unsigned datHash, imgHash;
+	int pw, ph;
+	if ( !FontPatch_Header( text, &datHash, &imgHash, &pw, &ph ) || pw != W || ph != H
+		|| FontPatch_Hash( pic, W * H * 4 ) != imgHash )
+	{
+		ri.Printf( PRINT_WARNING, "%s is not the font texture the Turkish letters were made for\n", name );
+		ri.FS_FreeFile( text );
+		return;
+	}
+	const char *p;
+	for ( p = text; p; p = FontPatch_NextLine( p ) )
+	{
+		int c, w, h, adv, off, base, x, y;
+		if ( sscanf( p, "glyph %d %d %d %d %d %d %d %d", &c, &w, &h, &adv, &off, &base, &x, &y ) == 8
+			&& x >= 0 && y >= 0 && x + w <= W && y + h <= H )
+		{
+			for ( int row = y; row < y + h; row++ )
+				memset( pic + ( row * W + x ) * 4, 0, w * 4 );
+		}
+	}
+	for ( p = text; p; p = FontPatch_NextLine( p ) )
+	{
+		int dx, dy, sx, sy, len;
+		if ( sscanf( p, "copy %d %d %d %d %d", &dx, &dy, &sx, &sy, &len ) == 5
+			&& len > 0 && dx >= 0 && dy >= 0 && sx >= 0 && sy >= 0
+			&& dx + len <= W && sx + len <= W && dy < H && sy < H )
+		{
+			memmove( pic + ( dy * W + dx ) * 4, pic + ( sy * W + sx ) * 4, len * 4 );
+		}
+	}
+	ri.FS_FreeFile( text );
+}
+#endif
+
 // ======================================================================
 // name is (eg) "ergo" or "lcd", no extension.
 //
@@ -1051,6 +1190,9 @@ CFontInfo::CFontInfo(const char *_fontName)
 		mDescender = (short)LittleShort(fontdat->mDescender);
 //		mAsianHack = LittleShort(fontdat->mKoreanHack);	// ignore this crap, it's some junk in the fontdat file that no-one uses
 		mbRoundCalcs = false /*!!strstr(fontName,"ergo")*/;
+#ifdef __amigaos__
+		R_FontPatchGlyphs( fontName, buff, len, mGlyphs );
+#endif
 
 		// cope with bad fontdat headers...
 		//

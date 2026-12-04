@@ -189,8 +189,9 @@ window_t WIN_Init(const windowDesc_t *desc, glconfig_t *glConfig)
 	Cmd_AddCommand("modelist", R_ModeList_f);
 
 	r_fullscreen = Cvar_Get("r_fullscreen", "1", CVAR_ARCHIVE | CVAR_LATCH);
-	/* 640x480 by default (the user, 2026-12-02): the A1200 is limited by the 68k side, and fewer pixels help the GPU and the fill too */
-	r_mode = Cvar_Get("r_mode", "3", CVAR_ARCHIVE | CVAR_LATCH);
+	/* 800x600 by default, as in the Vulkan build (the user, 2026-12-04): on
+	   the A1200 it costs only 0.5-1 fps against 640x480, the 68k side sets the limit */
+	r_mode = Cvar_Get("r_mode", "4", CVAR_ARCHIVE | CVAR_LATCH);
 	r_customwidth = Cvar_Get("r_customwidth", "1600", CVAR_ARCHIVE | CVAR_LATCH);
 	r_customheight = Cvar_Get("r_customheight", "1024", CVAR_ARCHIVE | CVAR_LATCH);
 	r_swapInterval = Cvar_Get("r_swapInterval", "0", CVAR_ARCHIVE_ND);

@@ -103,7 +103,19 @@ Loads any of the supported image types into a cannonical
 32 bit format.
 =================
 */
+#ifdef __amigaos__
+void R_FontPatchImage( const char *name, byte *pic, int width, int height );	// tr_font.cpp
+static void R_LoadImage_Actual( const char *shortname, byte **pic, int *width, int *height );
+
 void R_LoadImage( const char *shortname, byte **pic, int *width, int *height ) {
+	R_LoadImage_Actual( shortname, pic, width, height );
+	R_FontPatchImage( shortname, *pic, *width, *height );	// Turkish letters
+}
+
+static void R_LoadImage_Actual( const char *shortname, byte **pic, int *width, int *height ) {
+#else
+void R_LoadImage( const char *shortname, byte **pic, int *width, int *height ) {
+#endif
 	*pic = NULL;
 	*width = 0;
 	*height = 0;

@@ -123,9 +123,10 @@ struct setting {
 
 static struct setting settings[NSETTINGS] = {
 	/* PiStorm: the settings the game has been played with on the A1200 (2026-12-02).
-	   WinUAE: everything on, at a bigger resolution, but the Vulkan extras
-	   off as on the A1200 (the user's choice, 2026-12-04). */
-	{ "r_mode",           "Resolution",        K_CYCLE, G_GRAPHICS, modelabels,   modevalues,   0, { 0, 2 }, 0 },
+	   WinUAE: everything on, but the Vulkan extras off as on the A1200.
+	   Both at 800x600: on the A1200 it costs only 0.5-1 fps against 640x480
+	   (the user's choices, 2026-12-04). */
+	{ "r_mode",           "Resolution",        K_CYCLE, G_GRAPHICS, modelabels,   modevalues,   0, { 1, 1 }, 1 },
 	{ "cg_shadows",       "Shadows",           K_CYCLE, G_GRAPHICS, shadowlabels, shadowvalues, 0, { 1, 1 }, 1 },
 	{ "r_textureMode",    "Texture filter",    K_CYCLE, G_GRAPHICS, filterlabels, filtervalues, 0, { 1, 1 }, 1 },
 	{ "r_detailtextures", "Detail textures",   K_CHECK, G_GRAPHICS, NULL,         NULL,         0, { 1, 1 }, 1 },
@@ -459,15 +460,12 @@ static int run_game(void)
 {
 	/* Asynchronous, input and output NIL: as with "Run >NIL: jasp" (with
 	   no output handle the game quit during start-up); the launcher's
-	   directory is the current one (CurrentDir in main). VulkanV3D on the
-	   A1200 runs only in a window. */
+	   directory is the current one (CurrentDir in main). */
 	char cmd[64];
 	BPTR in = Open((STRPTR)"NIL:", MODE_OLDFILE);
 	BPTR out = Open((STRPTR)"NIL:", MODE_NEWFILE);
 
 	strcpy(cmd, gamenames[tagvalue[T_VERSION]]);
-	if (tagvalue[T_VERSION] == V_VULKAN && tagvalue[T_PROFILE] == P_PISTORM)
-		strcat(cmd, " +set r_fullscreen 0");
 	if (!in || !out || SystemTags((STRPTR)cmd,
 	                              SYS_Input, (ULONG)in,
 	                              SYS_Output, (ULONG)out,
@@ -557,7 +555,8 @@ int main(int argc, char **argv)
 	Object *graphics, *game, *start, *save, *cancel;
 	BPTR olddir = 0, progdir = 0;
 	ULONG sigs = 0, v;
-	int running = 1;
+	int running = 1, novk = 0;
+	BPTR lock;
 
 	IntuitionBase = (struct IntuitionBase *)OpenLibrary((STRPTR)"intuition.library", 39);
 	IconBase = OpenLibrary((STRPTR)"icon.library", 39);
@@ -583,6 +582,12 @@ int main(int argc, char **argv)
 	load_cfg();
 	gametext = load_file("base/openjk_sp.cfg", &gamelen);
 	read_settings();
+	/* a package without jasp_vk (release 0.2 has only jasp): MiniGL, and
+	   the Version cycle is disabled */
+	if ((lock = Lock((STRPTR)gamenames[1], ACCESS_READ)))
+		UnLock(lock);
+	else
+		tagvalue[T_VERSION] = 0, novk = 1;
 
 	graphics = make_group(G_GRAPHICS, "Graphics");
 	winuaegrp = make_group(G_WINUAE, "For WinUAE (Vulkan)");
@@ -628,6 +633,7 @@ int main(int argc, char **argv)
 	}
 
 	nnset(vercyc, MUIA_Cycle_Active, tagvalue[T_VERSION]);
+	set(vercyc, MUIA_Disabled, novk);
 	nnset(profcyc, MUIA_Cycle_Active, tagvalue[T_PROFILE]);
 	show_values();
 

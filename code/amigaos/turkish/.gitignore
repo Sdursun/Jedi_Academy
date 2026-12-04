@@ -1,4 +1,6 @@
-# made from the game's own files (turkishfont.py, turkishstrings.py)
-fonts/
+# made from the game's own files: the old full fonts, previews, the pk3
+# (the .trpatch files hold none of the game's data and are kept)
+fonts/*.tga
+fonts/*.fontdat
 *.png
 *.pk3
