@@ -1,173 +1,240 @@
 #!/usr/bin/env python3
-"""Writes jk2sp.info: a WBTOOL icon with a classic 4-colour image (for
-Workbench 1.3-3.1) and an OS 3.5 GlowIcon (FORM ICON with FACE/IMAG).
-The picture is drawn here (a blue lightsaber), no game artwork is used.
-
-usage: mkicon.py <output.info> [stacksize]
-
-This program is free software; you can redistribute it and/or modify it
-under the terms of the GNU General Public License as published by the Free
-Software Foundation; either version 2 of the License, or (at your option)
-any later version.
 """
-import math
+Makes the Workbench icons of the Jedi Academy port: a 64x64 GlowIcon with 32
+colours (OS 3.5 and newer) and the same picture in 4 colours as the classic
+image for older Workbenches. The picture, a lit lightsaber, is drawn here, so
+the icons can be made again and changed. Needs Pillow. The icon writer comes
+from the iortcw port (amigaos/tools/mkicon.py); here it also makes drawers.
+
+  python3 mkicon.py tool <out.info> <blade> [--stack N] [--preview p.png]
+  python3 mkicon.py drawer <out.info> <blade> [--preview p.png]
+
+<blade>: blue, green or red. A drawer icon belongs next to the drawer
+(Games:JA_Pistorm.info for Games:JA_Pistorm).
+"""
 import struct
 import sys
 
-W, H = 46, 46
+from PIL import Image, ImageDraw, ImageFilter
 
-# ---- the picture: palette indexes, 0 = transparent ------------------------
-PAL = [
-    (0, 0, 0),        # 0 transparent
-    (10, 10, 20),     # 1 outline
-    (90, 90, 100),    # 2 hilt dark
-    (170, 170, 180),  # 3 hilt mid
-    (235, 235, 240),  # 4 hilt light / blade core
-    (200, 30, 30),    # 5 button
-    (20, 40, 140),    # 6 glow outer
-    (40, 90, 220),    # 7 glow mid
-    (110, 170, 255),  # 8 glow inner
-    (200, 230, 255),  # 9 blade
-]
+SIZE = 64
+SCALE = 4                       # drawn at 256x256, then scaled down
+COLOURS = 32                    # with the transparent colour 0
 
-pix = [[0] * W for _ in range(H)]
+BLADES = {
+    "blue":  ((40, 110, 255), (170, 215, 255)),
+    "green": ((30, 200, 60), (180, 255, 170)),
+    "red":   ((230, 30, 30), (255, 180, 160)),
+}
 
 
-def put(x, y, c, over=True):
-    if 0 <= x < W and 0 <= y < H and (over or pix[y][x] == 0):
-        pix[y][x] = c
+def draw(blade, drawer):
+    S = SIZE * SCALE
+    img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    glow, core = BLADES[blade]
+
+    def P(x, y):
+        return (x * SCALE, y * SCALE)
+
+    if drawer:
+        # a plain folder behind the saber
+        d.rounded_rectangle([P(3, 16), P(61, 58)], radius=3 * SCALE, fill=(196, 150, 72, 255))
+        d.rounded_rectangle([P(3, 12), P(26, 20)], radius=2 * SCALE, fill=(196, 150, 72, 255))
+        d.rounded_rectangle([P(3, 22), P(61, 58)], radius=3 * SCALE, fill=(226, 184, 98, 255))
+        d.line([P(5, 24), P(59, 24)], fill=(244, 212, 140, 255), width=SCALE)
+
+    # the blade, from the hilt at the bottom left to the top right: a soft
+    # glow, then the bright core
+    x0, y0, x1, y1 = 20, 44, 58, 6
+    halo = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    hd = ImageDraw.Draw(halo)
+    hd.line([P(x0, y0), P(x1, y1)], fill=glow + (255,), width=9 * SCALE)
+    halo = halo.filter(ImageFilter.GaussianBlur(2.2 * SCALE))
+    img.alpha_composite(halo)
+    d.line([P(x0, y0), P(x1, y1)], fill=glow + (255,), width=5 * SCALE)
+    d.line([P(x0, y0), P(x1, y1)], fill=core + (255,), width=3 * SCALE)
+    d.ellipse([P(x1 - 2.5, y1 - 2.5), P(x1 + 2.5, y1 + 2.5)], fill=core + (255,))
+
+    # the hilt: grey metal with dark grip rings and an emitter
+    hx0, hy0, hx1, hy1 = 6, 58, 21, 43
+    d.line([P(hx0, hy0), P(hx1, hy1)], fill=(150, 152, 158, 255), width=7 * SCALE)
+    d.line([P(hx0 + 0.6, hy0 - 1.4), P(hx1 + 0.6, hy1 - 1.4)], fill=(206, 208, 214, 255), width=2 * SCALE)
+    for t in (0.25, 0.40, 0.55):
+        cx, cy = hx0 + (hx1 - hx0) * t, hy0 + (hy1 - hy0) * t
+        d.line([P(cx - 2.6, cy - 2.6), P(cx + 2.6, cy + 2.6)], fill=(40, 40, 46, 255), width=SCALE + SCALE // 2)
+    d.line([P(hx1 - 1.5, hy1 + 1.5), P(hx1 + 1, hy1 - 1)], fill=(70, 72, 80, 255), width=9 * SCALE)
+    d.rectangle([P(10, 51), P(12.5, 53.5)], fill=(200, 40, 30, 255))     # the switch
+
+    # outline: a dark edge around everything, so it reads on any backdrop
+    alpha = img.split()[3].point(lambda a: 255 if a >= 128 else 0)
+    edge = alpha.filter(ImageFilter.MaxFilter(SCALE * 2 + 1))
+    outline = Image.new("RGBA", (S, S), (16, 16, 24, 255))
+    out = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    out.paste(outline, (0, 0), edge)
+    out.alpha_composite(img)
+
+    small = out.resize((SIZE, SIZE), Image.LANCZOS)
+    # hard transparency: icons have one transparent colour, no alpha
+    px = small.load()
+    for y in range(SIZE):
+        for x in range(SIZE):
+            rr, gg, bb, aa = px[x, y]
+            px[x, y] = (rr, gg, bb, 255) if aa >= 128 else (0, 0, 0, 0)
+    return small
 
 
-# saber axis from the hilt (bottom left) to the tip (top right)
-x0, y0 = 5.0, 42.0
-x1, y1 = 41.0, 4.0
-hilt_len = 0.27          # fraction of the axis that is hilt
-dx, dy = x1 - x0, y1 - y0
-L = math.hypot(dx, dy)
-ux, uy = dx / L, dy / L
-
-for y in range(H):
-    for x in range(W):
-        px, py = x + 0.5 - x0, y + 0.5 - y0
-        t = (px * ux + py * uy) / L          # position along the axis
-        d = abs(px * uy - py * ux)           # distance from the axis
-        if t < -0.02 or t > 1.02:
-            continue
-        if t <= hilt_len:
-            if d <= 2.6:
-                band = int(t * 40) % 5 == 0
-                if d > 1.9:
-                    put(x, y, 1)
-                elif band:
-                    put(x, y, 2)
-                else:
-                    put(x, y, 4 if d < 0.6 else 3)
-        else:
-            tip = min(1.0, (1.0 - t) * 12)   # rounded tip
-            if d <= 0.8 * tip + 0.2:
-                put(x, y, 4)
-            elif d <= 1.6 * tip + 0.2:
-                put(x, y, 9)
-            elif d <= 2.6 * tip:
-                put(x, y, 8)
-            elif d <= 3.7 * tip:
-                put(x, y, 7)
-            elif d <= 4.8 * tip:
-                put(x, y, 6)
-
-# emitter ring and activation button
-for y in range(H):
-    for x in range(W):
-        px, py = x + 0.5 - x0, y + 0.5 - y0
-        t = (px * ux + py * uy) / L
-        d = abs(px * uy - py * ux)
-        if abs(t - hilt_len) < 0.025 and d <= 3.2:
-            put(x, y, 1 if d > 2.4 else 3)
-        if abs(t - 0.14) < 0.03 and 0.4 < (px * uy - py * ux) < 2.0:
-            put(x, y, 5)
-
-# ---- classic 4-colour image (Workbench pens: 0 grey, 1 black, 2 white, 3 blue)
-CLASSIC = {0: 0, 1: 1, 2: 1, 3: 2, 4: 2, 5: 1, 6: 3, 7: 3, 8: 3, 9: 2}
+def quantize(img, colours):
+    """Palette image: index 0 transparent, 1..colours-1 the picture."""
+    rgb = Image.new("RGB", img.size, (0, 0, 0))
+    rgb.paste(img, (0, 0), img)
+    mask = [img.getpixel((x, y))[3] for y in range(SIZE) for x in range(SIZE)]
+    q = rgb.quantize(colours - 1, method=Image.MEDIANCUT, dither=Image.NONE)
+    pal = q.getpalette()[:3 * (colours - 1)]
+    idx = [(q.getpixel((x, y)) + 1) if mask[y * SIZE + x] else 0 for y in range(SIZE) for x in range(SIZE)]
+    palette = [(0, 0, 0)] + [tuple(pal[i:i + 3]) for i in range(0, len(pal), 3)]
+    while len(palette) < colours:
+        palette.append((0, 0, 0))
+    return idx, palette
 
 
-def planar(width, height, depth, getpix):
-    rowbytes = ((width + 15) // 16) * 2
-    out = bytearray()
-    for plane in range(depth):
-        for y in range(height):
-            row = bytearray(rowbytes)
-            for x in range(width):
-                if getpix(x, y) & (1 << plane):
-                    row[x >> 3] |= 0x80 >> (x & 7)
-            out += row
-    return bytes(out)
+def rle(values, depth):
+    """GlowIcon RLE: a bit stream of 8 bit control codes and depth bit values,
+    ByteRun1 style (0..127: n+1 literals, 129..255: repeat 257-n times)."""
+    bits = []
 
+    def put(v, n):
+        for i in range(n - 1, -1, -1):
+            bits.append((v >> i) & 1)
 
-def packbits(data):
-    """ByteRun1, as the IMAG chunk's RLE uses with 8-bit elements."""
-    out = bytearray()
-    i, n = 0, len(data)
+    i = 0
+    n = len(values)
     while i < n:
         run = 1
-        while i + run < n and run < 128 and data[i + run] == data[i]:
+        while i + run < n and run < 128 and values[i + run] == values[i]:
             run += 1
-        if run >= 2:
-            out += struct.pack('b', -(run - 1)) + bytes([data[i]])
+        if run >= 3:
+            put(257 - run, 8)
+            put(values[i], depth)
             i += run
             continue
         j = i
-        while j < n and j - i < 128 and not (j + 1 < n and data[j] == data[j + 1]):
+        lit = []
+        while j < n and len(lit) < 128:
+            if j + 2 < n and values[j] == values[j + 1] == values[j + 2]:
+                break
+            lit.append(values[j])
             j += 1
-        out += struct.pack('b', j - i - 1) + data[i:j]
+        put(len(lit) - 1, 8)
+        for v in lit:
+            put(v, depth)
         i = j
-    return bytes(out)
+    while len(bits) % 8:
+        bits.append(0)
+    return bytes(int("".join(map(str, bits[k:k + 8])), 2) for k in range(0, len(bits), 8))
 
 
-def chunk(cid, body):
-    if len(body) & 1:
-        body += b'\0'
-        return cid + struct.pack('>I', len(body) - 1) + body
-    return cid + struct.pack('>I', len(body)) + body
+def chunk(name, data):
+    out = name + struct.pack(">I", len(data)) + data
+    if len(data) & 1:
+        out += b"\0"
+    return out
 
 
-def glowicon():
-    face = struct.pack('>BBBBH', W - 1, H - 1, 0, 0x11, len(PAL) * 3 - 1)
-    img = bytes(pix[y][x] for y in range(H) for x in range(W))
-    rle = packbits(img)
-    pal = b''.join(bytes(c) for c in PAL)
-    imag = struct.pack('>BBBBBBHH', 0, len(PAL) - 1, 0x03, 1, 0, 8,
-                       len(rle) - 1, len(pal) - 1) + rle + pal
-    form = b'ICON' + chunk(b'FACE', face) + chunk(b'IMAG', imag)
-    return b'FORM' + struct.pack('>I', len(form)) + form
+def glowicon(idx, palette):
+    depth = max(1, (len(palette) - 1).bit_length())
+    face = struct.pack(">BBBBH", SIZE - 1, SIZE - 1, 0, 0x11, len(palette) * 3 - 1)
+    image = rle(idx, depth)
+    pal = b"".join(struct.pack("BBB", *c) for c in palette)
+    imag = struct.pack(">BBBBBBHH",
+                       0,                   # transparent colour
+                       len(palette) - 1,    # colours - 1
+                       3,                   # transparent colour and palette present
+                       1,                   # image: RLE
+                       0,                   # palette: uncompressed
+                       depth,
+                       len(image) - 1,
+                       len(pal) - 1) + image + pal
+    body = b"ICON" + chunk(b"FACE", face) + chunk(b"IMAG", imag)
+    return b"FORM" + struct.pack(">I", len(body)) + body
 
 
-def diskobject(stack):
-    gadget = struct.pack('>IhhhhHHHIIIIIHI',
-                         0, 0, 0, W, H + 1,
-                         0x0004,        # GFLG_GADGIMAGE, complement highlight
-                         0x0003,        # RELVERIFY | GADGIMMEDIATE
-                         0x0001,        # BOOLGADGET
-                         1, 0, 0, 0, 0, 0,
-                         1)             # UserData: WB_DISKREVISION
-    do = struct.pack('>HH', 0xE310, 1) + gadget + struct.pack(
-        '>BBIIiiIII', 3, 0,            # WBTOOL
-        0, 0,                          # no default tool, no tool types
-        -0x80000000, -0x80000000,      # NO_ICON_POSITION
-        0, 0, stack)
-    assert len(do) == 78, len(do)
-    image = struct.pack('>hhhhhIBBI', 0, 0, W, H, 2, 1, 3, 0, 0)
-    data = planar(W, H, 2, lambda x, y: CLASSIC[pix[y][x]])
-    return do + image + data
+def planar(img):
+    """The classic 4 colour image (Workbench grey, black, white, blue)."""
+    wb = [(170, 170, 170), (0, 0, 0), (255, 255, 255), (102, 136, 187)]
+    rgb = Image.new("RGB", img.size, wb[0])
+    rgb.paste(img, (0, 0), img)
+    pal = Image.new("P", (1, 1))
+    pal.putpalette([c for col in wb for c in col] + [0] * (768 - 12))
+    q = rgb.quantize(palette=pal, dither=Image.FLOYDSTEINBERG)
+    row = ((SIZE + 15) // 16) * 2
+    planes = []
+    for p in range(2):
+        data = bytearray(row * SIZE)
+        for y in range(SIZE):
+            for x in range(SIZE):
+                if img.getpixel((x, y))[3] and (q.getpixel((x, y)) >> p) & 1:
+                    data[y * row + x // 8] |= 0x80 >> (x % 8)
+        planes.append(bytes(data))
+    return b"".join(planes)
+
+
+def diskobject(classic, form, drawer, stack):
+    WBDRAWER, WBTOOL = 2, 3
+    gadget = struct.pack(">IhhhhHHHIIIIIHI",
+                         0, 0, 0, SIZE, SIZE + 1,
+                         0x0004,            # GFLG_GADGIMAGE, complement when selected
+                         0x0003,            # RELVERIFY | GADGIMMEDIATE
+                         0x0001,            # BOOLGADGET
+                         1, 0,              # GadgetRender present, no SelectRender
+                         0, 0, 0, 0,
+                         1)                 # UserData: revision 1 (OS 2.x icon)
+    do = struct.pack(">HH", 0xE310, 1) + gadget + struct.pack(">BBIIiiIII",
+                     WBDRAWER if drawer else WBTOOL, 0,
+                     0,                     # no default tool
+                     0,                     # no tool types
+                     -0x80000000, -0x80000000,  # NO_ICON_POSITION
+                     1 if drawer else 0,    # DrawerData follows
+                     0,
+                     0 if drawer else stack)
+    dd = b""
+    if drawer:
+        # the drawer's window (struct NewWindow) and its scroll position;
+        # Workbench opens it at this place and size the first time
+        dd = struct.pack(">hhhhBBIIIIIIIhhHHH",
+                         80, 40, 420, 200,  # left, top, width, height
+                         255, 255,          # detail and block pen: default
+                         0, 0, 0, 0, 0, 0, 0,
+                         0, 0, 0xFFFF, 0xFFFF, 1) + struct.pack(">ii", 0, 0)
+    image = struct.pack(">hhhhhIBBI", 0, 0, SIZE, SIZE, 2, 1, 3, 0, 0) + classic
+    # OS 2.x drawers: dd_Flags (0: Workbench default, icons) and dd_ViewModes
+    dd2 = struct.pack(">IH", 0, 0) if drawer else b""
+    return do + dd + image + dd2 + form
 
 
 def main():
-    out = sys.argv[1]
-    stack = int(sys.argv[2]) if len(sys.argv) > 2 else 200000
-    with open(out, 'wb') as f:
-        f.write(diskobject(stack) + glowicon())
-    for y in range(H):
-        print(''.join(' .:-=#*%@&'[pix[y][x]] for x in range(W)))
+    argv = sys.argv[1:]
+    kind, out, blade = argv[0], argv[1], argv[2]
+    stack, preview = 4 * 1024 * 1024, None
+    rest = argv[3:]
+    while rest:
+        a = rest.pop(0)
+        if a == "--stack":
+            stack = int(rest.pop(0))
+        elif a == "--preview":
+            preview = rest.pop(0)
+    drawer = kind == "drawer"
+    img = draw(blade, drawer)
+    idx, palette = quantize(img, COLOURS)
+    data = diskobject(planar(img), glowicon(idx, palette), drawer, stack)
+    with open(out, "wb") as f:
+        f.write(data)
+    if preview:
+        prev = Image.new("RGB", (SIZE, SIZE))
+        prev.putdata([palette[i] if i else (170, 170, 170) for i in idx])
+        prev.resize((SIZE * 4, SIZE * 4), Image.NEAREST).save(preview)
+    print("%s: %s, %d bytes, %d colours" % (out, kind, len(data), len(palette)))
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

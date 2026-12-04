@@ -18,12 +18,12 @@
 #define STR(x) STR2(x)
 
 /* Release name; test builds keep their 0.1.N build number next to it. */
-#define AMIGA_RELEASE "0.1 alpha"
+#define AMIGA_RELEASE "0.2"
 
 const char amiga_buildstring[] = AMIGA_RELEASE ", build 0.1." STR(AMIGA_BUILD) " (" __DATE__ " " __TIME__ ")";
 
 #ifdef AMIGA_VULKAN
-const char verstring[] = "$VER: jasp_vk 0.1 (27.11.2026) " AMIGA_RELEASE ", build 0.1." STR(AMIGA_BUILD) ", Jedi Academy SP for AmigaOS 3.x/Vulkan";
+const char verstring[] = "$VER: jasp_vk 0.2 (04.12.2026) " AMIGA_RELEASE ", build 0.1." STR(AMIGA_BUILD) ", Jedi Academy SP for AmigaOS 3.x/Vulkan";
 #else
-const char verstring[] = "$VER: jasp 0.1 (27.11.2026) " AMIGA_RELEASE ", build 0.1." STR(AMIGA_BUILD) ", Jedi Academy SP for AmigaOS 3.x/MiniGL";
+const char verstring[] = "$VER: jasp 0.2 (04.12.2026) " AMIGA_RELEASE ", build 0.1." STR(AMIGA_BUILD) ", Jedi Academy SP for AmigaOS 3.x/MiniGL";
 #endif

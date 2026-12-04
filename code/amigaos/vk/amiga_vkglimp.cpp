@@ -67,8 +67,10 @@ static cvar_t *r_amigaspeeds;
    and the lighting brightened (r_amigabright), as in the MiniGL build. */
 static cvar_t *r_vkgamma;
 
-/* Beyond GL 1.x; -1 (the default): on in WinUAE (QuarkTex NG, the PC's GPU
-   draws), off on the A1200 (the Pi's). All need a vid_restart. */
+/* Beyond GL 1.x; -1 (the default): off, in WinUAE (QuarkTex NG) as on the
+   A1200 (VulkanV3D), so both start alike (the user's choice, 2026-12-04).
+   With r_vkstencil 1, cg_shadows 2 draws shadow volumes; they cost the 68k
+   side up to 40 ms a frame. All need a vid_restart. */
 static cvar_t *r_vkmsaa;           /* 0, 2, 4 */
 static cvar_t *r_vkaniso;          /* anisotropic filtering: 0, 2..16 */
 static cvar_t *r_vkbloom;          /* bright parts glow */
@@ -191,20 +193,6 @@ static qboolean GLimp_CreateContext(glconfig_t *glConfig, qboolean fullscreen, i
 		info.host ? "QuarkTex NG (WinUAE)" : "VulkanV3D", info.msaa, info.aniso, info.bloom ? "on" : "off",
 		info.gamma ? "on" : "off", info.stencilBits);
 
-	/* Shadow volumes in WinUAE, as in the Jedi Outcast build (the user's
-	   choice, 2026-11-28): the stencil buffer is there and the PC's GPU draws
-	   them. Only when the stencil choice was left to the device and the
-	   shadows are the simple ones amiga.cfg sets. They cost the 68k side
-	   (yavin1b in WinUAE: 39.9 ms a frame against 13.1 in 0.1.28). The MiniGL
-	   build is not affected: amiga.cfg sets cg_shadows 1 at every start. */
-	if (info.host && info.stencilBits && r_vkstencil->integer < 0)
-	{
-		cvar_t *shadows = Cvar_Get("cg_shadows", "1", 0);
-
-		if (shadows->integer == 1)
-			Cvar_Set("cg_shadows", "2");
-	}
-
 	glConfig->colorBits = 32;
 	glConfig->depthBits = 24;
 	glConfig->stencilBits = info.stencilBits;
@@ -246,8 +234,8 @@ window_t WIN_Init(const windowDesc_t *desc, glconfig_t *glConfig)
 	r_vkgamma = Cvar_Get("r_vkgamma", "1", CVAR_ARCHIVE | CVAR_LATCH);
 	r_vkmsaa = Cvar_Get("r_vkmsaa", "-1", CVAR_ARCHIVE | CVAR_LATCH);
 	r_vkaniso = Cvar_Get("r_vkaniso", "-1", CVAR_ARCHIVE | CVAR_LATCH);
-	/* bloom: the device decides (on with QuarkTex NG in WinUAE, off on the
-	   Pi), as in the Jedi Outcast build; the user's choice (2026-11-28). */
+	/* bloom: off unless r_vkbloom is 1, in WinUAE as on the A1200
+	   (the user's choice, 2026-12-04). */
 	r_vkbloom = Cvar_Get("r_vkbloom", "-1", CVAR_ARCHIVE | CVAR_LATCH);
 	r_vkstencil = Cvar_Get("r_vkstencil", "-1", CVAR_ARCHIVE | CVAR_LATCH);
 	r_vkbloomThreshold = Cvar_Get("r_vkbloomThreshold", "0.5", CVAR_ARCHIVE);

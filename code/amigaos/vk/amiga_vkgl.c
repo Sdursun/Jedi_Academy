@@ -3275,9 +3275,11 @@ static int MakeDevice( int vsync )
 		strncpy( vk.deviceName, props.deviceName, sizeof( vk.deviceName ) - 1 );
 	}
 	{
-		/* What is switched on beyond GL 1.x. "Auto" (-1) means on with
-		   QuarkTex NG, where the PC's GPU draws (WinUAE), off on the Pi
-		   (VulkanV3D on the A1200), where every pixel counts. */
+		/* What is switched on beyond GL 1.x. "Auto" (-1) means off on
+		   every device: WinUAE (QuarkTex NG) starts as the A1200 does
+		   (VulkanV3D), the same picture and the same 68k work (the shadow
+		   volumes a stencil buffer brings cost the 68k up to 40 ms a
+		   frame). The r_vk* cvars switch them on. */
 		VkSampleCountFlags counts = props.limits.framebufferColorSampleCounts & props.limits.framebufferDepthSampleCounts;
 		int msaa, aniso;
 
@@ -3285,7 +3287,7 @@ static int MakeDevice( int vsync )
 		vkGetPhysicalDeviceFeatures( vk.gpu, &have );
 		memset( &want, 0, sizeof( want ) );
 
-		msaa = options.msaa < 0 ? ( vk.host ? 4 : 0 ) : options.msaa;
+		msaa = options.msaa < 0 ? 0 : options.msaa;
 		vk.samples = VK_SAMPLE_COUNT_1_BIT;
 		if ( msaa >= 4 && ( counts & VK_SAMPLE_COUNT_4_BIT ) ) {
 			vk.samples = VK_SAMPLE_COUNT_4_BIT;
@@ -3293,15 +3295,15 @@ static int MakeDevice( int vsync )
 			vk.samples = VK_SAMPLE_COUNT_2_BIT;
 		}
 
-		aniso = options.aniso < 0 ? ( vk.host ? 16 : 0 ) : options.aniso;
+		aniso = options.aniso < 0 ? 0 : options.aniso;
 		vk.aniso = 0.0f;
 		if ( aniso > 1 && have.samplerAnisotropy ) {
 			want.samplerAnisotropy = VK_TRUE;
 			vk.aniso = (float)aniso < props.limits.maxSamplerAnisotropy ? (float)aniso : props.limits.maxSamplerAnisotropy;
 		}
 
-		vk.bloom = options.bloom < 0 ? vk.host : options.bloom > 0;
-		vk.hasStencil = options.stencil < 0 ? vk.host : options.stencil > 0;     /* the format decides at the end */
+		vk.bloom = options.bloom > 0;
+		vk.hasStencil = options.stencil > 0;     /* the format decides at the end */
 		vk.post = options.gamma || vk.samples != VK_SAMPLE_COUNT_1_BIT || vk.bloom;
 		vk.bloomThreshold = 0.5f;
 		vk.bloomIntensity = 1.0f;
