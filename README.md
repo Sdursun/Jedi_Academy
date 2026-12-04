@@ -1,3 +1,23 @@
+# Jedi Academy for AmigaOS 3.x (OpenJK port)
+
+This repository is an AmigaOS 3.x port of the single player game of Jedi
+Academy, based on OpenJK. It runs on an A1200 with PiStorm/Emu68 and in
+WinUAE with QuarkTex NG.
+
+- Port, installation and settings: [code/amigaos/README.md](code/amigaos/README.md)
+  (Turkish: [code/amigaos/BENIOKU.md](code/amigaos/BENIOKU.md))
+- Changes: [code/amigaos/CHANGES.md](code/amigaos/CHANGES.md)
+- Build: `code/amigaos/build.sh` (m68k-amigaos-gcc in Docker)
+- Releases: the Releases page of this repository
+- Bugs and suggestions: the Issues page of this repository
+
+The game data (`assets0.pk3` to `assets3.pk3`) is not included; you need
+your own copy of Jedi Academy. License: GPL-2, as OpenJK (`LICENSE.txt`).
+
+The original OpenJK README follows.
+
+---
+
 # OpenJK
 
 OpenJK is a community effort to maintain and improve the game and engine powering Jedi Academy and Jedi Outcast, while maintaining _full backwards compatibility_ with the existing games and mods.  
