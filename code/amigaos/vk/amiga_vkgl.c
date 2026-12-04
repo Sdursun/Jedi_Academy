@@ -281,6 +281,8 @@ static struct {
 	int slot;                   /* which of the FRAMES this frame uses */
 	int slotReady;              /* the GPU is done with the slot's last frame */
 	int inFrame;
+	int passOpen;                       /* the frame's render pass begun (at its first draw) */
+	VkClearValue passClear[2];          /* what it clears to: glClears before any draw */
 	uint32_t imageIndex;
 	uint32_t vertexUsed, indexUsed;
 
@@ -1321,8 +1323,6 @@ static void SavePipelines( void )
 static void BeginFrame( void )
 {
 	VkCommandBufferBeginInfo bi = { VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO };
-	VkRenderPassBeginInfo rbi = { VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO };
-	VkClearValue clear[2];
 	VkDeviceSize zero = 0;
 	VkCommandBuffer cmd;
 
@@ -1340,20 +1340,13 @@ static void BeginFrame( void )
 
 	bi.flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT;
 	vkBeginCommandBuffer( cmd, &bi );
-
-	memset( clear, 0, sizeof( clear ) );
-	clear[0].color.float32[3] = 1.0f;
-	clear[1].depthStencil.depth = 1.0f;
-	clear[1].depthStencil.stencil = 0;
-	rbi.renderPass = vk.renderPass;
-	rbi.framebuffer = vk.post ? vk.sceneFramebuffer : vk.framebuffers[vk.imageIndex];
-	rbi.renderArea.extent = vk.extent;
-	rbi.clearValueCount = 2;
-	rbi.pClearValues = clear;
-	vkCmdBeginRenderPass( cmd, &rbi, VK_SUBPASS_CONTENTS_INLINE );
 	vkCmdBindVertexBuffers( cmd, 0, 1, &vk.vertexBuffer[vk.slot], &zero );
 	vkCmdBindIndexBuffer( cmd, vk.indexBuffer[vk.slot], 0, VK_INDEX_TYPE_UINT16 );
 
+	memset( vk.passClear, 0, sizeof( vk.passClear ) );
+	vk.passClear[0].color.float32[3] = 1.0f;
+	vk.passClear[1].depthStencil.depth = 1.0f;
+	vk.passOpen = 0;
 	vk.inFrame = 1;
 	vk.staticBound = 0;
 	vk.index32Used = 0;
@@ -1362,6 +1355,26 @@ static void BeginFrame( void )
 	vk.curSet[0] = vk.curSet[1] = 0;
 	vk.pushValid = 0;
 	vk.dynDirty = 1;
+}
+
+/* The frame's render pass begins at its first draw (or a clear of part of
+   the picture): a glClear of the whole picture before it only sets what the
+   pass clears to. A vkCmdClearAttachments costs the server's v3dv a quad
+   drawn with a pipeline of its own (~270 us on the A1200). */
+static void OpenPass( void )
+{
+	VkRenderPassBeginInfo rbi = { VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO };
+
+	if ( vk.passOpen ) {
+		return;
+	}
+	rbi.renderPass = vk.renderPass;
+	rbi.framebuffer = vk.post ? vk.sceneFramebuffer : vk.framebuffers[vk.imageIndex];
+	rbi.renderArea.extent = vk.extent;
+	rbi.clearValueCount = 2;
+	rbi.pClearValues = vk.passClear;
+	vkCmdBeginRenderPass( vk.cmd[vk.slot], &rbi, VK_SUBPASS_CONTENTS_INLINE );
+	vk.passOpen = 1;
 }
 
 /* One full screen triangle into a render pass of its own (the last pass,
@@ -1412,6 +1425,7 @@ void VKGL_SwapBuffers( void )
 		return;
 	}
 	BeginFrame();
+	OpenPass();
 	vkCmdEndRenderPass( vk.cmd[vk.slot] );
 	if ( vk.post ) {
 		VkDescriptorSet sets[3];
@@ -1549,6 +1563,7 @@ static int PrepareDraw( int lines )
 	if ( !vk.inFrame ) {
 		return 0;
 	}
+	OpenPass();
 	cmd = vk.cmd[vk.slot];
 
 	pipeline = PipelineFor( StateKey( ntex, lines ) );
@@ -2263,6 +2278,23 @@ void vk_glClear( GLbitfield mask )
 		w = W;
 		h = H;
 	}
+	if ( !vk.passOpen && x == 0 && y == 0 && w == W && h == H ) {
+		int i;
+
+		for ( i = 0; i < n; i++ ) {
+			if ( att[i].aspectMask & VK_IMAGE_ASPECT_COLOR_BIT ) {
+				vk.passClear[0] = att[i].clearValue;
+			}
+			if ( att[i].aspectMask & VK_IMAGE_ASPECT_DEPTH_BIT ) {
+				vk.passClear[1].depthStencil.depth = att[i].clearValue.depthStencil.depth;
+			}
+			if ( att[i].aspectMask & VK_IMAGE_ASPECT_STENCIL_BIT ) {
+				vk.passClear[1].depthStencil.stencil = att[i].clearValue.depthStencil.stencil;
+			}
+		}
+		return;
+	}
+	OpenPass();
 	memset( &rect, 0, sizeof( rect ) );
 	rect.rect.offset.x = x;
 	rect.rect.offset.y = y;
