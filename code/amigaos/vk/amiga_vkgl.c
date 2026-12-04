@@ -1542,6 +1542,22 @@ static void SetDynamic( VkCommandBuffer cmd )
 	vk.dynDirty = 0;
 }
 
+/* Whether two push constant blocks differ: word by word (memcmp became a
+   byte loop, 1.8% of the game's time). Floats are compared as bits, as
+   memcmp did. */
+static int PushDiffers( const vkpush_t *a, const vkpush_t *b )
+{
+	const uint32_t *x = (const uint32_t *)a, *y = (const uint32_t *)b;
+	int i;
+
+	for ( i = 0; i < (int)( sizeof( vkpush_t ) / 4 ); i++ ) {
+		if ( x[i] != y[i] ) {
+			return 1;
+		}
+	}
+	return 0;
+}
+
 /* The colour and flags of the draw being prepared: those of vk_glStaticDraw,
    otherwise white and 0 (the vertex colour as it is). */
 static uint32_t drawColor = 0xFFFFFFFFu;
@@ -1607,7 +1623,7 @@ static int PrepareDraw( int lines )
 	memcpy( push.tcmod, drawTcmod, sizeof( push.tcmod ) );
 	push.scolor = drawColor;
 	push.vflags = drawFlags;
-	if ( !vk.pushValid || memcmp( &push, &vk.curPush, sizeof( push ) ) ) {
+	if ( !vk.pushValid || PushDiffers( &push, &vk.curPush ) ) {
 		vkpush_t le;
 
 		vkAmigaCopyLE32( &le, &push, sizeof( push ) / 4 );
@@ -1816,23 +1832,29 @@ void vk_glDrawElements( GLenum mode, GLsizei count, GLenum type, const GLvoid *i
 		return;
 	}
 	CopyClientVertexes( vertexTo, first, vertexes );
-	if ( type == GL_UNSIGNED_INT ) {
-		const GLuint *from = (const GLuint *)indices;
+	/* through a local pointer: indexTo's address went to Reserve, so the
+	   compiler loaded it again for every index (1.1% of the game's time) */
+	{
+		unsigned short *out = indexTo, *end = indexTo + count;
 
-		for ( i = 0; i < count; i++ ) {
-			indexTo[i] = vkAmigaLE16( (uint16_t)( from[i] - first ) );
-		}
-	} else if ( type == GL_UNSIGNED_SHORT ) {
-		const GLushort *from = (const GLushort *)indices;
+		if ( type == GL_UNSIGNED_INT ) {
+			const GLuint *from = (const GLuint *)indices;
 
-		for ( i = 0; i < count; i++ ) {
-			indexTo[i] = vkAmigaLE16( (uint16_t)( from[i] - first ) );
-		}
-	} else {
-		const GLubyte *from = (const GLubyte *)indices;
+			while ( out < end ) {
+				*out++ = vkAmigaLE16( (uint16_t)( *from++ - first ) );
+			}
+		} else if ( type == GL_UNSIGNED_SHORT ) {
+			const GLushort *from = (const GLushort *)indices;
 
-		for ( i = 0; i < count; i++ ) {
-			indexTo[i] = vkAmigaLE16( (uint16_t)( from[i] - first ) );
+			while ( out < end ) {
+				*out++ = vkAmigaLE16( (uint16_t)( *from++ - first ) );
+			}
+		} else {
+			const GLubyte *from = (const GLubyte *)indices;
+
+			while ( out < end ) {
+				*out++ = vkAmigaLE16( (uint16_t)( *from++ - first ) );
+			}
 		}
 	}
 	Submit( vertexes, count );
