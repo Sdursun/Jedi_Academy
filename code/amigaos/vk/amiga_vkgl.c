@@ -1676,6 +1676,47 @@ static void CopyClientVertexes( uint32_t *to, int first, int count )
 		st[u][1] = vkAmigaLEFloat( gs.texcoord[u][1] );
 	}
 
+	if ( three ) {
+		/* Without a branch per vertex (taken branches are dear under Emu68):
+		   an array that is off reads a constant with stride 0. The texture
+		   coordinate constants are kept in the CPU's order, as the arrays. */
+		union { float f; uint32_t w; } k[2][2];
+		const unsigned char *t0, *t1;
+		int s0, s1;
+
+		for ( u = 0; u < 2; u++ ) {
+			k[u][0].f = gs.texcoord[u][0];
+			k[u][1].f = gs.texcoord[u][1];
+		}
+		if ( !cp ) {
+			cp = (const unsigned char *)&color;
+			cstride = 0;
+		}
+		t0 = tp[0] ? tp[0] : (const unsigned char *)k[0];
+		s0 = tp[0] ? tstride[0] : 0;
+		t1 = tp[1] ? tp[1] : (const unsigned char *)k[1];
+		s1 = tp[1] ? tstride[1] : 0;
+		for ( i = 0; i < count; i++, to += 8 ) {
+			const uint32_t *v = (const uint32_t *)vp;
+			const vkAmigaWord32 *a = (const vkAmigaWord32 *)t0;
+			const vkAmigaWord32 *b = (const vkAmigaWord32 *)t1;
+
+			to[0] = SWAP32( v[0] );
+			to[1] = SWAP32( v[1] );
+			to[2] = SWAP32( v[2] );
+			to[3] = *(const vkAmigaWord32 *)cp;
+			to[4] = SWAP32( a[0] );
+			to[5] = SWAP32( a[1] );
+			to[6] = SWAP32( b[0] );
+			to[7] = SWAP32( b[1] );
+			vp += vstride;
+			cp += cstride;
+			t0 += s0;
+			t1 += s1;
+		}
+		return;
+	}
+
 	for ( i = 0; i < count; i++, to += 8 ) {
 		const uint32_t *v = (const uint32_t *)vp;
 
