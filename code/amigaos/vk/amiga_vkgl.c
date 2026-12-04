@@ -2290,6 +2290,86 @@ void vk_glScissor( GLint x, GLint y, GLsizei w, GLsizei h )
 	vk.dynDirty = 1;
 }
 
+/* A clear inside the render pass as one of our own draws: a quad over the
+   whole picture (the scissor cuts it down), its depth the clear depth through
+   a viewport depth range of that value, depth and stencil written always.
+   vkCmdClearAttachments makes the server's v3dv draw a quad with a pipeline
+   of its own, ~270 us; our draw costs a pipeline bind and a draw. The colour,
+   depth and stencil masks are ignored, as vkCmdClearAttachments does. 0 when
+   it could not be drawn. */
+static int ClearByDraw( int color, int depth, int stencil )
+{
+	int texEnabled[2] = { gs.texEnabled[0], gs.texEnabled[1] };
+	int alphaTest = gs.alphaTest, blend = gs.blend, cullFace = gs.cullFace, polyOffset = gs.polyOffset;
+	int clipOn = gs.clipOn, colorMask = gs.colorMask, depthTest = gs.depthTest, depthMask = gs.depthMask;
+	int stencilTest = gs.stencilTest, stencilRef = gs.stencilRef;
+	unsigned int stencilMask = gs.stencilMask, stencilWriteMask = gs.stencilWriteMask;
+	GLenum depthFunc = gs.depthFunc, stencilFunc = gs.stencilFunc;
+	GLenum stencilFail = gs.stencilFail, stencilZFail = gs.stencilZFail, stencilZPass = gs.stencilZPass;
+	int viewport[4];
+	float depthNear = gs.depthNear, depthFar = gs.depthFar;
+	uint32_t *vertexTo;
+	unsigned short *indexTo;
+	int ok, i;
+
+	memcpy( viewport, gs.viewport, sizeof( viewport ) );
+	gs.texEnabled[0] = gs.texEnabled[1] = 0;
+	gs.alphaTest = gs.blend = gs.cullFace = gs.polyOffset = gs.clipOn = 0;
+	gs.colorMask = color;
+	gs.depthTest = depth;
+	gs.depthFunc = GL_ALWAYS;
+	gs.depthMask = 1;
+	gs.stencilTest = stencil;
+	gs.stencilFunc = GL_ALWAYS;
+	gs.stencilFail = gs.stencilZFail = gs.stencilZPass = GL_REPLACE;
+	gs.stencilRef = gs.clearStencil;
+	gs.stencilMask = gs.stencilWriteMask = 0xFFu;
+	gs.viewport[0] = gs.viewport[1] = 0;
+	gs.viewport[2] = (int)vk.extent.width;
+	gs.viewport[3] = (int)vk.extent.height;
+	gs.depthNear = gs.depthFar = gs.clearDepth;
+	vk.dynDirty = 1;
+	memset( gs.mvp, 0, sizeof( gs.mvp ) );
+	gs.mvp[0] = gs.mvp[5] = gs.mvp[10] = gs.mvp[15] = 1.0f;
+	gs.mvpSerial = gs.serial;
+
+	ok = PrepareDraw( 0 ) && Reserve( 4, 6, &vertexTo, &indexTo );
+	if ( ok ) {
+		static const float corner[4][2] = { { -1.0f, -1.0f }, { 1.0f, -1.0f }, { 1.0f, 1.0f }, { -1.0f, 1.0f } };
+		static const unsigned short quad[6] = { 0, 1, 2, 0, 2, 3 };
+		union { GLubyte b[4]; uint32_t w; } c;
+
+		c.b[0] = ColorByte( gs.clearColor[0] );
+		c.b[1] = ColorByte( gs.clearColor[1] );
+		c.b[2] = ColorByte( gs.clearColor[2] );
+		c.b[3] = ColorByte( gs.clearColor[3] );
+		for ( i = 0; i < 4; i++, vertexTo += 8 ) {
+			vertexTo[0] = vkAmigaLEFloat( corner[i][0] );
+			vertexTo[1] = vkAmigaLEFloat( corner[i][1] );
+			vertexTo[2] = 0;
+			vertexTo[3] = c.w;
+			vertexTo[4] = vertexTo[5] = vertexTo[6] = vertexTo[7] = 0;
+		}
+		vkAmigaCopyLE16( indexTo, quad, 6 );
+		Submit( 4, 6 );
+	}
+
+	gs.texEnabled[0] = texEnabled[0];
+	gs.texEnabled[1] = texEnabled[1];
+	gs.alphaTest = alphaTest; gs.blend = blend; gs.cullFace = cullFace; gs.polyOffset = polyOffset;
+	gs.clipOn = clipOn; gs.colorMask = colorMask; gs.depthTest = depthTest; gs.depthMask = depthMask;
+	gs.depthFunc = depthFunc;
+	gs.stencilTest = stencilTest; gs.stencilFunc = stencilFunc;
+	gs.stencilFail = stencilFail; gs.stencilZFail = stencilZFail; gs.stencilZPass = stencilZPass;
+	gs.stencilRef = stencilRef; gs.stencilMask = stencilMask; gs.stencilWriteMask = stencilWriteMask;
+	memcpy( gs.viewport, viewport, sizeof( viewport ) );
+	gs.depthNear = depthNear;
+	gs.depthFar = depthFar;
+	vk.dynDirty = 1;
+	gs.mvpSerial = gs.serial - 1;
+	return ok;
+}
+
 /* Inside the frame's render pass: the scissor's rectangle of the colour
    and the depth buffer. */
 void vk_glClear( GLbitfield mask )
@@ -2358,6 +2438,10 @@ void vk_glClear( GLbitfield mask )
 		return;
 	}
 	OpenPass();
+	if ( ClearByDraw( ( mask & GL_COLOR_BUFFER_BIT ) != 0, ( mask & GL_DEPTH_BUFFER_BIT ) != 0,
+			( mask & GL_STENCIL_BUFFER_BIT ) && vk.hasStencil ) ) {
+		return;
+	}
 	memset( &rect, 0, sizeof( rect ) );
 	rect.rect.offset.x = x;
 	rect.rect.offset.y = y;
